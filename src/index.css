@@ -1187,3 +1187,775 @@ body,
   font-family: var(--font-display);
   color: var(--materi-accent);
 }
+
+/* Penyesuaian kontras bar & dialog saat berada di Mode Arena */
+.stage-surface[data-theme='arena'] .slide-counter {
+  color: var(--arena-text);
+  opacity: 0.92;
+}
+
+.stage-surface[data-theme='arena'] .slide-list-item {
+  background-color: var(--arena-surface-glass);
+  color: var(--arena-text);
+  border-color: var(--arena-border-glass);
+  border-bottom-color: var(--btn-lip-arena);
+}
+
+.stage-surface[data-theme='arena'] .slide-list-item[data-active='true'] {
+  background-color: var(--arena-surface);
+  border-color: var(--arena-accent);
+}
+
+.stage-surface[data-theme='arena'] .slide-list-num {
+  background-color: var(--arena-bg);
+  color: var(--arena-text);
+}
+
+.stage-surface[data-theme='arena']
+  .slide-list-item[data-active='true']
+  .slide-list-num {
+  background-color: var(--arena-accent);
+  color: var(--materi-text);
+}
+
+.stage-surface[data-theme='arena'] .panduan-item {
+  background-color: var(--arena-surface-glass);
+  color: var(--arena-text);
+  border-color: var(--arena-border-glass);
+}
+
+.stage-surface[data-theme='arena'] .panduan-key {
+  color: var(--arena-accent);
+}
+
+/* =========================================================
+   Tahap 2A — Pengaturan Tim, Mode Arena HUD, & Kuis PG
+   ========================================================= */
+
+/* Layar Pengaturan Tim (2–6 tim) */
+.atur-tim-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.atur-tim-card {
+  width: 100%;
+  padding: var(--space-32) var(--space-48);
+  border-radius: var(--radius-card);
+  background-color: var(--arena-surface);
+  background-image: var(--arena-surface-sheen);
+  border: var(--border-4) solid var(--arena-border-glass);
+  box-shadow: var(--shadow-card-arena);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+.atur-tim-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-24);
+}
+
+.atur-tim-title-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.atur-tim-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-16);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-caption);
+  line-height: 1.2;
+  color: var(--arena-accent);
+}
+
+.atur-tim-count-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  flex-shrink: 0;
+}
+
+.team-count-btn {
+  padding: var(--space-16) var(--space-24);
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+}
+
+.atur-tim-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-16) var(--space-24);
+}
+
+.team-input-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  min-height: var(--touch-min);
+  padding: var(--space-8) var(--space-16);
+  border-radius: var(--radius-btn);
+  background-color: var(--arena-surface-glass);
+  border: var(--border-2) solid var(--arena-border-glass);
+}
+
+.team-symbol-chip {
+  flex: none;
+  width: var(--space-64);
+  height: var(--space-64);
+  border-radius: var(--radius-btn);
+  color: var(--arena-text);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-caption);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: var(--border-2) solid rgba(255, 255, 255, 0.35);
+}
+
+.team-name-input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--space-64);
+  padding: var(--space-8) var(--space-16);
+  border: var(--border-2) solid transparent;
+  border-radius: var(--radius-btn);
+  background-color: rgba(14, 16, 51, 0.45);
+  color: var(--arena-text);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--text-caption);
+  line-height: 1.2;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.team-name-input:focus-visible {
+  outline: var(--border-4) solid var(--focus-ring);
+  outline-offset: var(--border-2);
+}
+
+.atur-tim-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  padding: var(--space-16) var(--space-24);
+  border-radius: var(--radius-btn);
+  border: var(--border-4) solid var(--color-benar);
+  background-color: rgba(18, 128, 92, 0.22);
+  color: var(--arena-text);
+  font-size: var(--text-caption);
+  line-height: 1.3;
+}
+
+.atur-tim-notice[data-warning='true'] {
+  border-color: var(--arena-accent);
+  background-color: rgba(242, 183, 5, 0.16);
+}
+
+.atur-tim-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-24);
+}
+
+.atur-tim-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-16);
+  color: var(--arena-text);
+  opacity: 0.9;
+}
+
+/* Mode Arena Aktif: Pita HUD Atas (1/3) + Area Soal & Opsi (2/3 Bawah) */
+.arena-shell {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+.arena-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-24);
+  min-height: var(--space-128);
+  flex-shrink: 0;
+}
+
+.arena-hud-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  flex: 1;
+  min-width: 0;
+}
+
+.arena-team-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-16);
+  min-height: var(--touch-min);
+  max-width: 400px;
+  padding: var(--space-16) var(--space-24);
+  border-radius: var(--radius-btn);
+  border: var(--border-4) solid rgba(255, 255, 255, 0.3);
+  border-bottom: var(--border-8) solid var(--btn-lip-arena);
+  color: var(--arena-text);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-caption);
+  line-height: 1.15;
+  box-shadow: var(--shadow-btn-arena);
+}
+
+.arena-team-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arena-score-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-16);
+  min-height: var(--touch-min);
+  padding: var(--space-16) var(--space-24);
+  border-radius: var(--radius-btn);
+  background-color: var(--arena-surface);
+  background-image: var(--arena-surface-sheen);
+  border: var(--border-4) solid var(--arena-border-glass);
+  color: var(--arena-text);
+  font-size: var(--text-caption);
+  line-height: 1.15;
+  white-space: nowrap;
+  box-shadow: var(--shadow-card-arena);
+}
+
+.arena-streak-fire {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-16);
+  border-radius: var(--radius-btn);
+  background-color: var(--arena-accent);
+  color: var(--materi-text);
+  font-weight: 800;
+}
+
+.arena-streak-warm {
+  color: var(--arena-accent);
+  font-weight: 800;
+}
+
+/* Cincin Timer Conic-Gradient (berdenyut <= 5 detik) */
+.arena-timer-ring {
+  position: relative;
+  flex: none;
+  width: var(--space-128);
+  height: var(--space-128);
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-h2);
+  line-height: 1;
+  color: var(--arena-text);
+  background: conic-gradient(
+    var(--arena-accent) var(--timer-pct, 100%),
+    rgba(255, 255, 255, 0.14) 0
+  );
+  box-shadow: var(--shadow-card-arena);
+}
+
+.arena-timer-ring::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border-radius: var(--radius-full);
+  background-color: var(--arena-bg);
+}
+
+.arena-timer-ring > span {
+  position: relative;
+  z-index: 1;
+}
+
+.arena-timer-ring[data-rebut='true'] {
+  background: conic-gradient(
+    var(--materi-accent) var(--timer-pct, 100%),
+    rgba(255, 255, 255, 0.14) 0
+  );
+}
+
+.arena-timer-ring[data-paused='true'] {
+  background: conic-gradient(
+    var(--arena-border-glass) var(--timer-pct, 100%),
+    rgba(255, 255, 255, 0.12) 0
+  );
+}
+
+@keyframes timer-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+.arena-timer-ring.is-critical {
+  background: conic-gradient(
+    var(--color-salah) var(--timer-pct, 100%),
+    rgba(255, 255, 255, 0.14) 0
+  );
+  animation: timer-pulse 700ms ease-in-out infinite;
+}
+
+.arena-hud-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-16);
+  flex-shrink: 0;
+}
+
+.arena-ctrl-btn {
+  padding: var(--space-16) var(--space-24);
+  min-height: var(--touch-min);
+}
+
+.arena-icon-btn {
+  width: var(--touch-min);
+  height: var(--touch-min);
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  padding: 0;
+}
+
+/* Fase Umumkan: Spanduk Sapuan Giliran Tim */
+.arena-turn-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@keyframes arena-sweep {
+  from {
+    opacity: 0;
+    transform: translateX(-64px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.arena-turn-banner {
+  width: 100%;
+  max-width: 1344px;
+  padding: var(--space-64);
+  border-radius: var(--radius-card);
+  border: var(--border-4) solid rgba(255, 255, 255, 0.36);
+  border-bottom: var(--border-8) solid var(--btn-lip-arena);
+  color: var(--arena-text);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-24);
+  box-shadow: var(--shadow-card-arena);
+  animation: arena-sweep 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.arena-turn-sub,
+.arena-turn-cue {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-h2);
+  line-height: var(--leading-h2);
+}
+
+.arena-turn-team {
+  color: var(--arena-text);
+}
+
+/* Area Soal & Ubin Opsi (2/3 Bawah Layar Bersih) */
+.arena-play-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: var(--space-24);
+}
+
+@keyframes score-float {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.9);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(0) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(-8px) scale(1);
+  }
+}
+
+.arena-score-popup {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 15;
+  padding: var(--space-16) var(--space-32);
+  border-radius: var(--radius-btn);
+  background-color: var(--arena-accent);
+  color: var(--materi-text);
+  font-size: var(--text-h2);
+  font-weight: 800;
+  line-height: 1.1;
+  box-shadow: var(--shadow-btn-arena);
+  pointer-events: none;
+  animation: score-float 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.arena-question-block {
+  min-height: 136px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-8);
+}
+
+.arena-question-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.arena-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-8) var(--space-24);
+  border-radius: var(--radius-btn);
+  background-color: var(--arena-surface-glass);
+  border: var(--border-2) solid var(--arena-border-glass);
+  color: var(--arena-text);
+  font-size: var(--text-caption);
+  line-height: 1.15;
+}
+
+.arena-rebut-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-8) var(--space-24);
+  border-radius: var(--radius-btn);
+  background-color: var(--arena-accent);
+  color: var(--materi-text);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-caption);
+  line-height: 1.15;
+}
+
+.arena-question-text {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--arena-text);
+  text-align: left;
+  padding-right: 220px;
+}
+
+.arena-question-text.is-short {
+  font-size: var(--text-h1);
+  line-height: var(--leading-h1);
+}
+
+.arena-question-text.is-long {
+  font-size: var(--text-h2);
+  line-height: var(--leading-h2);
+}
+
+.arena-options-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.arena-options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-24);
+}
+
+/* Ubin Opsi PG: tinggi >= 160px, radius 24px, tepi bawah 8px, 5 state tegas */
+.arena-opt-tile {
+  width: 100%;
+  min-height: var(--option-min-h);
+  padding: var(--space-24) var(--space-32);
+  border-radius: var(--radius-option);
+  justify-content: flex-start;
+  text-align: left;
+  gap: var(--space-24);
+  white-space: normal;
+  background-color: var(--arena-surface);
+  background-image: var(--arena-surface-sheen);
+  color: var(--arena-text);
+  border: var(--border-4) solid var(--arena-border-glass);
+  border-bottom: var(--border-8) solid var(--btn-lip-arena);
+  box-shadow: var(--shadow-card-arena);
+}
+
+.arena-opt-tile[data-option-state='terkunci'] {
+  opacity: 1;
+  transform: translateY(4px);
+  border-color: var(--arena-accent);
+  outline: var(--border-4) solid var(--arena-accent);
+  outline-offset: var(--border-2);
+}
+
+.arena-opt-tile[data-option-state='benar'] {
+  opacity: 1;
+  background-color: var(--color-benar);
+  background-image: var(--btn-sheen);
+  border-color: rgba(255, 255, 255, 0.42);
+  border-bottom-color: var(--btn-lip-arena);
+  box-shadow: var(--shadow-btn-arena);
+}
+
+.arena-opt-tile[data-option-state='salah'] {
+  opacity: 0.72;
+  background-color: var(--color-salah);
+  background-image: none;
+  border-color: rgba(255, 255, 255, 0.35);
+  border-bottom-color: var(--btn-lip-arena);
+  animation: pid-shake var(--dur-shake) ease;
+}
+
+.arena-opt-tile[data-option-state='nonaktif'] {
+  opacity: 0.24;
+  box-shadow: none;
+  transform: none;
+}
+
+.arena-opt-badge {
+  flex: none;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border-radius: var(--radius-btn);
+  background-color: var(--arena-accent);
+  color: var(--materi-text);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-h2);
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.arena-opt-tile[data-option-state='benar'] .arena-opt-badge {
+  background-color: var(--arena-text);
+  color: var(--color-benar);
+}
+
+.arena-opt-tile[data-option-state='salah'] .arena-opt-badge {
+  background-color: var(--arena-text);
+  color: var(--color-salah);
+}
+
+.arena-opt-text {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--text-body);
+  line-height: 1.25;
+  color: var(--arena-text);
+}
+
+.arena-pause-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  border-radius: var(--radius-option);
+  background-color: rgba(14, 16, 51, 0.9);
+  border: var(--border-4) solid var(--arena-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-24);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-h2);
+  color: var(--arena-accent);
+}
+
+/* Fase Buka: Pembahasan + Tombol Manual Soal Berikutnya */
+.arena-pembahasan-bar {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-24);
+  padding: var(--space-24) var(--space-32);
+  border-radius: var(--radius-card);
+  background-color: var(--arena-surface);
+  background-image: var(--arena-surface-sheen);
+  border: var(--border-4) solid var(--arena-border-glass);
+  box-shadow: var(--shadow-card-arena);
+}
+
+.arena-pembahasan-bar[data-tone='benar'] {
+  border-color: var(--color-benar);
+}
+
+.arena-pembahasan-bar[data-tone='salah'] {
+  border-color: var(--color-salah);
+}
+
+.arena-pembahasan-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  flex: 1;
+  min-width: 0;
+}
+
+.arena-hasil-chip {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-16);
+  border-radius: var(--radius-btn);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-caption);
+  line-height: 1.1;
+  color: var(--arena-text);
+}
+
+.arena-hasil-chip[data-tone='benar'] {
+  background-color: var(--color-benar);
+}
+
+.arena-hasil-chip[data-tone='salah'] {
+  background-color: var(--color-salah);
+}
+
+.arena-pembahasan-text {
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  line-height: 1.3;
+  color: var(--arena-text);
+}
+
+.arena-next-btn {
+  flex: none;
+}
+
+/* Fase Selesai (Ringkasan Skor Sementara Tahap 2A) */
+.arena-finish-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.arena-finish-card {
+  width: 100%;
+  padding: var(--space-32) var(--space-48);
+  border-radius: var(--radius-card);
+  background-color: var(--arena-surface);
+  background-image: var(--arena-surface-sheen);
+  border: var(--border-4) solid var(--arena-border-glass);
+  box-shadow: var(--shadow-card-arena);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+.arena-finish-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-24);
+}
+
+.arena-finish-sub {
+  color: var(--arena-accent);
+  font-weight: 700;
+}
+
+.arena-scoreboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16) var(--space-24);
+}
+
+.arena-score-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  padding: var(--space-16) var(--space-24);
+  border-radius: var(--radius-btn);
+  background-color: var(--arena-surface-glass);
+  border: var(--border-4) solid var(--arena-border-glass);
+}
+
+.arena-score-row[data-top='true'] {
+  border-color: var(--arena-accent);
+  background-color: rgba(242, 183, 5, 0.14);
+}
+
+.arena-score-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-caption);
+  color: var(--arena-text);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arena-score-meta {
+  color: var(--arena-text);
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+.arena-score-val {
+  font-size: var(--text-h2);
+  color: var(--arena-accent);
+  min-width: 112px;
+  text-align: right;
+}
+
+.arena-finish-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-24);
+}
+

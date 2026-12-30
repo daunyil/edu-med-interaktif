@@ -1,0 +1,275 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import type {Soal} from '../../data/types';
+import {
+  buatStatePgAwal,
+  hitungBonusKecepatan,
+  hitungBonusStreak,
+  hitungSisaWaktuMs,
+  pgReducer,
+} from './pgEngine';
+
+const SOAL_4_OPSI: Soal[] = [
+  {
+    teks: 'Soal 1?',
+    opsi: ['A', 'B', 'C', 'D'],
+    kunci: 1,
+    pembahasan: 'B benar.',
+    detik: 30,
+  },
+  {
+    teks: 'Soal 2?',
+    opsi: ['A', 'B', 'C', 'D'],
+    kunci: 0,
+    pembahasan: 'A benar.',
+    detik: 30,
+  },
+  {
+    teks: 'Soal 3?',
+    opsi: ['A', 'B', 'C', 'D'],
+    kunci: 2,
+    pembahasan: 'C benar.',
+    detik: 30,
+  },
+  {
+    teks: 'Soal 4?',
+    opsi: ['A', 'B', 'C', 'D'],
+    kunci: 3,
+    pembahasan: 'D benar.',
+    detik: 30,
+  },
+  {
+    teks: 'Soal 5?',
+    opsi: ['A', 'B', 'C', 'D'],
+    kunci: 1,
+    pembahasan: 'B benar.',
+    detik: 30,
+  },
+  {
+    teks: 'Soal 6?',
+    opsi: ['A', 'B', 'C', 'D'],
+    kunci: 2,
+    pembahasan: 'C benar.',
+    detik: 30,
+  },
+];
+
+const SOAL_2_OPSI: Soal[] = [
+  {
+    teks: 'Benar atau salah?',
+    opsi: ['Benar', 'Salah'],
+    kunci: 0,
+    pembahasan: 'Benar.',
+  },
+  {
+    teks: 'Ya atau tidak?',
+    opsi: ['Ya', 'Tidak'],
+    kunci: 1,
+    pembahasan: 'Tidak.',
+  },
+];
+
+// RNG deterministik yang mempertahankan urutan [0,1,...] (j === i setiap iterasi)
+const RNG_URUT = () => 0.999999;
+
+test('bonus kecepatan dan streak persis mengikuti rumus SPEC.md', () => {
+  assert.equal(hitungBonusKecepatan(30_000, 30_000), 50);
+  assert.equal(hitungBonusKecepatan(15_000, 30_000), 25);
+  assert.equal(hitungBonusKecepatan(10_000, 30_000), 17); // round(16.666)
+  assert.equal(hitungBonusKecepatan(0, 30_000), 0);
+
+  assert.equal(hitungBonusStreak(1), 0);
+  assert.equal(hitungBonusStreak(2), 20);
+  assert.equal(hitungBonusStreak(3), 50);
+  assert.equal(hitungBonusStreak(5), 50);
+});
+
+test('giliran utama benar memberi 100 + bonus kecepatan + streak 2 (+20) dan streak 3 (+50 api)', () => {
+  let s = buatStatePgAwal(SOAL_4_OPSI);
+  s = pgReducer(s, {type: 'MULAI_GAME', jumlahTim: 2, rng: RNG_URUT});
+  assert.equal(s.fase, 'umumkan');
+  assert.equal(s.jumlahSoalDimainkan, 6);
+
+  // Giliran 1 Tim 0 (soal 0): jawab benar sisa 15 dtk -> 100 + 25 + 0 = 125, streak 1
+  s = pgReducer(s, {type: 'MULAI_MENJAWAB', nowMs: 1000});
+  s = pgReducer(s, {type: 'PILIH_OPSI', indeksOpsi: 1, nowMs: 16_000});
+  assert.equal(s.fase, 'terkunci');
+  s = pgReducer(s, {type: 'BUKA_HASIL', nowMs: 16_500});
+  assert.equal(s.fase, 'buka');
+  assert.equal(s.tim[0].skor, 125);
+  assert.equal(s.tim[0].streak, 1);
+  assert.equal(s.hasilSoal?.totalPoin, 125);
+  assert.equal(s.hasilSoal?.apiBaruNyala, false);
+
+  // Soal 1 giliran Tim 1 (jawab benar sisa 0 -> 100)
+  s = pgReducer(s, {type: 'SOAL_BERIKUTNYA'});
+  assert.equal(s.timAktifIndeks, 1);
+  s = pgReducer(s, {type: 'MULAI_MENJAWAB', nowMs: 20_000});
+  s = pgReducer(s, {type: 'PILIH_OPSI', indeksOpsi: 0, nowMs: 50_000});
+  s = pgReducer(s, {type: 'BUKA_HASIL', nowMs: 50_500});
+  assert.equal(s.tim[1].skor, 100);
+
+  // Soal 2 giliran Tim 0 (streak 2): sisa 30 dtk -> 100 + 50 + 20 = 170
+  s = pgReducer(s, {type: 'SOAL_BERIKUTNYA'});
+  assert.equal(s.timAktifIndeks, 0);
+  s = pgReducer(s, {type: 'MULAI_MENJAWAB', nowMs: 60_000});
+  s = pgReducer(s, {type: 'PILIH_OPSI', indeksOpsi: 2, nowMs: 60_000});
+  s = pgReducer(s, {type: 'BUKA_HASIL', nowMs: 60_500});
+  assert.equal(s.tim[0].streak, 2);
+  assert.equal(s.hasilSoal?.bonusStreak, 20);
+  assert.equal(s.tim[0].skor, 125 + 170);
+
+  // Soal 3 giliran Tim 1 (benar)
+  s = pgReducer(s, {type: 'SOAL_BERIKUTNYA'});
+  s = pgReducer(s, {type: 'MULAI_MENJAWAB', nowMs: 70_000});
+  s = pgReducer(s, {type: 'PILIH_OPSI', indeksOpsi: 3, nowMs: 100_000});
+  s = pgReducer(s, {type: 'BUKA_HASIL', nowMs: 100_500});
+
+  // Soal 4 giliran Tim 0 (streak 3): sisa 0 -> 100 + 0 + 50 = 150, api menyala
+  s = pgReducer(s, {type: 'SOAL_BERIKUTNYA'});
+  s = pgReducer(s, {type: 'MULAI_MENJAWAB', nowMs: 110_000});
+  s = pgReducer(s, {type: 'PILIH_OPSI', indeksOpsi: 1, nowMs: 140_000});
+  s = pgReducer(s, {type: 'BUKA_HASIL', nowMs: 140_500});
+  assert.equal(s.tim[0].streak, 3);
+  assert.equal(s.tim[0].streakTerpanjang, 3);
+  assert.equal(s.hasilSoal?.bonusStreak, 50);
+  assert.equal(s.hasilSoal?.apiBaruNyala, true);
+  assert.equal(s.tim[0].skor, 125 + 170 + 150);
+});
+
+test('salah di giliran utama memadamkan streak, membuka fase rebut 10 dtk, mematikan opsi salah, dan rebut berhasil +50 tanpa ubah streak', () => {
+  let s = buatStatePgAwal(SOAL_4_OPSI);
+  s = pgReducer(s, {type: 'MULAI_GAME', jumlahTim: 2, rng: RNG_URUT});
+
+  // Buat Tim 0 punya streak 1 dulu
+  s = pgReducer(s, {type: 'MULAI_MENJAWAB', nowMs: 0});
+  s = pgReducer(s, {type: 'PILIH_OPSI', indeksOpsi: 1, nowMs: 30_000});
+  s = pgReducer(s, {type: 'BUKA_HASIL', nowMs: 30_500});
+  assert.equal(s.tim[0].streak, 1);
+
+  // Tim 1 jawab benar (streak 1)
+  s = pgReducer(s, {type: 'SOAL_BERIKUTNYA'});
+  s = pgReducer(s, {type: 'MULAI_MENJAWAB', nowMs: 40_000});
+  s = pgReducer(s, {type: 'PILIH_OPSI', indeksOpsi: 0, nowMs: 70_000});
+  s = pgReducer(s, {type: 'BUKA_HASIL', nowMs: 70_500});
+  assert.equal(s.tim[1].streak, 1);
+
+  // Soal 2 (kunci: 2): Tim 0 pilih opsi salah (0) -> masuk rebut untuk Tim 1
+  s = pgReducer(s, {type: 'SOAL_BERIKUTNYA'});
+  s = pgReducer(s, {type: 'MULAI_MENJAWAB', nowMs: 80_000});
+  s = pgReducer(s, {type: 'PILIH_OPSI', indeksOpsi: 0, nowMs: 85_000});
+  s = pgReducer(s, {type: 'BUKA_HASIL', nowMs: 85_500});
+
+  assert.equal(s.fase, 'rebut');
+  assert.equal(s.timRebutIndeks, 1);
+  assert.equal(s.opsiSalahUtama, 0);
+  assert.equal(s.timerTotalMs, 10_000);
+  assert.equal(s.tim[0].streak, 0); // streak Tim 0 padam
+
+  // Coba tekan opsi 0 yang sudah mati -> harus diabaikan
+  const abaikanMati = pgReducer(s, {
+    type: 'PILIH_OPSI',
+    indeksOpsi: 0,
+    nowMs: 87_000,
+  });
+  assert.strictEqual(abaikanMati, s);
+
+  // Tim 1 pilih opsi benar (2) -> +50, streak Tim 1 tetap 1 (tidak naik jadi 2)
+  s = pgReducer(s, {type: 'PILIH_OPSI', indeksOpsi: 2, nowMs: 88_000});
+  s = pgReducer(s, {type: 'BUKA_HASIL', nowMs: 88_500});
+  assert.equal(s.fase, 'buka');
+  assert.equal(s.hasilSoal?.jenis, 'rebut_berhasil');
+  assert.equal(s.tim[1].skor, 150);
+  assert.equal(s.tim[1].streak, 1);
+  assert.equal(s.tim[1].rebutBerhasil, 1);
+});
+
+test('soal 2 opsi tidak memiliki fase rebut saat salah atau waktu habis', () => {
+  let s = buatStatePgAwal(SOAL_2_OPSI);
+  s = pgReducer(s, {type: 'MULAI_GAME', jumlahTim: 2, rng: RNG_URUT});
+  s = pgReducer(s, {type: 'MULAI_MENJAWAB', nowMs: 1000});
+  s = pgReducer(s, {type: 'PILIH_OPSI', indeksOpsi: 1, nowMs: 5000});
+  s = pgReducer(s, {type: 'BUKA_HASIL', nowMs: 5500});
+
+  assert.equal(s.fase, 'buka');
+  assert.equal(s.sedangRebut, false);
+  assert.equal(s.hasilSoal?.jenis, 'salah_tanpa_rebut');
+  assert.equal(s.tim[0].skor, 0);
+});
+
+test('jumlah soal bukan kelipatan jumlah tim hanya memainkan soal setara lalu selesai', () => {
+  let s = buatStatePgAwal(SOAL_4_OPSI); // 6 soal
+  s = pgReducer(s, {type: 'MULAI_GAME', jumlahTim: 4, rng: RNG_URUT});
+  assert.equal(s.jumlahSoalDimainkan, 4);
+  assert.equal(s.jumlahSoalSisa, 2);
+
+  for (let i = 0; i < 4; i++) {
+    s = pgReducer(s, {type: 'MULAI_MENJAWAB', nowMs: i * 50_000});
+    const kunci = SOAL_4_OPSI[i].kunci;
+    s = pgReducer(s, {
+      type: 'PILIH_OPSI',
+      indeksOpsi: kunci,
+      nowMs: i * 50_000 + 10_000,
+    });
+    s = pgReducer(s, {type: 'BUKA_HASIL', nowMs: i * 50_000 + 10_500});
+    s = pgReducer(s, {type: 'SOAL_BERIKUTNYA'});
+  }
+
+  assert.equal(s.fase, 'selesai');
+});
+
+test('anti tekan ganda mengabaikan sentuhan di luar menjawab/rebut dan saat jeda', () => {
+  let s = buatStatePgAwal(SOAL_4_OPSI);
+  s = pgReducer(s, {type: 'MULAI_GAME', jumlahTim: 2, rng: RNG_URUT});
+
+  // Di fase umumkan -> diabaikan
+  assert.strictEqual(
+    pgReducer(s, {type: 'PILIH_OPSI', indeksOpsi: 1, nowMs: 100}),
+    s,
+  );
+
+  s = pgReducer(s, {type: 'MULAI_MENJAWAB', nowMs: 1000});
+  // Saat jeda -> diabaikan & timer berhenti
+  s = pgReducer(s, {type: 'TOGGLE_JEDA', nowMs: 6000});
+  assert.equal(s.jeda, true);
+  assert.equal(hitungSisaWaktuMs(s, 20_000), 25_000);
+  assert.strictEqual(
+    pgReducer(s, {type: 'PILIH_OPSI', indeksOpsi: 1, nowMs: 20_000}),
+    s,
+  );
+
+  // Lanjut dari jeda lalu ketuk dua kali cepat -> hanya ketukan pertama yang terkunci
+  s = pgReducer(s, {type: 'TOGGLE_JEDA', nowMs: 20_000});
+  assert.equal(hitungSisaWaktuMs(s, 25_000), 20_000);
+  s = pgReducer(s, {type: 'PILIH_OPSI', indeksOpsi: 1, nowMs: 25_000});
+  assert.equal(s.fase, 'terkunci');
+  assert.equal(s.opsiTerpilih, 1);
+
+  const ketukKedua = pgReducer(s, {
+    type: 'PILIH_OPSI',
+    indeksOpsi: 2,
+    nowMs: 25_050,
+  });
+  assert.strictEqual(ketukKedua, s);
+  assert.equal(ketukKedua.opsiTerpilih, 1);
+});
+
+test('Batalkan nilai (Undo) mengembalikan skor dan streak satu langkah', () => {
+  let s = buatStatePgAwal(SOAL_4_OPSI);
+  s = pgReducer(s, {type: 'MULAI_GAME', jumlahTim: 2, rng: RNG_URUT});
+  s = pgReducer(s, {type: 'MULAI_MENJAWAB', nowMs: 0});
+  s = pgReducer(s, {type: 'PILIH_OPSI', indeksOpsi: 1, nowMs: 0});
+  s = pgReducer(s, {type: 'BUKA_HASIL', nowMs: 500});
+
+  assert.equal(s.tim[0].skor, 150);
+  assert.equal(s.tim[0].streak, 1);
+  assert.equal(s.riwayatUndo.length, 1);
+
+  s = pgReducer(s, {type: 'BATALKAN_NILAI'});
+  assert.equal(s.tim[0].skor, 0);
+  assert.equal(s.tim[0].streak, 0);
+  assert.equal(s.riwayatUndo.length, 0);
+
+  // Undo lagi saat riwayat kosong aman (no-op)
+  assert.strictEqual(pgReducer(s, {type: 'BATALKAN_NILAI'}), s);
+});

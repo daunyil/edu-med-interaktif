@@ -1,4 +1,10 @@
-export type JenisSuara = 'klik' | 'giliran' | 'benar' | 'salah';
+export type JenisSuara =
+  | 'klik'
+  | 'giliran'
+  | 'tik'
+  | 'benar'
+  | 'salah'
+  | 'streak';
 
 export interface HasilSuara {
   dimainkan: boolean;
@@ -20,6 +26,9 @@ const POLA_SUARA: Record<JenisSuara, Nada[]> = {
     {freq: 554.37, durasi: 0.1, jeda: 0.09, gelombang: 'triangle', volume: 0.14},
     {freq: 659.25, durasi: 0.16, jeda: 0.18, gelombang: 'triangle', volume: 0.16},
   ],
+  tik: [
+    {freq: 880, durasi: 0.05, jeda: 0, gelombang: 'square', volume: 0.08},
+  ],
   benar: [
     {freq: 523.25, durasi: 0.11, jeda: 0, gelombang: 'triangle', volume: 0.15},
     {freq: 659.25, durasi: 0.11, jeda: 0.08, gelombang: 'triangle', volume: 0.15},
@@ -29,6 +38,12 @@ const POLA_SUARA: Record<JenisSuara, Nada[]> = {
   salah: [
     {freq: 329.63, durasi: 0.14, jeda: 0, gelombang: 'sine', volume: 0.14},
     {freq: 246.94, durasi: 0.22, jeda: 0.12, gelombang: 'sine', volume: 0.12},
+  ],
+  streak: [
+    {freq: 587.33, durasi: 0.08, jeda: 0, gelombang: 'triangle', volume: 0.14},
+    {freq: 880, durasi: 0.09, jeda: 0.07, gelombang: 'triangle', volume: 0.15},
+    {freq: 1174.66, durasi: 0.11, jeda: 0.14, gelombang: 'sine', volume: 0.16},
+    {freq: 1567.98, durasi: 0.22, jeda: 0.21, gelombang: 'sine', volume: 0.15},
   ],
 };
 

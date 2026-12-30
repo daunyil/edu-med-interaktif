@@ -12,6 +12,7 @@ const PERTEMUAN_AWAL = bpupkiJson as Pertemuan;
 
 export default function App() {
   const [halaman, setHalaman] = useState<HalamanAktif>('slide');
+  const [temaSlide, setTemaSlide] = useState<TemaPanggung>('materi');
   const [temaUjiPid, setTemaUjiPid] = useState<TemaPanggung>('materi');
   const [bisu, setBisu] = useState(false);
   const [kurangiGerak, setKurangiGerak] = useState(false);
@@ -30,7 +31,7 @@ export default function App() {
     setKurangiGerak((prev) => !prev);
   };
 
-  const temaAktif: TemaPanggung = halaman === 'slide' ? 'materi' : temaUjiPid;
+  const temaAktif: TemaPanggung = halaman === 'slide' ? temaSlide : temaUjiPid;
 
   return (
     <StageCanvas tema={temaAktif} kurangiGerak={kurangiGerak}>
@@ -42,6 +43,7 @@ export default function App() {
           kurangiGerak={kurangiGerak}
           onToggleKurangiGerak={handleToggleKurangiGerak}
           onBukaUjiPid={() => setHalaman('uji_pid')}
+          onTemaBerubah={setTemaSlide}
         />
       ) : (
         <HalamanUjiPid

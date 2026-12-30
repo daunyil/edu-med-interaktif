@@ -82,7 +82,80 @@
       "isi": "Membahas rancangan undang-undang dasar."
     },
     {
-      "id": "s8-kesimpulan",
+      "id": "s8-kuis-pg",
+      "tipe": "kuis_pg",
+      "judul": "Kuis Pilihan Ganda",
+      "soal": [
+        {
+          "teks": "Ketua BPUPKI?",
+          "opsi": [
+            "Soekarno",
+            "Radjiman Wedyodiningrat",
+            "Moh. Hatta",
+            "Soepomo"
+          ],
+          "kunci": 1,
+          "pembahasan": "dr. Radjiman Wedyodiningrat ditunjuk sebagai ketua BPUPKI."
+        },
+        {
+          "teks": "Sidang pertama BPUPKI?",
+          "opsi": [
+            "29 Mei–1 Juni 1945",
+            "10–17 Juli",
+            "18–22 Agustus",
+            "1–7 Maret 1945"
+          ],
+          "kunci": 0,
+          "pembahasan": "Sidang pertama BPUPKI berlangsung pada 29 Mei–1 Juni 1945 untuk membahas dasar negara."
+        },
+        {
+          "teks": "Pengusul nama Pancasila pada 1 Juni?",
+          "opsi": [
+            "Moh. Yamin",
+            "Soepomo",
+            "Soekarno",
+            "Hatta"
+          ],
+          "kunci": 2,
+          "pembahasan": "Soekarno mengusulkan nama Pancasila pada sidang 1 Juni 1945."
+        },
+        {
+          "teks": "Tanggal Piagam Jakarta?",
+          "opsi": [
+            "1 Juni",
+            "17 Agustus",
+            "18 Agustus 1945",
+            "22 Juni 1945"
+          ],
+          "kunci": 3,
+          "pembahasan": "Piagam Jakarta disepakati pada 22 Juni 1945."
+        },
+        {
+          "teks": "Fokus sidang kedua?",
+          "opsi": [
+            "Proklamasi",
+            "Rancangan undang-undang dasar",
+            "Pemilu",
+            "Susunan kabinet"
+          ],
+          "kunci": 1,
+          "pembahasan": "Sidang kedua BPUPKI (10–17 Juli 1945) membahas rancangan undang-undang dasar."
+        },
+        {
+          "teks": "Pengubah sila pertama pada 18 Agustus?",
+          "opsi": [
+            "BPUPKI",
+            "Panitia Sembilan",
+            "PPKI",
+            "KNIP"
+          ],
+          "kunci": 2,
+          "pembahasan": "PPKI mengubah rumusan sila pertama pada 18 Agustus 1945 demi persatuan."
+        }
+      ]
+    },
+    {
+      "id": "s9-kesimpulan",
       "tipe": "kesimpulan",
       "judul": "Kesimpulan",
       "poin": [

@@ -20,7 +20,9 @@ import {
 } from 'react';
 import {hentikanSemuaSuara, mainkanSuara} from '../audio/sfx';
 import type {Pertemuan} from '../data/types';
+import type {KontrolGuruArena} from '../games/views/KuisPgView';
 import {Dialog} from '../ui/Dialog';
+import type {TemaPanggung} from '../ui/StageCanvas';
 import {
   bisaLanjut,
   bisaMundur,
@@ -37,6 +39,7 @@ interface SlidePlayerProps {
   kurangiGerak: boolean;
   onToggleKurangiGerak: () => void;
   onBukaUjiPid: () => void;
+  onTemaBerubah?: (tema: TemaPanggung) => void;
 }
 
 interface PesanDialogSlide {
@@ -47,6 +50,10 @@ interface PesanDialogSlide {
 
 type ModalTerbuka = 'daftar' | 'panduan' | null;
 
+function temaUntukSlide(tipe?: string): TemaPanggung {
+  return tipe === 'kuis_pg' ? 'arena' : 'materi';
+}
+
 export function SlidePlayer({
   pertemuan,
   bisu,
@@ -54,6 +61,7 @@ export function SlidePlayer({
   kurangiGerak,
   onToggleKurangiGerak,
   onBukaUjiPid,
+  onTemaBerubah,
 }: SlidePlayerProps) {
   const [nav, dispatchNav] = useReducer(
     slideNavReducer,
@@ -65,6 +73,7 @@ export function SlidePlayer({
   );
   const [modalAktif, setModalAktif] = useState<ModalTerbuka>(null);
   const [dialogPesan, setDialogPesan] = useState<PesanDialogSlide | null>(null);
+  const [sedangBermainArena, setSedangBermainArena] = useState(false);
   const swipeOriginRef = useRef<{
     pointerId: number;
     startX: number;
@@ -75,6 +84,16 @@ export function SlidePlayer({
   const canNext = bisaLanjut(nav);
   const slideAktif = pertemuan.slide[nav.indeks];
   const adaDialogTerbuka = modalAktif !== null || dialogPesan !== null;
+
+  // Perpindahan otomatis Mode Materi <-> Mode Arena mengikuti tipe slide
+  useEffect(() => {
+    onTemaBerubah?.(temaUntukSlide(slideAktif?.tipe));
+  }, [onTemaBerubah, slideAktif?.tipe]);
+
+  // Reset status bermain ketika berpindah slide
+  useEffect(() => {
+    setSedangBermainArena(false);
+  }, [nav.indeks]);
 
   const handleMundur = useCallback(() => {
     if (!canPrev) {
@@ -113,10 +132,10 @@ export function SlidePlayer({
     };
   }, []);
 
-  // Navigasi tombol panah keyboard
+  // Navigasi tombol panah keyboard (dikunci selama ronde game aktif)
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (adaDialogTerbuka) {
+      if (adaDialogTerbuka || sedangBermainArena) {
         return;
       }
       const target = event.target as HTMLElement | null;
@@ -140,11 +159,14 @@ export function SlidePlayer({
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [adaDialogTerbuka, handleLanjut, handleMundur]);
+  }, [adaDialogTerbuka, sedangBermainArena, handleLanjut, handleMundur]);
 
   const handlePointerDownArea = (event: PointerEvent<HTMLDivElement>) => {
+    if (sedangBermainArena) {
+      return;
+    }
     const target = event.target as HTMLElement | null;
-    if (target?.closest('button')) {
+    if (target?.closest('button, input, textarea')) {
       return;
     }
     swipeOriginRef.current = {
@@ -155,6 +177,10 @@ export function SlidePlayer({
   };
 
   const handlePointerUpArea = (event: PointerEvent<HTMLDivElement>) => {
+    if (sedangBermainArena) {
+      swipeOriginRef.current = null;
+      return;
+    }
     const origin = swipeOriginRef.current;
     if (!origin || origin.pointerId !== event.pointerId) {
       return;
@@ -176,7 +202,7 @@ export function SlidePlayer({
     swipeOriginRef.current = null;
   };
 
-  const handleToggleLayarPenuh = async () => {
+  const handleToggleLayarPenuh = useCallback(async () => {
     mainkanSuara('klik');
     try {
       if (!document.fullscreenElement) {
@@ -196,84 +222,104 @@ export function SlidePlayer({
           'Buka file dist/index.html langsung di jendela browser PID (bukan di dalam iframe) atau tekan F11.',
       });
     }
+  }, []);
+
+  const handleBukaDaftarSlide = useCallback(() => {
+    mainkanSuara('klik');
+    setModalAktif('daftar');
+  }, []);
+
+  const handleBukaPanduan = useCallback(() => {
+    mainkanSuara('klik');
+    setModalAktif('panduan');
+  }, []);
+
+  const kontrolArena: KontrolGuruArena = {
+    bisu,
+    onToggleBisu,
+    kurangiGerak,
+    layarPenuh,
+    onToggleLayarPenuh: () => {
+      void handleToggleLayarPenuh();
+    },
+    onBukaDaftarSlide: handleBukaDaftarSlide,
+    onBukaPanduan: handleBukaPanduan,
+    onLanjutSlideBerikutnya: handleLanjut,
+    bisaLanjutSlide: canNext,
   };
 
   return (
     <>
-      <header className="player-topbar" aria-label="Bar alat pemutar slide">
-        <div className="player-topbar-group">
-          <button
-            type="button"
-            className="pid-btn"
-            data-variant={modalAktif === 'daftar' ? 'aksen' : 'ghost'}
-            aria-expanded={modalAktif === 'daftar'}
-            onClick={() => {
-              mainkanSuara('klik');
-              setModalAktif('daftar');
-            }}
-          >
-            <List size={32} strokeWidth={3} aria-hidden="true" />
-            Daftar Slide
-          </button>
+      {!sedangBermainArena && (
+        <header className="player-topbar" aria-label="Bar alat pemutar slide">
+          <div className="player-topbar-group">
+            <button
+              type="button"
+              className="pid-btn"
+              data-variant={modalAktif === 'daftar' ? 'aksen' : 'ghost'}
+              aria-expanded={modalAktif === 'daftar'}
+              onClick={handleBukaDaftarSlide}
+            >
+              <List size={32} strokeWidth={3} aria-hidden="true" />
+              Daftar Slide
+            </button>
 
-          <button
-            type="button"
-            className="pid-btn"
-            data-variant={modalAktif === 'panduan' ? 'aksen' : 'ghost'}
-            aria-expanded={modalAktif === 'panduan'}
-            onClick={() => {
-              mainkanSuara('klik');
-              setModalAktif('panduan');
-            }}
-          >
-            <HelpCircle size={32} strokeWidth={3} aria-hidden="true" />
-            Panduan
-          </button>
-        </div>
+            <button
+              type="button"
+              className="pid-btn"
+              data-variant={modalAktif === 'panduan' ? 'aksen' : 'ghost'}
+              aria-expanded={modalAktif === 'panduan'}
+              onClick={handleBukaPanduan}
+            >
+              <HelpCircle size={32} strokeWidth={3} aria-hidden="true" />
+              Panduan
+            </button>
+          </div>
 
-        <div className="player-topbar-group">
-          <button
-            type="button"
-            className="pid-btn"
-            data-variant={bisu ? 'aksen' : 'ghost'}
-            aria-pressed={bisu}
-            onClick={onToggleBisu}
-          >
-            {bisu ? (
-              <VolumeX size={32} strokeWidth={3} aria-hidden="true" />
-            ) : (
-              <Volume2 size={32} strokeWidth={3} aria-hidden="true" />
-            )}
-            {bisu ? 'Bisu ✓' : 'Bisu'}
-          </button>
+          <div className="player-topbar-group">
+            <button
+              type="button"
+              className="pid-btn"
+              data-variant={bisu ? 'aksen' : 'ghost'}
+              aria-pressed={bisu}
+              onClick={onToggleBisu}
+            >
+              {bisu ? (
+                <VolumeX size={32} strokeWidth={3} aria-hidden="true" />
+              ) : (
+                <Volume2 size={32} strokeWidth={3} aria-hidden="true" />
+              )}
+              {bisu ? 'Bisu ✓' : 'Bisu'}
+            </button>
 
-          <button
-            type="button"
-            className="pid-btn"
-            data-variant={kurangiGerak ? 'aksen' : 'ghost'}
-            aria-pressed={kurangiGerak}
-            onClick={onToggleKurangiGerak}
-          >
-            <Sparkles size={32} strokeWidth={3} aria-hidden="true" />
-            {kurangiGerak ? 'Gerak minim' : 'Kurangi gerak'}
-          </button>
+            <button
+              type="button"
+              className="pid-btn"
+              data-variant={kurangiGerak ? 'aksen' : 'ghost'}
+              aria-pressed={kurangiGerak}
+              onClick={onToggleKurangiGerak}
+            >
+              <Sparkles size={32} strokeWidth={3} aria-hidden="true" />
+              {kurangiGerak ? 'Gerak minim' : 'Kurangi gerak'}
+            </button>
 
-          <button
-            type="button"
-            className="pid-btn"
-            data-variant={layarPenuh ? 'aksen' : 'ghost'}
-            aria-pressed={layarPenuh}
-            onClick={() => void handleToggleLayarPenuh()}
-          >
-            {layarPenuh ? (
-              <Minimize2 size={32} strokeWidth={3} aria-hidden="true" />
-            ) : (
-              <Maximize2 size={32} strokeWidth={3} aria-hidden="true" />
-            )}
-            {layarPenuh ? 'Keluar penuh' : 'Layar Penuh'}
-          </button>
-        </div>
-      </header>
+            <button
+              type="button"
+              className="pid-btn"
+              data-variant={layarPenuh ? 'aksen' : 'ghost'}
+              aria-pressed={layarPenuh}
+              onClick={() => void handleToggleLayarPenuh()}
+            >
+              {layarPenuh ? (
+                <Minimize2 size={32} strokeWidth={3} aria-hidden="true" />
+              ) : (
+                <Maximize2 size={32} strokeWidth={3} aria-hidden="true" />
+              )}
+              {layarPenuh ? 'Keluar penuh' : 'Layar Penuh'}
+            </button>
+          </div>
+        </header>
+      )}
 
       <section
         className="slide-body-wrap"
@@ -288,41 +334,46 @@ export function SlidePlayer({
             className="slide-anim-shell"
             data-direction={nav.arah}
           >
-            {renderSlide(slideAktif, pertemuan)}
+            {renderSlide(slideAktif, pertemuan, {
+              kontrolArena,
+              onStatusBermainBerubah: setSedangBermainArena,
+            })}
           </div>
         )}
       </section>
 
-      <nav className="player-navbar" aria-label="Navigasi slide">
-        <button
-          type="button"
-          className="pid-btn"
-          data-variant="ghost"
-          disabled={!canPrev}
-          onClick={handleMundur}
-        >
-          <ChevronLeft size={32} strokeWidth={3} aria-hidden="true" />
-          Mundur
-        </button>
+      {!sedangBermainArena && (
+        <nav className="player-navbar" aria-label="Navigasi slide">
+          <button
+            type="button"
+            className="pid-btn"
+            data-variant="ghost"
+            disabled={!canPrev}
+            onClick={handleMundur}
+          >
+            <ChevronLeft size={32} strokeWidth={3} aria-hidden="true" />
+            Mundur
+          </button>
 
-        <p
-          className="slide-counter t-num"
-          aria-live="polite"
-          data-testid="slide-counter"
-        >
-          Slide {nav.indeks + 1} dari {nav.total}
-        </p>
+          <p
+            className="slide-counter t-num"
+            aria-live="polite"
+            data-testid="slide-counter"
+          >
+            Slide {nav.indeks + 1} dari {nav.total}
+          </p>
 
-        <button
-          type="button"
-          className="pid-btn"
-          disabled={!canNext}
-          onClick={handleLanjut}
-        >
-          Lanjut
-          <ChevronRight size={32} strokeWidth={3} aria-hidden="true" />
-        </button>
-      </nav>
+          <button
+            type="button"
+            className="pid-btn"
+            disabled={!canNext}
+            onClick={handleLanjut}
+          >
+            Lanjut
+            <ChevronRight size={32} strokeWidth={3} aria-hidden="true" />
+          </button>
+        </nav>
+      )}
 
       {/* Dialog Daftar Slide + Akses Uji PID */}
       <Dialog
@@ -386,8 +437,9 @@ export function SlidePlayer({
             halaman Uji PID.
           </li>
           <li className="panduan-item">
-            <strong className="panduan-key">Slide Linimasa:</strong> Ketuk tiap
-            tombol tanggal di garis waktu untuk membuka keterangan peristiwanya.
+            <strong className="panduan-key">Kuis Mode Arena:</strong> Pilih 2–6
+            tim bergiliran. Salah atau habis waktu membuka Rebut 10 detik bagi
+            tim berikutnya; guru memakai Jeda, Batal, dan Soal Berikutnya.
           </li>
           <li className="panduan-item">
             <strong className="panduan-key">Kontrol layar kelas:</strong> Pakai
