@@ -1,0 +1,126 @@
+/* Satu-satunya sumber token warna, tipografi, jarak, radius, dan ketebalan garis
+   sesuai SPEC.md + Keputusan tambahan */
+
+:root {
+  /* Dimensi kanvas 1920x1080 dan margin aman */
+  --stage-w: 1920px;
+  --stage-h: 1080px;
+  --margin-x: 96px;
+  --margin-y: 72px;
+
+  /* Skala jarak resmi: 8, 16, 24, 32, 48, 64, 96, 128 */
+  --space-8: 8px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-96: 96px;
+  --space-128: 128px;
+
+  /* Ketebalan garis resmi: 2, 4, 8 */
+  --border-2: 2px;
+  --border-4: 4px;
+  --border-8: 8px;
+
+  /* Radius resmi */
+  --radius-card: 24px;
+  --radius-option: 24px;
+  --radius-btn: 16px;
+  --radius-full: 9999px;
+
+  /* Sasaran sentuh minimal */
+  --touch-min: 96px;
+  --option-min-h: 160px;
+
+  /* Font lokal (@fontsource) */
+  --font-display: 'Baloo 2', Verdana, sans-serif;
+  --font-body: 'Atkinson Hyperlegible', Verdana, sans-serif;
+
+  /* Skala tipografi resmi (minimum 32px) */
+  --text-display: 112px;
+  --leading-display: 1.05;
+  --text-h1: 72px;
+  --leading-h1: 1.15;
+  --text-h2: 48px;
+  --leading-h2: 1.25;
+  --text-body: 40px;
+  --leading-body: 1.45;
+  --text-caption: 32px;
+  --leading-caption: 1.4;
+
+  /* Warna dasar: Mode Materi */
+  --materi-bg: #fafbfd;
+  --materi-surface: #ffffff;
+  --materi-text: #14213d;
+  --materi-accent: #c94434;
+
+  /* Warna dasar: Mode Arena */
+  --arena-bg: #191c4a;
+  --arena-surface: #262a66;
+  --arena-text: #ffffff;
+  --arena-accent: #f2b705;
+
+  /* Warna status */
+  --color-benar: #12805c;
+  --color-salah: #c62f3d;
+
+  /* Warna tim (1-6) */
+  --tim-1: #1d6fd8;
+  --tim-2: #b85a00;
+  --tim-3: #7b3fb5;
+  --tim-4: #08767a;
+  --tim-5: #a8246b;
+  --tim-6: #4a5568;
+
+  /* Token turunan premium (Keputusan tambahan #3) */
+  --backdrop-shell: #0e1033;
+  --materi-glow: #fdf0d2;
+  --materi-border: #d5dce8;
+  --materi-muted: #394867;
+  --arena-glow-top: #4a4fb8;
+  --arena-bg-top: #232766;
+  --arena-bg-bottom: #191c4a;
+  --arena-surface-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0) 50%);
+  --arena-surface-glass: rgba(255, 255, 255, 0.12);
+  --arena-border-glass: rgba(196, 208, 255, 0.34);
+  --arena-dot: rgba(255, 255, 255, 0.09);
+  --btn-sheen: linear-gradient(rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 55%);
+  --btn-lip: rgba(0, 0, 0, 0.28);
+  --btn-lip-arena: rgba(5, 7, 24, 0.7);
+  --shadow-card: 0 2px 4px rgba(20, 33, 61, 0.06), 0 32px 64px -24px rgba(20, 33, 61, 0.26);
+  --shadow-card-arena:
+    inset 0 2px 0 rgba(255, 255, 255, 0.24),
+    0 20px 44px -8px rgba(4, 6, 22, 0.88),
+    0 8px 18px -2px rgba(4, 6, 22, 0.75);
+  --shadow-btn: 0 16px 32px -16px rgba(0, 0, 0, 0.45);
+  --shadow-btn-arena:
+    inset 0 2px 0 rgba(255, 255, 255, 0.28),
+    0 14px 28px -6px rgba(4, 6, 22, 0.85),
+    0 4px 10px -2px rgba(4, 6, 22, 0.65);
+  --focus-ring: #f2b705;
+
+  /* Durasi gerak */
+  --dur-press: 120ms;
+  --dur-slide: 300ms;
+  --dur-shake: 400ms;
+}
+
+/* Pengurangan gerak global (tombol Kurangi gerak & preferensi sistem) */
+[data-reduced-motion='true'] *,
+[data-reduced-motion='true'] *::before,
+[data-reduced-motion='true'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

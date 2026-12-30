@@ -1,0 +1,83 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Referensi bentuk layar PID</title>
+<!-- Font daring HANYA untuk referensi ini. Aplikasi wajib memakai @fontsource. -->
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e7eaf0;--fg:#14213d;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1224;--fg:#fff;color-scheme:dark}}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--fg);font-family:'Atkinson Hyperlegible',Verdana,sans-serif}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:12px}nav button{font:inherit;padding:10px 16px;border-radius:8px;border:1px solid currentColor;background:none;color:inherit}nav button[aria-pressed=true]{background:#f2b705;color:#14213d}
+#wrap{position:relative;overflow:hidden}#stage{width:1920px;height:1080px;transform-origin:0 0;position:absolute}
+.s{position:absolute;inset:0;padding:72px 96px;display:none;flex-direction:column;gap:48px;background:#fafbfd;color:#14213d;font-size:40px;line-height:1.45}.s.on{display:flex}.arena{background:#191c4a;color:#fff}
+h1,h2,.num,.btn{font-family:'Baloo 2',Verdana,sans-serif}h1{font-size:72px;line-height:1.15}h2{font-size:48px;line-height:1.25}small{font-size:32px}
+.row{display:flex;gap:32px;align-items:center}.between{justify-content:space-between}.grid{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.card{background:#fff;color:#14213d;border-radius:24px;padding:48px}.shadowless{border:3px solid #dfe3ec}
+.btn{font-size:40px;min-height:96px;padding:24px 48px;border:0;border-bottom:8px solid #0004;border-radius:16px;background:#c94434;color:#fff;cursor:pointer}.btn:active{transform:translateY(4px);border-bottom-width:4px}.ghost{background:#fff;color:#14213d;border:3px solid #dfe3ec}
+.opt{min-height:160px;background:#fff;color:#14213d;text-align:left}.opt.ok,.ok{background:#12805c;color:#fff}.opt.no{background:#c62f3d;color:#fff;animation:sh .4s}@keyframes sh{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+.team{padding:16px 32px;border-radius:16px;background:#1d6fd8;font-weight:700}.sel{outline:8px solid #f2b705}.end{margin-top:auto}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style><style>/* lapisan premium */
+.s{background:radial-gradient(1200px 700px at 100% 0,#fdf0d2,#fafbfd 65%)}
+.s::before{content:"";position:absolute;inset:0 0 auto;height:14px;background:linear-gradient(90deg,#c94434 70%,#f2b705 70%)}
+.s>*{position:relative}h1{font-weight:800;letter-spacing:-.02em}
+.s:not(.arena)>h1::after{content:"";display:block;width:128px;height:10px;border-radius:8px;background:#f2b705;margin-top:16px}
+.s.arena{background:radial-gradient(1100px 650px at 50% -10%,#4a4fb8,transparent 70%),radial-gradient(#ffffff14 2px,transparent 3px) 0 0/48px 48px,linear-gradient(#20245c,#0e1033)}
+.card{box-shadow:0 2px 4px #14213d0d,0 32px 64px -24px #14213d40;border:1px solid #14213d14}.card.shadowless{border:1px solid #14213d1a}
+.btn{background-image:linear-gradient(#ffffff38,#fff0 55%);box-shadow:0 20px 32px -16px #0008}
+.opt{display:flex;align-items:center;gap:32px;border-radius:24px}
+.opt i{font-style:normal;flex:none;width:96px;height:96px;border-radius:24px;display:grid;place-items:center;background:#14213d;color:#f2b705;font-size:48px}
+.s.arena .team{box-shadow:inset 0 2px 0 #fff6,0 16px 40px -12px #000a}
+.s.arena .num{background:#ffffff14;border:2px solid #ffffff2e;border-radius:24px;padding:8px 32px}
+.s.arena #t{width:168px;height:168px;border-radius:50%;padding:0;border:0;display:grid;place-items:center;background:radial-gradient(#191c4a 58%,transparent 60%),conic-gradient(#f2b705 var(--p,100%),#ffffff26 0)}
+.s.arena h2{font-size:72px}
+.s.on .opt{animation:naik .45s backwards}.opt:nth-child(2){animation-delay:.08s!important}.opt:nth-child(3){animation-delay:.16s!important}.opt:nth-child(4){animation-delay:.24s!important}
+.s.on .opt.no{animation:sh .4s}
+@keyframes naik{from{opacity:0;transform:translateY(32px)}}
+.pod{border-radius:32px 32px 8px 8px!important;animation:naik .7s backwards;line-height:1.2;background:linear-gradient(#fff,#c3cad8)!important}
+.pod.g{background:linear-gradient(#ffe38a,#e5a800)!important;box-shadow:0 0 120px #f2b70580;animation-delay:.6s}.pod.b{background:linear-gradient(#f3c9a0,#b9773f)!important}
+.cover{height:240px;margin:-48px -48px 32px;border-radius:24px 24px 0 0;background:radial-gradient(circle at 85% 30%,#f2b705 0 80px,transparent 82px),linear-gradient(120deg,#14213d,#3b3f9e);color:#fff;font:800 160px/240px 'Baloo 2',sans-serif;padding-left:48px}
+.art{flex:1;width:100%;min-height:0;border-radius:32px;box-shadow:0 40px 72px -32px #14213d80}
+.kon{position:absolute;top:-24px;width:16px;height:28px;animation:jatuh 3s linear forwards}@keyframes jatuh{to{transform:translateY(1150px) rotate(720deg)}}
+</style></head><body><nav></nav><div id="wrap"><div id="stage">
+
+<section class="s" data-n="Galeri"><h1>Galeri pembelajaran</h1>
+<div class="row"><button class="btn ghost">Pendidikan Pancasila</button><button class="btn ghost">Kelas 7</button><button class="btn ghost">Bab 1</button></div>
+<div class="grid"><div class="card shadowless"><div class="cover">1</div><h2>BPUPKI</h2><p>Menjelaskan proses perumusan dasar negara</p><p><small>9 slide, 2 game</small></p><button class="btn">Tayangkan</button></div>
+<div class="card shadowless"><div class="cover">2</div><h2>Panitia Sembilan</h2><p>Menjelaskan lahirnya Piagam Jakarta</p><p><small>8 slide, 1 game</small></p><button class="btn">Tayangkan</button></div></div></section>
+
+<section class="s" data-n="Materi"><h1>Mengapa BPUPKI dibentuk?</h1>
+<div class="row" style="gap:64px;align-items:stretch;flex:1"><p style="width:720px">Menjelang kemerdekaan, bangsa Indonesia perlu menyiapkan dasar negara. BPUPKI menjadi tempat para tokoh merumuskannya.</p><svg class="art" viewBox="0 0 900 600" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilustrasi gedung sidang"><rect width="900" height="600" fill="#1d2257"/><circle cx="450" cy="300" r="230" fill="#f2b705"/><circle cx="450" cy="300" r="290" fill="none" stroke="#f2b705" stroke-opacity=".35" stroke-width="3"/><path d="M170 290 450 150 730 290Z" fill="#fff"/><rect x="190" y="290" width="520" height="36" fill="#dfe3ec"/><path stroke="#fff" stroke-width="42" d="M240 326V480M345 326V480M450 326V480M555 326V480M660 326V480"/><rect x="150" y="480" width="600" height="30" fill="#dfe3ec"/><rect x="110" y="510" width="680" height="90" fill="#c94434"/><path stroke="#fff" stroke-width="6" d="M450 150V60"/><path fill="#c94434" d="M453 62h90v30h-90z"/><path fill="#fff" d="M453 92h90v30h-90z"/></svg></div>
+<div class="row between"><button class="btn ghost">Mundur</button><small>Slide 2 dari 9</small><button class="btn">Lanjut</button></div></section>
+
+<section class="s" data-n="Linimasa"><h1>Jalan menuju Piagam Jakarta</h1>
+<div style="margin-top:96px;border-top:12px solid #c94434;display:grid;grid-template-columns:repeat(4,1fr);gap:24px">
+<button class="btn ghost tl" data-k="Badan penyelidik resmi dibentuk." style="margin-top:32px">29 April</button><button class="btn ghost tl" data-k="Sidang pertama membahas dasar negara." style="margin-top:32px">29 Mei</button><button class="btn ghost tl" data-k="Panitia Sembilan menyepakati Piagam Jakarta." style="margin-top:32px">22 Juni</button><button class="btn ghost tl" data-k="Sidang kedua membahas rancangan UUD." style="margin-top:32px">10 Juli</button></div>
+<div class="card shadowless" id="ket">Ketuk tanggal untuk membuka peristiwa.</div></section>
+
+<section class="s arena" data-n="Soal"><div class="row between"><div class="team">● Tim Garuda</div><div class="num" style="font-size:72px" id="t">30</div><div class="num">Skor <span id="sk">240</span> 🔥2</div></div>
+<h2 style="text-align:center;margin:48px 0">Siapa ketua BPUPKI?</h2>
+<div class="grid end"><button class="btn opt"><i>A</i>Soekarno</button><button class="btn opt" data-b><i>B</i>Radjiman Wedyodiningrat</button><button class="btn opt"><i>C</i>Moh. Hatta</button><button class="btn opt"><i>D</i>Soepomo</button></div>
+<div class="row between"><button class="btn ghost">Jeda</button><button class="btn ghost">Suara</button></div></section>
+
+<section class="s arena" data-n="Jodohkan"><div class="row between"><div class="team" style="background:#b85a00">▲ Tim Komodo</div><h2>Jodohkan pasangannya</h2><div class="num">Skor 180</div></div>
+<div class="grid end" style="column-gap:192px"><button class="btn opt m" data-p="1">Radjiman</button><button class="btn opt m" data-p="2">Ketua Panitia Sembilan</button><button class="btn opt m" data-p="2">Soekarno</button><button class="btn opt m" data-p="3">Pidato 31 Mei</button><button class="btn opt m" data-p="3">Soepomo</button><button class="btn opt m" data-p="1">Ketua BPUPKI</button></div></section>
+
+<section class="s arena" data-n="Podium"><h1 style="text-align:center">Juara hari ini</h1>
+<div class="row" style="align-items:flex-end;justify-content:center;flex:1">
+<div class="card num pod" style="width:400px;height:360px;text-align:center">2<br>▲ Komodo<br>480</div><div class="card num pod g" style="width:400px;height:500px;text-align:center">1<br>● Garuda<br>620</div><div class="card num pod b" style="width:400px;height:260px;text-align:center">3<br>■ Cendrawasih<br>390</div></div>
+<div class="row between"><small>Streak terpanjang: Garuda, 4</small><small>Perebut ulung: Komodo</small><button class="btn" style="background:#f2b705;color:#14213d">Simpan ke Hall of Fame</button></div></section>
+</div></div>
+<script>
+const $=s=>[...document.querySelectorAll(s)],S=$('.s'),nav=document.querySelector('nav');
+const show=i=>{S.forEach((s,j)=>s.classList.toggle('on',i==j));$('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',i==j))};
+S.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.dataset.n;b.onclick=()=>show(i);nav.append(b)});show(0);
+const fit=()=>{const k=wrap.clientWidth/1920;stage.style.transform=`scale(${k})`;wrap.style.height=1080*k+'px'};addEventListener('resize',fit);fit();
+let ac;const bunyi=ns=>{ac??=new AudioContext;ns.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.15)})};
+$('.tl').forEach(b=>b.onclick=()=>ket.textContent=b.dataset.k);
+$('.opt:not(.m)').forEach(b=>b.onclick=()=>{const ok=b.hasAttribute('data-b');b.classList.add(ok?'ok':'no');bunyi(ok?[523,659,784]:[330,220])});
+let a;$('.m').forEach(b=>b.onclick=()=>{if(b.classList.contains('ok'))return;if(!a||a==b){a?.classList.remove('sel');a=a?null:b;a?.classList.add('sel');return}const ok=a.dataset.p==b.dataset.p;a.classList.remove('sel');[a,b].forEach(x=>{x.classList.add(ok?'ok':'no');ok||setTimeout(()=>x.classList.remove('no'),500)});bunyi(ok?[523,784]:[220]);a=null});
+let iv;const awal=show;
+const tampil=i=>{awal(i);clearInterval(iv);$('.kon').forEach(e=>e.remove());const n=S[i].dataset.n;
+if(n=='Soal'){let d=30;const u=()=>{t.textContent=d;t.style.setProperty('--p',d/.3+'%')};u();iv=setInterval(()=>{d--;u();d||clearInterval(iv)},1000)}
+if(n=='Podium')for(let k=0;k<60;k++){const e=document.createElement('i');e.className='kon';e.style.cssText=`left:${k*32}px;background:${['#f2b705','#c94434','#fff','#1d6fd8'][k%4]};animation-delay:${k*7%20/10}s`;S[i].append(e)}};
+$('nav button').forEach((b,i)=>b.onclick=()=>tampil(i));
+</script></body></html>
