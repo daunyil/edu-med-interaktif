@@ -89,6 +89,7 @@
   --btn-lip: rgba(0, 0, 0, 0.28);
   --btn-lip-arena: rgba(5, 7, 24, 0.7);
   --shadow-card: 0 2px 4px rgba(20, 33, 61, 0.06), 0 32px 64px -24px rgba(20, 33, 61, 0.26);
+  --shadow-art: 0 32px 64px -24px rgba(20, 33, 61, 0.42);
   --shadow-card-arena:
     inset 0 2px 0 rgba(255, 255, 255, 0.24),
     0 20px 44px -8px rgba(4, 6, 22, 0.88),

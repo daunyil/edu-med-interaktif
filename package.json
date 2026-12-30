@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
-    "test": "tsx --test src/ui/stageScale.test.ts src/ui/dragState.test.ts src/data/storage.test.ts"
+    "test": "tsx --test src/ui/stageScale.test.ts src/ui/dragState.test.ts src/data/storage.test.ts src/slides/navigation.test.ts"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "^6.0.0",

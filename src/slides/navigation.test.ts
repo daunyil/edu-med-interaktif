@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  bisaLanjut,
+  bisaMundur,
+  buatStateNavigasi,
+  deteksiArahGeser,
+  slideNavReducer,
+} from './navigation';
+
+test('state awal dimulai di indeks 0 dengan batas benar untuk 2 slide', () => {
+  const s = buatStateNavigasi(2);
+  assert.equal(s.indeks, 0);
+  assert.equal(s.total, 2);
+  assert.equal(s.arah, 'diam');
+  assert.equal(bisaMundur(s), false);
+  assert.equal(bisaLanjut(s), true);
+});
+
+test('maju berpindah ke slide berikutnya dan berhenti di batas akhir', () => {
+  let s = buatStateNavigasi(2);
+  s = slideNavReducer(s, {type: 'LANJUT'});
+  assert.equal(s.indeks, 1);
+  assert.equal(s.arah, 'maju');
+  assert.equal(bisaMundur(s), true);
+  assert.equal(bisaLanjut(s), false);
+
+  const tetap = slideNavReducer(s, {type: 'LANJUT'});
+  assert.strictEqual(tetap, s);
+  assert.equal(tetap.indeks, 1);
+});
+
+test('mundur berpindah ke slide sebelumnya dan berhenti di batas awal', () => {
+  let s = buatStateNavigasi(2, 1);
+  s = slideNavReducer(s, {type: 'MUNDUR'});
+  assert.equal(s.indeks, 0);
+  assert.equal(s.arah, 'mundur');
+  assert.equal(bisaMundur(s), false);
+  assert.equal(bisaLanjut(s), true);
+
+  const tetap = slideNavReducer(s, {type: 'MUNDUR'});
+  assert.strictEqual(tetap, s);
+  assert.equal(tetap.indeks, 0);
+});
+
+test('lompat membatasi indeks di dalam rentang dan mencatat arah', () => {
+  const awal = buatStateNavigasi(4, 1);
+  const maju = slideNavReducer(awal, {type: 'LOMPAT', indeks: 99});
+  assert.equal(maju.indeks, 3);
+  assert.equal(maju.arah, 'maju');
+
+  const mundur = slideNavReducer(maju, {type: 'LOMPAT', indeks: -5});
+  assert.equal(mundur.indeks, 0);
+  assert.equal(mundur.arah, 'mundur');
+
+  const sama = slideNavReducer(mundur, {type: 'LOMPAT', indeks: 0});
+  assert.strictEqual(sama, mundur);
+});
+
+test('tangani daftar slide 0 atau 1 dengan aman', () => {
+  const satu = buatStateNavigasi(1);
+  assert.equal(bisaMundur(satu), false);
+  assert.equal(bisaLanjut(satu), false);
+  assert.strictEqual(slideNavReducer(satu, {type: 'LANJUT'}), satu);
+  assert.strictEqual(slideNavReducer(satu, {type: 'MUNDUR'}), satu);
+
+  const kosong = buatStateNavigasi(0);
+  assert.equal(kosong.total, 0);
+  assert.equal(bisaMundur(kosong), false);
+  assert.equal(bisaLanjut(kosong), false);
+  assert.strictEqual(slideNavReducer(kosong, {type: 'LANJUT'}), kosong);
+});
+
+test('deteksiArahGeser mengenali geser kiri/kanan dan menolak ketukan pendek atau vertikal', () => {
+  assert.equal(deteksiArahGeser(-120, 10), 'LANJUT');
+  assert.equal(deteksiArahGeser(120, -15), 'MUNDUR');
+  assert.equal(deteksiArahGeser(-40, 0), null);
+  assert.equal(deteksiArahGeser(90, 80), null);
+  assert.equal(deteksiArahGeser(Number.NaN, 0), null);
+});

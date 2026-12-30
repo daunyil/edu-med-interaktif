@@ -1,0 +1,107 @@
+export interface Media {
+  jenis: 'gambar' | 'video';
+  data: string;
+  alt: string;
+}
+
+export interface Peristiwa {
+  urutan: number;
+  label: string;
+  keterangan: string;
+}
+
+export interface Soal {
+  teks: string;
+  opsi: string[];
+  kunci: number;
+  pembahasan: string;
+  detik?: number;
+}
+
+export interface SlideJudul {
+  id: string;
+  judul: string;
+  tipe: 'judul';
+  subjudul?: string;
+}
+
+export interface SlideMateri {
+  id: string;
+  judul: string;
+  tipe: 'materi';
+  isi: string;
+  gambar?: Media;
+}
+
+export interface SlideMedia {
+  id: string;
+  judul: string;
+  tipe: 'media';
+  media: Media;
+}
+
+export interface SlideLinimasa {
+  id: string;
+  judul: string;
+  tipe: 'linimasa';
+  titik: Peristiwa[];
+}
+
+export interface SlideKuisPg {
+  id: string;
+  judul: string;
+  tipe: 'kuis_pg';
+  soal: Soal[];
+}
+
+export interface SlideJodohkan {
+  id: string;
+  judul: string;
+  tipe: 'jodohkan';
+  papan: {kiri: string; kanan: string}[][];
+}
+
+export interface SlideSusunLinimasa {
+  id: string;
+  judul: string;
+  tipe: 'susun_linimasa';
+  papan: Peristiwa[][];
+}
+
+export interface SlidePodium {
+  id: string;
+  judul: string;
+  tipe: 'podium';
+}
+
+export interface SlideKesimpulan {
+  id: string;
+  judul: string;
+  tipe: 'kesimpulan';
+  poin: string[];
+  refleksi?: string;
+}
+
+export type Slide =
+  | SlideJudul
+  | SlideMateri
+  | SlideMedia
+  | SlideLinimasa
+  | SlideKuisPg
+  | SlideJodohkan
+  | SlideSusunLinimasa
+  | SlidePodium
+  | SlideKesimpulan;
+
+export interface Pertemuan {
+  versi: 1;
+  id: string;
+  mapel: string;
+  kelas: 7 | 8 | 9;
+  semester: 1 | 2;
+  bab: number;
+  pertemuan: number;
+  judul: string;
+  tp: string;
+  slide: Slide[];
+}

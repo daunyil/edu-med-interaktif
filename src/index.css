@@ -84,6 +84,14 @@ body,
 }
 
 /* Tipografi */
+.t-display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-display);
+  line-height: var(--leading-display);
+  letter-spacing: -0.02em;
+}
+
 .t-h1 {
   font-family: var(--font-display);
   font-weight: 800;
@@ -126,6 +134,13 @@ body,
   align-items: center;
   justify-content: space-between;
   gap: var(--space-32);
+  flex-shrink: 0;
+}
+
+.stage-header-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-24);
   flex-shrink: 0;
 }
 
@@ -298,8 +313,10 @@ body,
 }
 
 .pid-btn:disabled {
-  opacity: 0.55;
+  opacity: 0.38;
   cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
 }
 
 .pid-btn[data-variant='ghost'] {
@@ -501,4 +518,234 @@ body,
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-24);
+}
+
+/* =========================================================
+   Tahap 1A — Pemutar Slide Mode Materi
+   ========================================================= */
+
+.player-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-24);
+  flex-shrink: 0;
+}
+
+.player-topbar-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-24);
+}
+
+.slide-body-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  touch-action: pan-y;
+}
+
+.slide-anim-shell {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes slide-masuk-kanan {
+  from {
+    opacity: 0;
+    transform: translateX(48px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slide-masuk-kiri {
+  from {
+    opacity: 0;
+    transform: translateX(-48px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.slide-anim-shell[data-direction='maju'] {
+  animation: slide-masuk-kanan var(--dur-slide) ease both;
+}
+
+.slide-anim-shell[data-direction='mundur'] {
+  animation: slide-masuk-kiri var(--dur-slide) ease both;
+}
+
+/* Slide 1: Judul + Tujuan Pembelajaran */
+.slide-judul {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-48);
+  text-align: center;
+}
+
+.slide-judul-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.slide-judul-sub {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  color: var(--materi-muted);
+}
+
+.slide-judul-title {
+  color: var(--materi-text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.slide-judul-title::after {
+  content: '';
+  display: block;
+  width: var(--space-128);
+  height: var(--space-8);
+  border-radius: var(--space-8);
+  background-color: var(--arena-accent);
+  margin-top: var(--space-16);
+}
+
+.tp-card {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 1344px;
+  padding: var(--space-32) var(--space-48) var(--space-32) var(--space-64);
+  border-radius: var(--radius-card);
+  background-color: var(--materi-surface);
+  border: var(--border-2) solid var(--materi-border);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  text-align: left;
+}
+
+.tp-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--border-8);
+  background-color: var(--materi-accent);
+  pointer-events: none;
+}
+
+.tp-label-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-16);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  color: var(--materi-accent);
+}
+
+.tp-text {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--materi-text);
+  max-width: 55ch;
+}
+
+/* Slide 2: Materi (grid 12 kolom: 5 teks + 7 ilustrasi) */
+.slide-materi {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-32);
+  padding-top: var(--space-16);
+}
+
+.materi-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--space-32);
+  align-items: center;
+}
+
+.materi-text-col {
+  grid-column: span 5;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-self: stretch;
+  padding-right: var(--space-16);
+}
+
+.materi-grid[data-has-media='false'] .materi-text-col {
+  grid-column: span 12;
+}
+
+.materi-body {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--materi-text);
+  text-align: left;
+  max-width: 55ch;
+}
+
+.materi-media-col {
+  grid-column: span 7;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  max-height: 480px;
+  min-height: 0;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  border: var(--border-2) solid var(--materi-border);
+  box-shadow: var(--shadow-art);
+  background-color: var(--arena-bg);
+}
+
+.materi-art-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+/* Bar navigasi bawah pemutar slide */
+.player-navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-32);
+  flex-shrink: 0;
+}
+
+.slide-counter {
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  color: var(--materi-muted);
+  text-align: center;
 }
