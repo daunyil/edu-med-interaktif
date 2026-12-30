@@ -25,6 +25,71 @@
         "data": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20960%20480%22%20width%3D%22960%22%20height%3D%22480%22%20role%3D%22img%22%3E%3Crect%20width%3D%22960%22%20height%3D%22480%22%20fill%3D%22%23191C4A%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22248%22%20r%3D%22212%22%20fill%3D%22none%22%20stroke%3D%22%23F2B705%22%20stroke-opacity%3D%220.22%22%20stroke-width%3D%226%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22248%22%20r%3D%22164%22%20fill%3D%22%23F2B705%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%22432%22%20width%3D%22960%22%20height%3D%2248%22%20fill%3D%22%23C94434%22%2F%3E%3Crect%20x%3D%22476%22%20y%3D%2226%22%20width%3D%228%22%20height%3D%2298%22%20rx%3D%224%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%2226%22%20r%3D%228%22%20fill%3D%22%23F2B705%22%2F%3E%3Crect%20x%3D%22484%22%20y%3D%2234%22%20width%3D%22104%22%20height%3D%2228%22%20fill%3D%22%23C94434%22%2F%3E%3Crect%20x%3D%22484%22%20y%3D%2262%22%20width%3D%22104%22%20height%3D%2228%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%22152%22%20y%3D%22248%22%20width%3D%22656%22%20height%3D%22148%22%20fill%3D%22%23262A66%22%2F%3E%3Cpolygon%20points%3D%22184%2C224%20480%2C116%20776%2C224%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpolygon%20points%3D%22258%2C210%20480%2C134%20702%2C210%22%20fill%3D%22%23C94434%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22184%22%20r%3D%2216%22%20fill%3D%22%23F2B705%22%2F%3E%3Crect%20x%3D%22176%22%20y%3D%22224%22%20width%3D%22608%22%20height%3D%2224%22%20rx%3D%224%22%20fill%3D%22%23D5DCE8%22%2F%3E%3Crect%20x%3D%22202%22%20y%3D%22248%22%20width%3D%22556%22%20height%3D%22148%22%20fill%3D%22%2314213D%22%2F%3E%3Cpath%20d%3D%22M438%20396%20V314%20A42%2042%200%200%201%20522%20314%20V396%20Z%22%20fill%3D%22%23F2B705%22%2F%3E%3Cpath%20d%3D%22M452%20396%20V322%20A28%2028%200%200%201%20508%20322%20V396%20Z%22%20fill%3D%22%23C94434%22%2F%3E%3Crect%20x%3D%22264%22%20y%3D%22282%22%20width%3D%2238%22%20height%3D%2274%22%20rx%3D%2219%22%20fill%3D%22%23262A66%22%20stroke%3D%22%23F2B705%22%20stroke-width%3D%225%22%2F%3E%3Crect%20x%3D%22354%22%20y%3D%22282%22%20width%3D%2238%22%20height%3D%2274%22%20rx%3D%2219%22%20fill%3D%22%23262A66%22%20stroke%3D%22%23F2B705%22%20stroke-width%3D%225%22%2F%3E%3Crect%20x%3D%22568%22%20y%3D%22282%22%20width%3D%2238%22%20height%3D%2274%22%20rx%3D%2219%22%20fill%3D%22%23262A66%22%20stroke%3D%22%23F2B705%22%20stroke-width%3D%225%22%2F%3E%3Crect%20x%3D%22658%22%20y%3D%22282%22%20width%3D%2238%22%20height%3D%2274%22%20rx%3D%2219%22%20fill%3D%22%23262A66%22%20stroke%3D%22%23F2B705%22%20stroke-width%3D%225%22%2F%3E%3Crect%20x%3D%22212%22%20y%3D%22248%22%20width%3D%2232%22%20height%3D%22148%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%22312%22%20y%3D%22248%22%20width%3D%2232%22%20height%3D%22148%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%22404%22%20y%3D%22248%22%20width%3D%2228%22%20height%3D%22148%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%22528%22%20y%3D%22248%22%20width%3D%2228%22%20height%3D%22148%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%22616%22%20y%3D%22248%22%20width%3D%2232%22%20height%3D%22148%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%22716%22%20y%3D%22248%22%20width%3D%2232%22%20height%3D%22148%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%22164%22%20y%3D%22396%22%20width%3D%22632%22%20height%3D%2218%22%20rx%3D%224%22%20fill%3D%22%23D5DCE8%22%2F%3E%3Crect%20x%3D%22132%22%20y%3D%22414%22%20width%3D%22696%22%20height%3D%2218%22%20rx%3D%224%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%22368%22%20y%3D%22450%22%20width%3D%22224%22%20height%3D%2212%22%20rx%3D%226%22%20fill%3D%22%23F2B705%22%2F%3E%3C%2Fsvg%3E",
         "alt": "Ilustrasi geometris gedung sidang pembentukan BPUPKI dengan tiang putih, atap segitiga beraksen merah, pintu melengkung emas, dan bendera Merah Putih di puncak"
       }
+    },
+    {
+      "id": "s3-media",
+      "tipe": "media",
+      "judul": "Gedung Sidang BPUPKI",
+      "media": {
+        "jenis": "gambar",
+        "data": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201120%20480%22%20width%3D%221120%22%20height%3D%22480%22%20role%3D%22img%22%3E%3Crect%20width%3D%221120%22%20height%3D%22480%22%20fill%3D%22%23191C4A%22%2F%3E%3Ccircle%20cx%3D%22560%22%20cy%3D%22246%22%20r%3D%22224%22%20fill%3D%22none%22%20stroke%3D%22%23F2B705%22%20stroke-opacity%3D%220.22%22%20stroke-width%3D%226%22%2F%3E%3Ccircle%20cx%3D%22560%22%20cy%3D%22246%22%20r%3D%22176%22%20fill%3D%22%23F2B705%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%22396%22%20width%3D%221120%22%20height%3D%2284%22%20fill%3D%22%23262A66%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%22428%22%20width%3D%221120%22%20height%3D%2252%22%20fill%3D%22%23C94434%22%2F%3E%3Cpolygon%20points%3D%22436%2C428%20684%2C428%20760%2C480%20360%2C480%22%20fill%3D%22%23D5DCE8%22%2F%3E%3Cpolygon%20points%3D%22476%2C428%20644%2C428%20692%2C480%20428%2C480%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%2276%22%20y%3D%22332%22%20width%3D%2214%22%20height%3D%2264%22%20rx%3D%224%22%20fill%3D%22%23B85A00%22%2F%3E%3Ccircle%20cx%3D%2283%22%20cy%3D%22300%22%20r%3D%2244%22%20fill%3D%22%2312805C%22%2F%3E%3Ccircle%20cx%3D%22138%22%20cy%3D%22324%22%20r%3D%2232%22%20fill%3D%22%2308767A%22%2F%3E%3Crect%20x%3D%221030%22%20y%3D%22332%22%20width%3D%2214%22%20height%3D%2264%22%20rx%3D%224%22%20fill%3D%22%23B85A00%22%2F%3E%3Ccircle%20cx%3D%221037%22%20cy%3D%22300%22%20r%3D%2244%22%20fill%3D%22%2312805C%22%2F%3E%3Ccircle%20cx%3D%22982%22%20cy%3D%22324%22%20r%3D%2232%22%20fill%3D%22%2308767A%22%2F%3E%3Crect%20x%3D%22164%22%20y%3D%22254%22%20width%3D%22126%22%20height%3D%22142%22%20fill%3D%22%23262A66%22%2F%3E%3Crect%20x%3D%22156%22%20y%3D%22242%22%20width%3D%22138%22%20height%3D%2216%22%20rx%3D%224%22%20fill%3D%22%23D5DCE8%22%2F%3E%3Crect%20x%3D%22194%22%20y%3D%22284%22%20width%3D%2240%22%20height%3D%2268%22%20rx%3D%2220%22%20fill%3D%22%2314213D%22%20stroke%3D%22%23F2B705%22%20stroke-width%3D%225%22%2F%3E%3Crect%20x%3D%22830%22%20y%3D%22254%22%20width%3D%22126%22%20height%3D%22142%22%20fill%3D%22%23262A66%22%2F%3E%3Crect%20x%3D%22826%22%20y%3D%22242%22%20width%3D%22138%22%20height%3D%2216%22%20rx%3D%224%22%20fill%3D%22%23D5DCE8%22%2F%3E%3Crect%20x%3D%22886%22%20y%3D%22284%22%20width%3D%2240%22%20height%3D%2268%22%20rx%3D%2220%22%20fill%3D%22%2314213D%22%20stroke%3D%22%23F2B705%22%20stroke-width%3D%225%22%2F%3E%3Crect%20x%3D%22556%22%20y%3D%2222%22%20width%3D%228%22%20height%3D%2296%22%20rx%3D%224%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%22560%22%20cy%3D%2222%22%20r%3D%228%22%20fill%3D%22%23F2B705%22%2F%3E%3Crect%20x%3D%22564%22%20y%3D%2230%22%20width%3D%22108%22%20height%3D%2228%22%20fill%3D%22%23C94434%22%2F%3E%3Crect%20x%3D%22564%22%20y%3D%2258%22%20width%3D%22108%22%20height%3D%2228%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpolygon%20points%3D%22254%2C216%20560%2C110%20866%2C216%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpolygon%20points%3D%22332%2C202%20560%2C128%20788%2C202%22%20fill%3D%22%23C94434%22%2F%3E%3Ccircle%20cx%3D%22560%22%20cy%3D%22176%22%20r%3D%2218%22%20fill%3D%22%23F2B705%22%2F%3E%3Crect%20x%3D%22244%22%20y%3D%22216%22%20width%3D%22632%22%20height%3D%2226%22%20rx%3D%224%22%20fill%3D%22%23D5DCE8%22%2F%3E%3Crect%20x%3D%22274%22%20y%3D%22242%22%20width%3D%22572%22%20height%3D%22154%22%20fill%3D%22%2314213D%22%2F%3E%3Cpath%20d%3D%22M514%20396%20V310%20A46%2046%200%200%201%20606%20310%20V396%20Z%22%20fill%3D%22%23F2B705%22%2F%3E%3Cpath%20d%3D%22M530%20396%20V318%20A30%2030%200%200%201%20590%20318%20V396%20Z%22%20fill%3D%22%23C94434%22%2F%3E%3Crect%20x%3D%22336%22%20y%3D%22278%22%20width%3D%2240%22%20height%3D%2278%22%20rx%3D%2220%22%20fill%3D%22%23262A66%22%20stroke%3D%22%23F2B705%22%20stroke-width%3D%225%22%2F%3E%3Crect%20x%3D%22430%22%20y%3D%22278%22%20width%3D%2240%22%20height%3D%2278%22%20rx%3D%2220%22%20fill%3D%22%23262A66%22%20stroke%3D%22%23F2B705%22%20stroke-width%3D%225%22%2F%3E%3Crect%20x%3D%22650%22%20y%3D%22278%22%20width%3D%2240%22%20height%3D%2278%22%20rx%3D%2220%22%20fill%3D%22%23262A66%22%20stroke%3D%22%23F2B705%22%20stroke-width%3D%225%22%2F%3E%3Crect%20x%3D%22744%22%20y%3D%22278%22%20width%3D%2240%22%20height%3D%2278%22%20rx%3D%2220%22%20fill%3D%22%23262A66%22%20stroke%3D%22%23F2B705%22%20stroke-width%3D%225%22%2F%3E%3Crect%20x%3D%22284%22%20y%3D%22242%22%20width%3D%2232%22%20height%3D%22154%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%22386%22%20y%3D%22242%22%20width%3D%2232%22%20height%3D%22154%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%22482%22%20y%3D%22242%22%20width%3D%2228%22%20height%3D%22154%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%22610%22%20y%3D%22242%22%20width%3D%2228%22%20height%3D%22154%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%22702%22%20y%3D%22242%22%20width%3D%2232%22%20height%3D%22154%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%22804%22%20y%3D%22242%22%20width%3D%2232%22%20height%3D%22154%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%22236%22%20y%3D%22396%22%20width%3D%22648%22%20height%3D%2216%22%20rx%3D%224%22%20fill%3D%22%23D5DCE8%22%2F%3E%3Crect%20x%3D%22204%22%20y%3D%22412%22%20width%3D%22712%22%20height%3D%2216%22%20rx%3D%224%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%22460%22%20y%3D%22448%22%20width%3D%22200%22%20height%3D%2210%22%20rx%3D%225%22%20fill%3D%22%23F2B705%22%2F%3E%3C%2Fsvg%3E",
+        "alt": "Ilustrasi penuh Gedung Sidang BPUPKI lengkap dengan sayap gedung, pepohonan di kiri dan kanan, jalan masuk bertangga, enam tiang putih, pintu lengkung emas, dan bendera Merah Putih di puncak"
+      }
+    },
+    {
+      "id": "s4-materi",
+      "tipe": "materi",
+      "judul": "Sidang pertama (29 Mei–1 Juni)",
+      "isi": "Membahas dasar negara. Gagasan disampaikan antara lain oleh Moh. Yamin, Soepomo, dan Soekarno."
+    },
+    {
+      "id": "s5-materi",
+      "tipe": "materi",
+      "judul": "1 Juni",
+      "isi": "Soekarno mengusulkan nama Pancasila."
+    },
+    {
+      "id": "s6-linimasa",
+      "tipe": "linimasa",
+      "judul": "Jalan menuju Piagam Jakarta",
+      "titik": [
+        {
+          "urutan": 1,
+          "label": "29 April",
+          "keterangan": "BPUPKI dibentuk."
+        },
+        {
+          "urutan": 2,
+          "label": "29 Mei",
+          "keterangan": "Sidang pertama."
+        },
+        {
+          "urutan": 3,
+          "label": "22 Juni",
+          "keterangan": "Piagam Jakarta."
+        },
+        {
+          "urutan": 4,
+          "label": "10 Juli",
+          "keterangan": "Sidang kedua."
+        }
+      ]
+    },
+    {
+      "id": "s7-materi",
+      "tipe": "materi",
+      "judul": "Sidang kedua (10–17 Juli)",
+      "isi": "Membahas rancangan undang-undang dasar."
+    },
+    {
+      "id": "s8-kesimpulan",
+      "tipe": "kesimpulan",
+      "judul": "Kesimpulan",
+      "poin": [
+        "Dasar negara lahir melalui musyawarah.",
+        "Rumusan sila pertama diubah pada 18 Agustus 1945 demi persatuan."
+      ],
+      "refleksi": "Kapan terakhir kamu mengalah demi kesepakatan bersama?"
     }
   ]
 }

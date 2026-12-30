@@ -427,7 +427,7 @@ export function HalamanUjiPid({
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'galeri-pid-tahap-1a.html';
+      link.download = 'galeri-pid.html';
       document.body.appendChild(link);
       link.click();
       link.remove();

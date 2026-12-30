@@ -33,7 +33,7 @@ export default defineConfig(() => {
             res.setHeader('Content-Type', 'text/html; charset=utf-8');
             res.setHeader(
               'Content-Disposition',
-              'attachment; filename="galeri-pid-tahap-0.html"',
+              'attachment; filename="galeri-pid.html"',
             );
             res.setHeader('Cache-Control', 'no-store');
             res.end(html);

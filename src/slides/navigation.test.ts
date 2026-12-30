@@ -78,3 +78,31 @@ test('deteksiArahGeser mengenali geser kiri/kanan dan menolak ketukan pendek ata
   assert.equal(deteksiArahGeser(90, 80), null);
   assert.equal(deteksiArahGeser(Number.NaN, 0), null);
 });
+
+test('lompat dari Daftar Slide pada deck 8 slide memindahkan ke slide tujuan dan mengatur batas tombol', () => {
+  let s = buatStateNavigasi(8);
+  assert.equal(s.indeks, 0);
+  assert.equal(bisaMundur(s), false);
+  assert.equal(bisaLanjut(s), true);
+
+  // Lompat langsung ke Slide 6 (indeks 5)
+  s = slideNavReducer(s, {type: 'LOMPAT', indeks: 5});
+  assert.equal(s.indeks, 5);
+  assert.equal(s.arah, 'maju');
+  assert.equal(bisaMundur(s), true);
+  assert.equal(bisaLanjut(s), true);
+
+  // Lompat ke Slide 8 (terakhir, indeks 7)
+  s = slideNavReducer(s, {type: 'LOMPAT', indeks: 7});
+  assert.equal(s.indeks, 7);
+  assert.equal(s.arah, 'maju');
+  assert.equal(bisaMundur(s), true);
+  assert.equal(bisaLanjut(s), false);
+
+  // Lompat mundur ke Slide 3 (indeks 2)
+  s = slideNavReducer(s, {type: 'LOMPAT', indeks: 2});
+  assert.equal(s.indeks, 2);
+  assert.equal(s.arah, 'mundur');
+  assert.equal(bisaMundur(s), true);
+  assert.equal(bisaLanjut(s), true);
+});

@@ -5,6 +5,7 @@ interface DialogProps {
   judul: string;
   onTutup: () => void;
   aksiTambahan?: ReactNode;
+  lebar?: 'sedang' | 'lebar';
   children: ReactNode;
 }
 
@@ -13,6 +14,7 @@ export function Dialog({
   judul,
   onTutup,
   aksiTambahan,
+  lebar = 'sedang',
   children,
 }: DialogProps) {
   useEffect(() => {
@@ -38,8 +40,13 @@ export function Dialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="dialog-judul"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) {
+          onTutup();
+        }
+      }}
     >
-      <div className="dialog-box">
+      <div className="dialog-box" data-size={lebar}>
         <h2 id="dialog-judul" className="t-h2">
           {judul}
         </h2>

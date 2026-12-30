@@ -100,11 +100,14 @@
     0 14px 28px -6px rgba(4, 6, 22, 0.85),
     0 4px 10px -2px rgba(4, 6, 22, 0.65);
   --focus-ring: #f2b705;
+  --refleksi-bg: #fff8e1;
+  --refleksi-label: #9a4700;
 
   /* Durasi gerak */
   --dur-press: 120ms;
   --dur-slide: 300ms;
   --dur-shake: 400ms;
+  --dur-linimasa: 500ms;
 }
 
 /* Pengurangan gerak global (tombol Kurangi gerak & preferensi sistem) */

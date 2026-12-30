@@ -1,6 +1,8 @@
 import {
   ChevronLeft,
   ChevronRight,
+  HelpCircle,
+  List,
   Maximize2,
   Minimize2,
   Sparkles,
@@ -43,6 +45,8 @@ interface PesanDialogSlide {
   saran: string;
 }
 
+type ModalTerbuka = 'daftar' | 'panduan' | null;
+
 export function SlidePlayer({
   pertemuan,
   bisu,
@@ -59,7 +63,8 @@ export function SlidePlayer({
   const [layarPenuh, setLayarPenuh] = useState(
     typeof document !== 'undefined' && Boolean(document.fullscreenElement),
   );
-  const [dialog, setDialog] = useState<PesanDialogSlide | null>(null);
+  const [modalAktif, setModalAktif] = useState<ModalTerbuka>(null);
+  const [dialogPesan, setDialogPesan] = useState<PesanDialogSlide | null>(null);
   const swipeOriginRef = useRef<{
     pointerId: number;
     startX: number;
@@ -69,11 +74,13 @@ export function SlidePlayer({
   const canPrev = bisaMundur(nav);
   const canNext = bisaLanjut(nav);
   const slideAktif = pertemuan.slide[nav.indeks];
+  const adaDialogTerbuka = modalAktif !== null || dialogPesan !== null;
 
   const handleMundur = useCallback(() => {
     if (!canPrev) {
       return;
     }
+    hentikanSemuaSuara();
     mainkanSuara('klik');
     dispatchNav({type: 'MUNDUR'});
   }, [canPrev]);
@@ -82,9 +89,17 @@ export function SlidePlayer({
     if (!canNext) {
       return;
     }
+    hentikanSemuaSuara();
     mainkanSuara('klik');
     dispatchNav({type: 'LANJUT'});
   }, [canNext]);
+
+  const handleLompat = useCallback((indeks: number) => {
+    hentikanSemuaSuara();
+    mainkanSuara('klik');
+    dispatchNav({type: 'LOMPAT', indeks});
+    setModalAktif(null);
+  }, []);
 
   // Sinkron status layar penuh + bersihkan suara saat unmount
   useEffect(() => {
@@ -98,17 +113,10 @@ export function SlidePlayer({
     };
   }, []);
 
-  // Hentikan suara sisa saat berpindah slide
-  useEffect(() => {
-    return () => {
-      hentikanSemuaSuara();
-    };
-  }, [nav.indeks]);
-
   // Navigasi tombol panah keyboard
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (dialog !== null) {
+      if (adaDialogTerbuka) {
         return;
       }
       const target = event.target as HTMLElement | null;
@@ -132,7 +140,7 @@ export function SlidePlayer({
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [dialog, handleLanjut, handleMundur]);
+  }, [adaDialogTerbuka, handleLanjut, handleMundur]);
 
   const handlePointerDownArea = (event: PointerEvent<HTMLDivElement>) => {
     const target = event.target as HTMLElement | null;
@@ -181,7 +189,7 @@ export function SlidePlayer({
       }
     } catch (err) {
       const detail = err instanceof Error ? err.message : String(err);
-      setDialog({
+      setDialogPesan({
         judul: 'Layar Penuh Ditolak Browser',
         pesan: `Tidak bisa mengubah layar penuh: ${detail}`,
         saran:
@@ -197,14 +205,29 @@ export function SlidePlayer({
           <button
             type="button"
             className="pid-btn"
-            data-variant="ghost"
+            data-variant={modalAktif === 'daftar' ? 'aksen' : 'ghost'}
+            aria-expanded={modalAktif === 'daftar'}
             onClick={() => {
               mainkanSuara('klik');
-              onBukaUjiPid();
+              setModalAktif('daftar');
             }}
           >
-            <Wrench size={32} strokeWidth={3} aria-hidden="true" />
-            Uji PID
+            <List size={32} strokeWidth={3} aria-hidden="true" />
+            Daftar Slide
+          </button>
+
+          <button
+            type="button"
+            className="pid-btn"
+            data-variant={modalAktif === 'panduan' ? 'aksen' : 'ghost'}
+            aria-expanded={modalAktif === 'panduan'}
+            onClick={() => {
+              mainkanSuara('klik');
+              setModalAktif('panduan');
+            }}
+          >
+            <HelpCircle size={32} strokeWidth={3} aria-hidden="true" />
+            Panduan
           </button>
         </div>
 
@@ -301,13 +324,87 @@ export function SlidePlayer({
         </button>
       </nav>
 
+      {/* Dialog Daftar Slide + Akses Uji PID */}
       <Dialog
-        terbuka={dialog !== null}
-        judul={dialog?.judul ?? ''}
-        onTutup={() => setDialog(null)}
+        terbuka={modalAktif === 'daftar'}
+        judul="Daftar Slide"
+        lebar="lebar"
+        onTutup={() => setModalAktif(null)}
+        aksiTambahan={
+          <button
+            type="button"
+            className="pid-btn"
+            data-variant="ghost"
+            onClick={() => {
+              hentikanSemuaSuara();
+              mainkanSuara('klik');
+              setModalAktif(null);
+              onBukaUjiPid();
+            }}
+          >
+            <Wrench size={32} strokeWidth={3} aria-hidden="true" />
+            Uji PID
+          </button>
+        }
       >
-        <p>{dialog?.pesan}</p>
-        <p>{dialog?.saran}</p>
+        <div className="slide-list-grid" role="list">
+          {pertemuan.slide.map((item, idx) => {
+            const aktif = idx === nav.indeks;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className="slide-list-item"
+                data-active={aktif ? 'true' : 'false'}
+                aria-current={aktif ? 'step' : undefined}
+                onClick={() => handleLompat(idx)}
+              >
+                <span className="slide-list-num t-num">{idx + 1}</span>
+                <span className="slide-list-title">{item.judul}</span>
+              </button>
+            );
+          })}
+        </div>
+      </Dialog>
+
+      {/* Dialog Panduan Penggunaan PID */}
+      <Dialog
+        terbuka={modalAktif === 'panduan'}
+        judul="Panduan Penggunaan"
+        lebar="lebar"
+        onTutup={() => setModalAktif(null)}
+      >
+        <ul className="panduan-list">
+          <li className="panduan-item">
+            <strong className="panduan-key">Pindah slide:</strong> Ketuk tombol
+            Mundur/Lanjut, geser layar ke kiri atau kanan, atau tekan panah kiri
+            dan kanan.
+          </li>
+          <li className="panduan-item">
+            <strong className="panduan-key">Lompat cepat &amp; Uji PID:</strong>{' '}
+            Ketuk Daftar Slide untuk berpindah ke slide mana saja atau membuka
+            halaman Uji PID.
+          </li>
+          <li className="panduan-item">
+            <strong className="panduan-key">Slide Linimasa:</strong> Ketuk tiap
+            tombol tanggal di garis waktu untuk membuka keterangan peristiwanya.
+          </li>
+          <li className="panduan-item">
+            <strong className="panduan-key">Kontrol layar kelas:</strong> Pakai
+            Bisu untuk mematikan suara, Kurangi gerak untuk menenangkan animasi,
+            dan Layar Penuh saat mengajar.
+          </li>
+        </ul>
+      </Dialog>
+
+      {/* Dialog Pesan Sistem (mis. Layar Penuh) */}
+      <Dialog
+        terbuka={dialogPesan !== null}
+        judul={dialogPesan?.judul ?? ''}
+        onTutup={() => setDialogPesan(null)}
+      >
+        <p>{dialogPesan?.pesan}</p>
+        <p>{dialogPesan?.saran}</p>
       </Dialog>
     </>
   );

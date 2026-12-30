@@ -480,7 +480,7 @@ body,
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-64);
+  padding: var(--margin-y) var(--margin-x);
   background-color: rgba(14, 16, 51, 0.72);
 }
 
@@ -496,6 +496,12 @@ body,
   display: flex;
   flex-direction: column;
   gap: var(--space-32);
+}
+
+.dialog-box[data-size='lebar'] {
+  max-width: 1472px;
+  padding: var(--space-32) var(--space-48);
+  gap: var(--space-24);
 }
 
 .stage-surface[data-theme='arena'] .dialog-box {
@@ -748,4 +754,436 @@ body,
   line-height: var(--leading-caption);
   color: var(--materi-muted);
   text-align: center;
+}
+
+/* =========================================================
+   Tahap 1B — Slide Media, Materi Fokus, Linimasa, Kesimpulan,
+              Daftar Slide, dan Panduan
+   ========================================================= */
+
+/* Slide Materi tanpa gambar: pernyataan fokus kuat (mis. Slide 5: 1 Juni) */
+.slide-materi-fokus {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-48);
+  text-align: center;
+}
+
+.slide-fokus-title {
+  color: var(--materi-text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.slide-fokus-title::after {
+  content: '';
+  display: block;
+  width: var(--space-128);
+  height: var(--space-8);
+  border-radius: var(--space-8);
+  background-color: var(--arena-accent);
+  margin-top: var(--space-16);
+}
+
+.materi-fokus-card {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 1280px;
+  padding: var(--space-48) var(--space-64);
+  border-radius: var(--radius-card);
+  background-color: var(--materi-surface);
+  border: var(--border-2) solid var(--materi-border);
+  box-shadow: var(--shadow-card);
+}
+
+.materi-fokus-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: var(--border-8);
+  background-color: var(--materi-accent);
+  pointer-events: none;
+}
+
+.materi-fokus-statement {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-h2);
+  line-height: var(--leading-h2);
+  color: var(--materi-text);
+  text-align: center;
+}
+
+/* Slide Materi tanpa gambar: teks panjang/sedang (Slide 4 & Slide 7) */
+.materi-teks-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+}
+
+.materi-teks-card {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 1408px;
+  padding: var(--space-48) var(--space-64);
+  border-radius: var(--radius-card);
+  background-color: var(--materi-surface);
+  border: var(--border-2) solid var(--materi-border);
+  box-shadow: var(--shadow-card);
+}
+
+.materi-teks-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--border-8);
+  background-color: var(--materi-accent);
+  pointer-events: none;
+}
+
+.materi-teks-body {
+  font-family: var(--font-body);
+  font-size: var(--text-h2);
+  line-height: 1.35;
+  color: var(--materi-text);
+  text-align: left;
+  max-width: 48ch;
+}
+
+/* Slide 3: Media penuh */
+.slide-media {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-32);
+  padding-top: var(--space-16);
+}
+
+.media-stage-frame {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 1120px;
+  max-height: 480px;
+  margin: auto;
+  aspect-ratio: 7 / 3;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  border: var(--border-2) solid var(--materi-border);
+  box-shadow: var(--shadow-art);
+  background-color: var(--arena-bg);
+}
+
+.media-stage-el {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+/* Slide 6: Linimasa interaktif */
+.slide-linimasa {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-32);
+  padding-top: var(--space-16);
+  padding-bottom: var(--space-16);
+}
+
+.linimasa-track-wrap {
+  position: relative;
+  padding-top: var(--space-16);
+}
+
+.linimasa-line-base {
+  position: absolute;
+  top: calc(var(--space-32) - var(--border-4));
+  left: 12.5%;
+  right: 12.5%;
+  height: var(--space-8);
+  border-radius: var(--space-8);
+  background-color: var(--materi-border);
+  overflow: hidden;
+}
+
+.linimasa-line-fill {
+  width: 100%;
+  height: 100%;
+  background-color: var(--materi-accent);
+  transform-origin: left center;
+  transition: transform var(--dur-linimasa) ease;
+}
+
+.linimasa-nodes {
+  position: relative;
+  display: grid;
+  gap: var(--space-32);
+  align-items: start;
+}
+
+.linimasa-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-24);
+}
+
+.linimasa-dot {
+  width: var(--space-32);
+  height: var(--space-32);
+  border-radius: var(--radius-full);
+  background-color: var(--materi-surface);
+  border: var(--border-8) solid var(--materi-border);
+  transition: transform var(--dur-press) ease;
+}
+
+.linimasa-dot[data-passed='true'] {
+  border-color: var(--materi-accent);
+  background-color: var(--arena-accent);
+}
+
+.linimasa-dot[data-active='true'] {
+  border-color: var(--materi-accent);
+  background-color: var(--materi-accent);
+  transform: scale(1.2);
+}
+
+.linimasa-btn {
+  width: 100%;
+}
+
+.linimasa-detail {
+  position: relative;
+  overflow: hidden;
+  min-height: 176px;
+  padding: var(--space-32) var(--space-48) var(--space-32) var(--space-64);
+  border-radius: var(--radius-card);
+  background-color: var(--materi-surface);
+  border: var(--border-2) solid var(--materi-border);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-16);
+}
+
+.linimasa-detail::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--border-8);
+  background-color: var(--materi-border);
+  pointer-events: none;
+}
+
+.linimasa-detail[data-has-active='true']::before {
+  background-color: var(--materi-accent);
+}
+
+.linimasa-detail-head {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-16);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  color: var(--materi-accent);
+}
+
+.linimasa-detail-text {
+  font-family: var(--font-body);
+  font-size: var(--text-h2);
+  line-height: var(--leading-h2);
+  color: var(--materi-text);
+  max-width: 55ch;
+}
+
+.linimasa-detail-idle {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--materi-muted);
+}
+
+/* Slide 8: Kesimpulan + Refleksi */
+.slide-kesimpulan {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-32);
+  padding-top: var(--space-16);
+  padding-bottom: var(--space-8);
+}
+
+.kesimpulan-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+.kesimpulan-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-24);
+  padding: var(--space-24) var(--space-32);
+  border-radius: var(--radius-card);
+  background-color: var(--materi-surface);
+  border: var(--border-2) solid var(--materi-border);
+  box-shadow: var(--shadow-card);
+}
+
+.kesimpulan-badge {
+  flex: none;
+  width: var(--space-48);
+  height: var(--space-48);
+  border-radius: var(--radius-btn);
+  background-color: var(--color-benar);
+  color: var(--arena-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kesimpulan-text {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.35;
+  color: var(--materi-text);
+  max-width: 55ch;
+}
+
+.refleksi-card {
+  padding: var(--space-24) var(--space-48);
+  border-radius: var(--radius-card);
+  background-color: var(--refleksi-bg);
+  border: var(--border-4) solid var(--arena-accent);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.refleksi-head {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-16);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  color: var(--refleksi-label);
+}
+
+.refleksi-text {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.35;
+  color: var(--materi-text);
+  max-width: 55ch;
+}
+
+/* Dialog Daftar Slide (grid 2x4 tanpa gulir) */
+.slide-list-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16) var(--space-24);
+}
+
+.slide-list-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-24);
+  min-height: var(--touch-min);
+  padding: var(--space-16) var(--space-24);
+  border-radius: var(--radius-btn);
+  border: var(--border-4) solid var(--materi-border);
+  border-bottom-width: var(--border-8);
+  background-color: var(--materi-bg);
+  color: var(--materi-text);
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform var(--dur-press) ease;
+}
+
+.slide-list-item:active {
+  transform: translateY(4px) scale(0.99);
+}
+
+.slide-list-item:focus-visible {
+  outline: var(--border-4) solid var(--focus-ring);
+  outline-offset: var(--border-4);
+}
+
+.slide-list-item[data-active='true'] {
+  background-color: var(--materi-surface);
+  border-color: var(--materi-accent);
+  outline: var(--border-4) solid var(--arena-accent);
+  outline-offset: var(--border-2);
+}
+
+.slide-list-num {
+  flex: none;
+  width: var(--space-48);
+  height: var(--space-48);
+  border-radius: var(--radius-btn);
+  background-color: var(--materi-text);
+  color: var(--arena-text);
+  font-size: var(--text-caption);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slide-list-item[data-active='true'] .slide-list-num {
+  background-color: var(--materi-accent);
+}
+
+.slide-list-title {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Dialog Panduan Penggunaan */
+.panduan-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.panduan-item {
+  padding: var(--space-16) var(--space-24);
+  border-radius: var(--radius-btn);
+  background-color: var(--materi-bg);
+  border: var(--border-2) solid var(--materi-border);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  color: var(--materi-text);
+}
+
+.panduan-key {
+  font-family: var(--font-display);
+  color: var(--materi-accent);
 }
