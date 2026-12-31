@@ -29,18 +29,11 @@ import {
   type PgGameState,
 } from '../logic/pgEngine';
 import {AturTimView} from './AturTimView';
+import {SiapMainView, type KontrolGuruArena} from './SiapMainView';
+
+export type {KontrolGuruArena};
 
 const LABEL_OPSI = ['A', 'B', 'C', 'D'] as const;
-
-export interface KontrolGuruArena {
-  bisu: boolean;
-  onToggleBisu: () => void;
-  kurangiGerak: boolean;
-  onBukaMenuGuru: () => void;
-  onBukaPanduan: () => void;
-  onLanjutSlideBerikutnya: () => void;
-  bisaLanjutSlide: boolean;
-}
 
 interface KuisPgViewProps {
   slide: SlideKuisPg;
@@ -50,11 +43,14 @@ interface KuisPgViewProps {
 
 function judulHasilSoal(state: PgGameState): {
   label: string;
-  nada: 'benar' | 'salah';
+  nada: 'benar' | 'salah' | 'batal';
 } {
   const hasil = state.hasilSoal;
   if (!hasil) {
     return {label: '', nada: 'salah'};
+  }
+  if (hasil.dibatalkan) {
+    return {label: 'Nilai Dibatalkan', nada: 'batal'};
   }
   switch (hasil.jenis) {
     case 'benar_utama':
@@ -80,9 +76,12 @@ export function KuisPgView({
     slide.soal,
     buatStatePgAwal,
   );
+  const [sedangUbahTim, setSedangUbahTim] = useState(false);
   const [sisaMsTampil, setSisaMsTampil] = useState(state.timerSisaMs);
   const detikTikTerakhirRef = useRef<number | null>(null);
   const faseSebelumnyaRef = useRef(state.fase);
+  // Guard sinkron anti ketuk ganda sebelum re-render React (Audit 2A)
+  const kunciSentuhRef = useRef(false);
 
   const sedangBermain = state.fase !== 'atur_tim' && state.fase !== 'selesai';
 
@@ -92,6 +91,20 @@ export function KuisPgView({
       onStatusBermainBerubah?.(false);
     };
   }, [onStatusBermainBerubah, sedangBermain]);
+
+  // Sinkronkan skor & streak kumulatif ke sesi lintas-slide di SlidePlayer
+  useEffect(() => {
+    if (state.fase !== 'atur_tim') {
+      kontrol.onSimpanTimSesi(state.tim);
+    }
+  }, [state.fase, state.tim, kontrol.onSimpanTimSesi]);
+
+  // Buka kembali kunci sentuh saat masuk fase menjawab/rebut baru
+  useEffect(() => {
+    if (state.fase === 'menjawab' || state.fase === 'rebut') {
+      kunciSentuhRef.current = false;
+    }
+  }, [state.fase, state.indeksSoal, state.sedangRebut]);
 
   // Bersihkan suara saat komponen unmount (misal pindah slide)
   useEffect(() => {
@@ -208,10 +221,28 @@ export function KuisPgView({
     dispatch({type: 'BATALKAN_NILAI'});
   }, [state.riwayatUndo.length]);
 
-  const handlePilihOpsi = useCallback((indeksOpsi: number) => {
-    mainkanSuara('klik');
-    dispatch({type: 'PILIH_OPSI', indeksOpsi, nowMs: Date.now()});
-  }, []);
+  const handlePilihOpsi = useCallback(
+    (indeksOpsi: number) => {
+      if (
+        kunciSentuhRef.current ||
+        state.jeda ||
+        (state.fase !== 'menjawab' && state.fase !== 'rebut')
+      ) {
+        return;
+      }
+      if (
+        state.fase === 'rebut' &&
+        state.opsiSalahUtama !== null &&
+        indeksOpsi === state.opsiSalahUtama
+      ) {
+        return;
+      }
+      kunciSentuhRef.current = true;
+      mainkanSuara('klik');
+      dispatch({type: 'PILIH_OPSI', indeksOpsi, nowMs: Date.now()});
+    },
+    [state.fase, state.jeda, state.opsiSalahUtama],
+  );
 
   const handleSoalBerikutnya = useCallback(() => {
     hentikanSemuaSuara();
@@ -219,20 +250,58 @@ export function KuisPgView({
     dispatch({type: 'SOAL_BERIKUTNYA'});
   }, []);
 
-  // 1) Fase Pengaturan Tim
+  // 1) Fase Pengaturan / Persiapan Tim
   if (state.fase === 'atur_tim') {
+    if (kontrol.timSesi.length >= 2 && !sedangUbahTim) {
+      return (
+        <SiapMainView
+          judulGame={slide.judul}
+          modeKuota="soal"
+          totalItem={slide.soal.length}
+          timSesi={kontrol.timSesi}
+          labelMulai="Mulai Kuis"
+          onMulai={() =>
+            dispatch({
+              type: 'MULAI_GAME',
+              jumlahTim: kontrol.timSesi.length,
+              timSesi: kontrol.timSesi,
+            })
+          }
+          onUbahTim={() => setSedangUbahTim(true)}
+        />
+      );
+    }
+
     return (
       <AturTimView
         judulKuis={slide.judul}
         totalSoal={slide.soal.length}
-        onMulai={(jumlahTim, namaTim) =>
-          dispatch({type: 'MULAI_GAME', jumlahTim, namaTim})
+        modeKuota="soal"
+        timSesi={kontrol.timSesi}
+        labelTombolUtama="Mulai Kuis"
+        onMulai={(jumlahTim, namaTim, timBaru) => {
+          kontrol.onSimpanTimSesi(timBaru);
+          dispatch({
+            type: 'MULAI_GAME',
+            jumlahTim,
+            namaTim,
+            timSesi: timBaru,
+          });
+        }}
+        onSimpanTim={
+          sedangUbahTim
+            ? (timBaru) => {
+                kontrol.onSimpanTimSesi(timBaru);
+                setSedangUbahTim(false);
+              }
+            : undefined
         }
+        onBatal={sedangUbahTim ? () => setSedangUbahTim(false) : undefined}
       />
     );
   }
 
-  // 2) Fase Selesai (Skor Akhir Sementara Tahap 2A — Podium masuk Tahap 2C)
+  // 2) Fase Selesai (Ringkasan Skor Sementara — Podium masuk Tahap 2C)
   if (state.fase === 'selesai') {
     const urutanSkor = [...state.tim].sort((a, b) => {
       if (b.skor !== a.skor) {
@@ -250,8 +319,8 @@ export function KuisPgView({
           <div className="arena-finish-head">
             <h1 className="t-h1">Kuis Selesai!</h1>
             <p className="t-caption arena-finish-sub">
-              {state.jumlahSoalDimainkan} soal telah dimainkan dengan giliran
-              setara.
+              {state.jumlahSoalDimainkan} soal telah dimainkan · skor disimpan
+              untuk permainan berikutnya.
             </p>
           </div>
 
@@ -304,7 +373,7 @@ export function KuisPgView({
                   kontrol.onLanjutSlideBerikutnya();
                 }}
               >
-                Lanjut ke Kesimpulan
+                Slide Berikutnya
                 <ChevronRight size={32} strokeWidth={3} aria-hidden="true" />
               </button>
             )}
@@ -405,9 +474,10 @@ export function KuisPgView({
         </section>
       ) : (
         <section className="arena-play-stage" aria-label="Area soal dan jawaban">
-          {/* Popup skor melayang saat fase buka dengan poin > 0 */}
+          {/* Popup skor melayang saat fase buka dengan poin > 0 dan belum dibatalkan */}
           {state.fase === 'buka' &&
             state.hasilSoal &&
+            !state.hasilSoal.dibatalkan &&
             state.hasilSoal.totalPoin > 0 && (
               <div
                 className="arena-score-popup t-num"
@@ -432,6 +502,17 @@ export function KuisPgView({
                   data-testid="arena-rebut-badge"
                 >
                   KESEMPATAN REBUT · {timBermain.simbol} {timBermain.nama}
+                </span>
+              )}
+              {state.pesanUndo && (
+                <span
+                  className="arena-undo-pill"
+                  role="status"
+                  aria-live="polite"
+                  data-testid="arena-undo-feedback"
+                >
+                  <Undo2 size={32} strokeWidth={2.75} aria-hidden="true" />
+                  {state.pesanUndo}
                 </span>
               )}
             </div>
@@ -536,6 +617,8 @@ export function KuisPgView({
                 >
                   {hasilInfo.nada === 'benar' ? (
                     <Check size={32} strokeWidth={3} aria-hidden="true" />
+                  ) : hasilInfo.nada === 'batal' ? (
+                    <Undo2 size={32} strokeWidth={3} aria-hidden="true" />
                   ) : (
                     <X size={32} strokeWidth={3} aria-hidden="true" />
                   )}

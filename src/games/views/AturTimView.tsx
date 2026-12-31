@@ -1,15 +1,31 @@
-import {AlertTriangle, CheckCircle2, Play, Shuffle, Users} from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Check,
+  CheckCircle2,
+  Play,
+  Shuffle,
+  Users,
+} from 'lucide-react';
 import {useState} from 'react';
 import {mainkanSuara} from '../../audio/sfx';
 import {
   PRESET_TIM,
+  hitungPembagianPapan,
   hitungPembagianSoal,
+  perbaruiDaftarTimSesi,
+  type TimState,
 } from '../logic/teams';
 
 interface AturTimViewProps {
   judulKuis: string;
   totalSoal: number;
-  onMulai: (jumlahTim: number, namaTim: string[]) => void;
+  modeKuota?: 'soal' | 'papan';
+  timSesi?: readonly TimState[];
+  labelTombolUtama?: string;
+  onMulai?: (jumlahTim: number, namaTim: string[], timBaru: TimState[]) => void;
+  onSimpanTim?: (timBaru: TimState[]) => void;
+  onBatal?: () => void;
 }
 
 const PILIHAN_JUMLAH_TIM = [2, 3, 4, 5, 6] as const;
@@ -17,16 +33,36 @@ const PILIHAN_JUMLAH_TIM = [2, 3, 4, 5, 6] as const;
 export function AturTimView({
   judulKuis,
   totalSoal,
+  modeKuota = 'soal',
+  timSesi = [],
+  labelTombolUtama = 'Mulai Kuis',
   onMulai,
+  onSimpanTim,
+  onBatal,
 }: AturTimViewProps) {
-  const [jumlahTim, setJumlahTim] = useState<number>(2);
-  const [namaTim, setNamaTim] = useState<string[]>(() =>
-    PRESET_TIM.map((preset) => preset.namaDefault),
+  const modeEdit = timSesi.length >= 2 && Boolean(onSimpanTim);
+  const [jumlahTim, setJumlahTim] = useState<number>(() =>
+    timSesi.length >= 2 ? timSesi.length : 2,
   );
+  const [namaTim, setNamaTim] = useState<string[]>(() => {
+    const namaById = new Map(timSesi.map((t) => [t.id, t.nama]));
+    return PRESET_TIM.map(
+      (preset) => namaById.get(preset.id) ?? preset.namaDefault,
+    );
+  });
 
-  const infoSoal = hitungPembagianSoal(totalSoal, jumlahTim);
+  const infoSoal =
+    modeKuota === 'soal' ? hitungPembagianSoal(totalSoal, jumlahTim) : null;
+  const infoPapan =
+    modeKuota === 'papan' ? hitungPembagianPapan(totalSoal, jumlahTim) : null;
+
   const timTerpilih = PRESET_TIM.slice(0, jumlahTim);
-  const bisaMulai = infoSoal.dimainkan > 0;
+  const bisaMulai =
+    modeKuota === 'soal'
+      ? (infoSoal?.dimainkan ?? 0) > 0
+      : Boolean(infoPapan?.cukup);
+  const adaPeringatan =
+    !bisaMulai || Boolean(infoSoal?.adaSisa) || Boolean(infoPapan?.adaSisa);
 
   const handleUbahJumlah = (n: number) => {
     mainkanSuara('klik');
@@ -41,12 +77,21 @@ export function AturTimView({
     });
   };
 
-  const handleMulai = () => {
-    if (!bisaMulai) {
+  const handleKonfirmasi = () => {
+    if (!modeEdit && !bisaMulai) {
       return;
     }
     mainkanSuara('klik');
-    onMulai(jumlahTim, namaTim.slice(0, jumlahTim));
+    const timBaru = perbaruiDaftarTimSesi(
+      timSesi,
+      jumlahTim,
+      namaTim.slice(0, jumlahTim),
+    );
+    if (modeEdit && onSimpanTim) {
+      onSimpanTim(timBaru);
+      return;
+    }
+    onMulai?.(jumlahTim, namaTim.slice(0, jumlahTim), timBaru);
   };
 
   return (
@@ -58,7 +103,9 @@ export function AturTimView({
               <Users size={32} strokeWidth={3} aria-hidden="true" />
               Mode Arena · {judulKuis}
             </span>
-            <h1 className="t-h2">Atur Tim &amp; Giliran</h1>
+            <h1 className="t-h2">
+              {modeEdit ? 'Ubah Tim Sesi' : 'Atur Tim & Giliran'}
+            </h1>
           </div>
 
           <div
@@ -109,55 +156,109 @@ export function AturTimView({
 
         <div
           className="atur-tim-notice"
-          data-warning={infoSoal.adaSisa || !bisaMulai ? 'true' : 'false'}
+          data-warning={adaPeringatan ? 'true' : 'false'}
           role="status"
           aria-live="polite"
           data-testid="info-pembagian-soal"
         >
-          {!bisaMulai ? (
-            <>
-              <AlertTriangle size={32} strokeWidth={3} aria-hidden="true" />
-              <span>
-                Jumlah soal ({infoSoal.totalSoal}) lebih sedikit daripada jumlah
-                tim ({jumlahTim}). Kurangi jumlah tim agar semua tim mendapat
-                giliran.
-              </span>
-            </>
-          ) : infoSoal.adaSisa ? (
-            <>
-              <AlertTriangle size={32} strokeWidth={3} aria-hidden="true" />
-              <span>
-                {infoSoal.totalSoal} soal untuk {jumlahTim} tim:{' '}
-                <strong>{infoSoal.dimainkan} soal dimainkan</strong> (
-                {infoSoal.giliranPerTim} giliran per tim),{' '}
-                <strong>{infoSoal.sisa} soal sisa tidak dimainkan</strong>.
-              </span>
-            </>
-          ) : (
-            <>
-              <CheckCircle2 size={32} strokeWidth={3} aria-hidden="true" />
-              <span>
-                {infoSoal.totalSoal} soal untuk {jumlahTim} tim: semua soal
-                dimainkan ({infoSoal.giliranPerTim} giliran setara per tim).
-              </span>
-            </>
-          )}
+          {modeKuota === 'papan' && infoPapan ? (
+            !infoPapan.cukup ? (
+              <>
+                <AlertTriangle size={32} strokeWidth={3} aria-hidden="true" />
+                <span>
+                  Jumlah papan ({infoPapan.totalPapan}) lebih sedikit daripada
+                  jumlah tim ({jumlahTim}). Pilih maksimal{' '}
+                  <strong>{infoPapan.totalPapan} tim</strong> agar tiap tim
+                  mendapat 1 papan.
+                </span>
+              </>
+            ) : infoPapan.adaSisa ? (
+              <>
+                <AlertTriangle size={32} strokeWidth={3} aria-hidden="true" />
+                <span>
+                  {infoPapan.totalPapan} papan untuk {jumlahTim} tim:{' '}
+                  <strong>{infoPapan.dimainkan} papan dimainkan</strong> (1
+                  papan per tim),{' '}
+                  <strong>{infoPapan.sisa} papan berlebih tidak dimainkan</strong>.
+                </span>
+              </>
+            ) : (
+              <>
+                <CheckCircle2 size={32} strokeWidth={3} aria-hidden="true" />
+                <span>
+                  {infoPapan.totalPapan} papan untuk {jumlahTim} tim: semua
+                  papan dimainkan (1 papan setara per tim).
+                </span>
+              </>
+            )
+          ) : infoSoal ? (
+            !bisaMulai ? (
+              <>
+                <AlertTriangle size={32} strokeWidth={3} aria-hidden="true" />
+                <span>
+                  Jumlah soal ({infoSoal.totalSoal}) lebih sedikit daripada
+                  jumlah tim ({jumlahTim}). Kurangi jumlah tim agar semua tim
+                  mendapat giliran.
+                </span>
+              </>
+            ) : infoSoal.adaSisa ? (
+              <>
+                <AlertTriangle size={32} strokeWidth={3} aria-hidden="true" />
+                <span>
+                  {infoSoal.totalSoal} soal untuk {jumlahTim} tim:{' '}
+                  <strong>{infoSoal.dimainkan} soal dimainkan</strong> (
+                  {infoSoal.giliranPerTim} giliran per tim),{' '}
+                  <strong>{infoSoal.sisa} soal sisa tidak dimainkan</strong>.
+                </span>
+              </>
+            ) : (
+              <>
+                <CheckCircle2 size={32} strokeWidth={3} aria-hidden="true" />
+                <span>
+                  {infoSoal.totalSoal} soal untuk {jumlahTim} tim: semua soal
+                  dimainkan ({infoSoal.giliranPerTim} giliran setara per tim).
+                </span>
+              </>
+            )
+          ) : null}
         </div>
 
         <div className="atur-tim-actions">
-          <span className="t-caption atur-tim-hint">
-            <Shuffle size={32} strokeWidth={3} aria-hidden="true" />
-            Urutan giliran tim diacak sekali di awal, lalu berputar tetap.
-          </span>
+          {modeEdit && onBatal ? (
+            <button
+              type="button"
+              className="pid-btn nav-btn"
+              data-variant="ghost"
+              onClick={() => {
+                mainkanSuara('klik');
+                onBatal();
+              }}
+            >
+              <ArrowLeft size={32} strokeWidth={3} aria-hidden="true" />
+              Kembali
+            </button>
+          ) : (
+            <span className="t-caption atur-tim-hint">
+              <Shuffle size={32} strokeWidth={3} aria-hidden="true" />
+              {modeEdit
+                ? 'Skor tim yang tetap ikut dipertahankan.'
+                : 'Urutan giliran tim diacak sekali di awal, lalu berputar tetap.'}
+            </span>
+          )}
+
           <button
             type="button"
             className="pid-btn atur-tim-start-btn"
             data-variant="aksen"
-            disabled={!bisaMulai}
-            onClick={handleMulai}
+            disabled={!modeEdit && !bisaMulai}
+            onClick={handleKonfirmasi}
           >
-            <Play size={40} strokeWidth={3} aria-hidden="true" />
-            Mulai Kuis
+            {modeEdit ? (
+              <Check size={40} strokeWidth={3} aria-hidden="true" />
+            ) : (
+              <Play size={40} strokeWidth={3} aria-hidden="true" />
+            )}
+            {modeEdit ? 'Simpan Tim' : labelTombolUtama}
           </button>
         </div>
       </div>

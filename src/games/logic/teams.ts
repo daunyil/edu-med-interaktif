@@ -134,6 +134,102 @@ export function acakUrutanTim<T>(
   return salinan;
 }
 
+export interface InfoPembagianPapan {
+  totalPapan: number;
+  jumlahTim: number;
+  dimainkan: number;
+  sisa: number;
+  cukup: boolean;
+  adaSisa: boolean;
+}
+
+export function klonDaftarTim(tim: readonly TimState[]): TimState[] {
+  return tim.map((t) => ({...t}));
+}
+
+/**
+ * Menghitung kecukupan papan untuk game berbasis papan (Jodohkan & Susun Linimasa).
+ * Satu papan dimainkan satu tim; game hanya bisa mulai jika totalPapan >= jumlahTim.
+ */
+export function hitungPembagianPapan(
+  totalPapan: number,
+  jumlahTim: number,
+): InfoPembagianPapan {
+  const nTim = batasiJumlahTim(jumlahTim);
+  const nPapan =
+    Number.isFinite(totalPapan) && totalPapan > 0 ? Math.trunc(totalPapan) : 0;
+  const cukup = nPapan >= nTim;
+  const dimainkan = cukup ? nTim : 0;
+  const sisa = cukup ? nPapan - nTim : nPapan;
+  return {
+    totalPapan: nPapan,
+    jumlahTim: nTim,
+    dimainkan,
+    sisa,
+    cukup,
+    adaSisa: cukup && sisa > 0,
+  };
+}
+
+/**
+ * Membentuk atau memperbarui daftar tim sesi lintas-slide.
+ * - Jika belum ada tim sesi, tim baru dibuat dan urutannya diacak sekali.
+ * - Jika guru mengubah tim di tengah sesi, skor & statistik tim yang tetap ikut
+ *   dipertahankan beserta urutan gilirannya; tim baru ditambahkan di akhir.
+ */
+export function perbaruiDaftarTimSesi(
+  timLama: readonly TimState[],
+  jumlahBaru: number,
+  namaKustom: readonly string[] = [],
+  rng: () => number = Math.random,
+): TimState[] {
+  const n = batasiJumlahTim(jumlahBaru);
+  const presetTerpilih = PRESET_TIM.slice(0, n);
+
+  if (timLama.length === 0) {
+    return acakUrutanTim(buatDaftarTim(n, namaKustom), rng);
+  }
+
+  const namaById = new Map<string, string>();
+  presetTerpilih.forEach((preset, idx) => {
+    const namaTrim = (namaKustom[idx] ?? '').trim();
+    namaById.set(preset.id, namaTrim.length > 0 ? namaTrim : preset.namaDefault);
+  });
+
+  const targetIds = new Set(presetTerpilih.map((p) => p.id));
+  const dipertahankan: TimState[] = [];
+  const sudahAda = new Set<string>();
+
+  for (const tim of timLama) {
+    if (targetIds.has(tim.id)) {
+      dipertahankan.push({
+        ...tim,
+        nama: namaById.get(tim.id) ?? tim.nama,
+      });
+      sudahAda.add(tim.id);
+    }
+  }
+
+  for (const preset of presetTerpilih) {
+    if (!sudahAda.has(preset.id)) {
+      dipertahankan.push({
+        id: preset.id,
+        nama: namaById.get(preset.id) ?? preset.namaDefault,
+        warna: preset.warna,
+        simbol: preset.simbol,
+        tokenCss: preset.tokenCss,
+        skor: 0,
+        streak: 0,
+        streakTerpanjang: 0,
+        totalWaktuJawabMs: 0,
+        rebutBerhasil: 0,
+      });
+    }
+  }
+
+  return dipertahankan;
+}
+
 /**
  * Menghitung jumlah soal yang dimainkan agar tiap tim mendapat jumlah giliran setara.
  * Jika totalSoal bukan kelipatan jumlahTim, sisa soal tidak dimainkan.

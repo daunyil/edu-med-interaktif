@@ -37,6 +37,7 @@ export interface RingkasanHasilSoal {
   bonusStreak: number;
   totalPoin: number;
   apiBaruNyala: boolean;
+  dibatalkan?: boolean;
 }
 
 export interface SnapshotUndo {
@@ -63,6 +64,7 @@ export interface PgGameState {
   jeda: boolean;
   hasilSoal: RingkasanHasilSoal | null;
   riwayatUndo: SnapshotUndo[];
+  pesanUndo: string | null;
 }
 
 export type PgGameAction =
@@ -70,6 +72,7 @@ export type PgGameAction =
       type: 'MULAI_GAME';
       jumlahTim: number;
       namaTim?: string[];
+      timSesi?: readonly TimState[];
       rng?: () => number;
     }
   | {type: 'MULAI_MENJAWAB'; nowMs: number}
@@ -137,6 +140,7 @@ export function buatStatePgAwal(soal: readonly Soal[]): PgGameState {
     jeda: false,
     hasilSoal: null,
     riwayatUndo: [],
+    pesanUndo: null,
   };
 }
 
@@ -168,8 +172,13 @@ export function pgReducer(
 ): PgGameState {
   switch (action.type) {
     case 'MULAI_GAME': {
-      const timDasar = buatDaftarTim(action.jumlahTim, action.namaTim);
-      const timDiacak = acakUrutanTim(timDasar, action.rng);
+      const timDiacak =
+        action.timSesi && action.timSesi.length >= 2
+          ? klonTim(action.timSesi)
+          : acakUrutanTim(
+              buatDaftarTim(action.jumlahTim, action.namaTim),
+              action.rng,
+            );
       const pembagian = hitungPembagianSoal(state.soal.length, timDiacak.length);
       const totalMs = durasiSoalMs(state.soal[0]);
 
@@ -193,6 +202,7 @@ export function pgReducer(
           jeda: false,
           hasilSoal: null,
           riwayatUndo: [],
+          pesanUndo: null,
         };
       }
 
@@ -215,6 +225,7 @@ export function pgReducer(
         jeda: false,
         hasilSoal: null,
         riwayatUndo: [],
+        pesanUndo: null,
       };
     }
 
@@ -236,6 +247,7 @@ export function pgReducer(
         sisaWaktuSaatKunciMs: totalMs,
         jeda: false,
         hasilSoal: null,
+        pesanUndo: null,
       };
     }
 
@@ -352,7 +364,9 @@ export function pgReducer(
               bonusStreak,
               totalPoin,
               apiBaruNyala: streakBaru >= 3,
+              dibatalkan: false,
             },
+            pesanUndo: null,
           };
         }
 
@@ -410,7 +424,9 @@ export function pgReducer(
             bonusStreak: 0,
             totalPoin: 0,
             apiBaruNyala: false,
+            dibatalkan: false,
           },
+          pesanUndo: null,
         };
       }
 
@@ -448,7 +464,9 @@ export function pgReducer(
             bonusStreak: 0,
             totalPoin: POIN_REBUT_BERHASIL,
             apiBaruNyala: false,
+            dibatalkan: false,
           },
+          pesanUndo: null,
         };
       }
 
@@ -464,7 +482,9 @@ export function pgReducer(
           bonusStreak: 0,
           totalPoin: 0,
           apiBaruNyala: false,
+          dibatalkan: false,
         },
+        pesanUndo: null,
       };
     }
 
@@ -503,6 +523,7 @@ export function pgReducer(
         sisaWaktuSaatKunciMs: 0,
         jeda: false,
         hasilSoal: null,
+        pesanUndo: null,
       };
     }
 
@@ -531,10 +552,16 @@ export function pgReducer(
         return state;
       }
       const terakhir = state.riwayatUndo[state.riwayatUndo.length - 1];
+      const hasilDisinkronkan =
+        state.fase === 'buka' && state.hasilSoal
+          ? {...state.hasilSoal, dibatalkan: true}
+          : state.hasilSoal;
       return {
         ...state,
         tim: klonTim(terakhir.tim),
         riwayatUndo: state.riwayatUndo.slice(0, -1),
+        hasilSoal: hasilDisinkronkan,
+        pesanUndo: `Dibatalkan: ${terakhir.label}`,
       };
     }
 

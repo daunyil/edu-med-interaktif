@@ -254,7 +254,7 @@ test('anti tekan ganda mengabaikan sentuhan di luar menjawab/rebut dan saat jeda
   assert.equal(ketukKedua.opsiTerpilih, 1);
 });
 
-test('Batalkan nilai (Undo) mengembalikan skor dan streak satu langkah', () => {
+test('Batalkan nilai (Undo) mengembalikan skor, menandai hasilSoal dibatalkan, dan mengisi pesanUndo', () => {
   let s = buatStatePgAwal(SOAL_4_OPSI);
   s = pgReducer(s, {type: 'MULAI_GAME', jumlahTim: 2, rng: RNG_URUT});
   s = pgReducer(s, {type: 'MULAI_MENJAWAB', nowMs: 0});
@@ -263,13 +263,51 @@ test('Batalkan nilai (Undo) mengembalikan skor dan streak satu langkah', () => {
 
   assert.equal(s.tim[0].skor, 150);
   assert.equal(s.tim[0].streak, 1);
+  assert.equal(s.hasilSoal?.dibatalkan, false);
   assert.equal(s.riwayatUndo.length, 1);
 
   s = pgReducer(s, {type: 'BATALKAN_NILAI'});
   assert.equal(s.tim[0].skor, 0);
   assert.equal(s.tim[0].streak, 0);
+  assert.equal(s.hasilSoal?.dibatalkan, true);
+  assert.equal(s.pesanUndo, 'Dibatalkan: Tim Garuda +150');
   assert.equal(s.riwayatUndo.length, 0);
 
   // Undo lagi saat riwayat kosong aman (no-op)
   assert.strictEqual(pgReducer(s, {type: 'BATALKAN_NILAI'}), s);
+});
+
+test('MULAI_GAME dengan timSesi mempertahankan urutan dan skor kumulatif sebelumnya', () => {
+  let s = buatStatePgAwal(SOAL_4_OPSI);
+  const timSesi = [
+    {
+      id: 'tim-2',
+      nama: 'Komodo Kuat',
+      warna: '#B85A00',
+      simbol: '▲',
+      tokenCss: 'var(--tim-2)',
+      skor: 200,
+      streak: 1,
+      streakTerpanjang: 1,
+      totalWaktuJawabMs: 5000,
+      rebutBerhasil: 0,
+    },
+    {
+      id: 'tim-1',
+      nama: 'Garuda Jaya',
+      warna: '#1D6FD8',
+      simbol: '●',
+      tokenCss: 'var(--tim-1)',
+      skor: 150,
+      streak: 0,
+      streakTerpanjang: 1,
+      totalWaktuJawabMs: 7000,
+      rebutBerhasil: 1,
+    },
+  ];
+  s = pgReducer(s, {type: 'MULAI_GAME', jumlahTim: 2, timSesi});
+  assert.equal(s.tim[0].id, 'tim-2');
+  assert.equal(s.tim[0].skor, 200);
+  assert.equal(s.tim[1].id, 'tim-1');
+  assert.equal(s.tim[1].skor, 150);
 });

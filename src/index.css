@@ -671,6 +671,14 @@ body,
   color: var(--arena-text);
 }
 
+/* Kontras jelas untuk tombol Jeda/Batal nonaktif di bilah bawah gelap Mode Arena */
+.stage-surface[data-theme='arena'] .dock-btn:disabled {
+  opacity: 1;
+  background-color: rgba(38, 42, 102, 0.42);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: rgba(255, 255, 255, 0.62);
+}
+
 .slide-body-wrap {
   flex: 1;
   min-height: 0;
@@ -2123,4 +2131,537 @@ body,
   justify-content: space-between;
   gap: var(--space-24);
 }
+
+/* =========================================================
+   Tahap 2B — Ringkasan Tim Sesi, Umpan Balik Undo, Jodohkan,
+              dan Susun Linimasa (Patuh Keputusan #12)
+   ========================================================= */
+
+/* SiapMainView: kartu ringkasan tim & skor berjalan lintas-slide */
+.team-summary-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-24);
+  min-height: 128px;
+  padding: var(--space-16) var(--space-24);
+  border-radius: var(--radius-btn);
+  background-color: var(--arena-surface-glass);
+  border: var(--border-2) solid var(--arena-border-glass);
+}
+
+.atur-tim-grid[data-cols='3'] .team-summary-row {
+  min-height: 112px;
+  gap: var(--space-16);
+}
+
+.team-summary-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  flex: 1;
+  min-width: 0;
+}
+
+.team-summary-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-body);
+  line-height: 1.15;
+  color: var(--arena-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.team-summary-order {
+  color: rgba(255, 255, 255, 0.84);
+  font-size: var(--text-caption);
+  line-height: 1.15;
+}
+
+.team-summary-score {
+  font-size: var(--text-h2);
+  color: var(--arena-accent);
+  line-height: 1;
+  flex: none;
+  min-width: 96px;
+  text-align: right;
+}
+
+/* Umpan balik Undo & status dibatalkan (Audit 2A + 2B) */
+.arena-undo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-24);
+  border-radius: var(--radius-btn);
+  background-color: rgba(242, 183, 5, 0.18);
+  border: var(--border-2) solid var(--arena-accent);
+  color: var(--arena-accent);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-caption);
+  line-height: 1.15;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.arena-hint-inline {
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.86);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arena-pembahasan-bar[data-tone='batal'] {
+  border-color: var(--arena-accent);
+}
+
+.arena-hasil-chip[data-tone='batal'] {
+  background-color: var(--arena-accent);
+  color: var(--materi-text);
+}
+
+@keyframes score-pop-inline {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.arena-score-popup-inline {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-8) var(--space-24);
+  border-radius: var(--radius-btn);
+  background-color: var(--arena-accent);
+  color: var(--materi-text);
+  font-size: var(--text-caption);
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+  box-shadow: var(--shadow-btn-arena);
+  animation: score-pop-inline 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Game Jodohkan (2 kolom seret & ketuk-lalu-ketuk) */
+.jodohkan-stage {
+  gap: var(--space-24);
+}
+
+.jodohkan-board-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.jodohkan-board {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-96);
+  align-items: stretch;
+}
+
+.jodohkan-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-24);
+  min-height: 0;
+}
+
+.jodohkan-board[data-rows='5'] .jodohkan-col,
+.jodohkan-board[data-rows='6'] .jodohkan-col,
+.jodohkan-board-wrap[data-compact='true'] .jodohkan-col {
+  gap: var(--space-16);
+}
+
+.jodohkan-card {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: var(--touch-min);
+  max-height: 192px;
+  padding: var(--space-24) var(--space-32);
+  border-radius: var(--radius-option);
+  justify-content: flex-start;
+  text-align: left;
+  gap: var(--space-24);
+  white-space: normal;
+  background-color: var(--arena-surface);
+  background-image: var(--arena-surface-sheen);
+  color: var(--arena-text);
+  border: var(--border-4) solid var(--arena-border-glass);
+  border-bottom: var(--border-8) solid var(--btn-lip-arena);
+  box-shadow: var(--shadow-card-arena);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.jodohkan-board-wrap[data-compact='true'] .jodohkan-card {
+  max-height: 144px;
+  padding: var(--space-16) var(--space-32);
+}
+
+.jodohkan-card:disabled {
+  opacity: 0.72;
+}
+
+.jodohkan-card[data-jodoh-state='terpilih'] {
+  opacity: 1;
+  border-color: var(--arena-accent);
+  outline: var(--border-4) solid var(--arena-accent);
+  outline-offset: var(--border-2);
+  background-color: rgba(242, 183, 5, 0.18);
+}
+
+.jodohkan-card[data-target-ready='true'] {
+  border-style: dashed;
+  border-color: var(--arena-accent);
+}
+
+.jodohkan-card[data-drop-hover='true'] {
+  border-style: solid;
+  border-color: var(--arena-accent);
+  outline: var(--border-4) solid var(--arena-accent);
+  outline-offset: var(--border-2);
+  background-color: rgba(242, 183, 5, 0.24);
+}
+
+.jodohkan-card[data-jodoh-state='benar'] {
+  opacity: 1;
+  background-color: var(--color-benar);
+  background-image: var(--btn-sheen);
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.45);
+  border-bottom-color: var(--btn-lip-arena);
+  box-shadow: var(--shadow-btn-arena);
+}
+
+.jodohkan-card[data-jodoh-state='salah'] {
+  opacity: 1;
+  background-color: var(--color-salah);
+  background-image: none;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.jodohkan-pair-badge {
+  flex: none;
+  min-width: 72px;
+  height: 56px;
+  padding: 0 var(--space-16);
+  border-radius: var(--radius-btn);
+  background-color: var(--arena-text);
+  color: var(--color-benar);
+  font-size: var(--text-caption);
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+}
+
+.jodohkan-card-text {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--text-body);
+  line-height: 1.25;
+  color: var(--arena-text);
+}
+
+.jodohkan-board[data-rows='5'] .jodohkan-card-text,
+.jodohkan-board[data-rows='6'] .jodohkan-card-text {
+  font-size: var(--text-caption);
+}
+
+/* Game Susun Linimasa (zona slot 1–4 atas + bank peristiwa bawah) */
+.linimasa-game-stage {
+  gap: var(--space-24);
+}
+
+.linimasa-zones-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-24);
+}
+
+.linimasa-slots-row {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-16);
+}
+
+.linimasa-slot-arrow {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--arena-accent);
+}
+
+.linimasa-slot-card {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 224px;
+  padding: var(--space-24);
+  border-radius: var(--radius-card);
+  border: var(--border-4) dashed var(--arena-border-glass);
+  background-color: rgba(38, 42, 102, 0.56);
+  color: var(--arena-text);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: var(--space-16);
+  text-align: left;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform var(--dur-press) ease, opacity var(--dur-press) ease;
+}
+
+.linimasa-slot-card:focus-visible {
+  outline: var(--border-4) solid var(--focus-ring);
+  outline-offset: var(--border-4);
+}
+
+.linimasa-slot-card:disabled {
+  cursor: default;
+}
+
+.linimasa-slot-card[data-slot-state='terisi'] {
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.36);
+  border-bottom: var(--border-8) solid var(--btn-lip-arena);
+  background-color: var(--arena-surface);
+  background-image: var(--arena-surface-sheen);
+  box-shadow: var(--shadow-card-arena);
+}
+
+.linimasa-slot-card[data-target-ready='true'][data-slot-state='kosong'] {
+  border-color: var(--arena-accent);
+  background-color: rgba(242, 183, 5, 0.12);
+}
+
+.linimasa-slot-card[data-slot-state='terpilih'],
+.linimasa-slot-card[data-drop-hover='true'] {
+  border-style: solid;
+  border-color: var(--arena-accent);
+  outline: var(--border-4) solid var(--arena-accent);
+  outline-offset: var(--border-2);
+  background-color: rgba(242, 183, 5, 0.2);
+}
+
+.linimasa-slot-card[data-slot-state='benar'] {
+  border-style: solid;
+  background-color: var(--color-benar);
+  background-image: var(--btn-sheen);
+  border-color: rgba(255, 255, 255, 0.45);
+  border-bottom: var(--border-8) solid var(--btn-lip-arena);
+  box-shadow: var(--shadow-btn-arena);
+}
+
+.linimasa-slot-card[data-slot-state='salah'] {
+  border-style: solid;
+  background-color: var(--color-salah);
+  background-image: none;
+  border-color: rgba(255, 255, 255, 0.45);
+  border-bottom: var(--border-8) solid var(--btn-lip-arena);
+}
+
+.linimasa-slot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  width: 100%;
+}
+
+.linimasa-slot-num {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-btn);
+  background-color: var(--arena-accent);
+  color: var(--materi-text);
+  font-size: var(--text-caption);
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.linimasa-slot-card[data-slot-state='benar'] .linimasa-slot-num {
+  background-color: var(--arena-text);
+  color: var(--color-benar);
+}
+
+.linimasa-slot-card[data-slot-state='salah'] .linimasa-slot-num {
+  background-color: var(--arena-text);
+  color: var(--color-salah);
+}
+
+.linimasa-slot-verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-16);
+  border-radius: var(--radius-btn);
+  background-color: rgba(14, 16, 51, 0.42);
+  color: var(--arena-text);
+  font-size: var(--text-caption);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.linimasa-slot-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-16);
+  flex: 1;
+  min-height: 0;
+}
+
+.linimasa-slot-title {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--text-body);
+  line-height: 1.2;
+  color: var(--arena-text);
+}
+
+.linimasa-slot-date {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: var(--space-8) var(--space-16);
+  border-radius: var(--radius-btn);
+  background-color: rgba(14, 16, 51, 0.36);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-caption);
+  line-height: 1.15;
+  color: var(--arena-text);
+}
+
+.linimasa-slot-empty-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-caption);
+  line-height: 1.25;
+  color: rgba(255, 255, 255, 0.78);
+  margin: auto 0;
+}
+
+.linimasa-bank-zone {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-24);
+  padding: var(--space-24) var(--space-32);
+  border-radius: var(--radius-card);
+  background-color: rgba(38, 42, 102, 0.45);
+  border: var(--border-4) solid var(--arena-border-glass);
+  flex-shrink: 0;
+}
+
+.linimasa-bank-zone[data-drop-hover='true'] {
+  border-color: var(--arena-accent);
+  background-color: rgba(242, 183, 5, 0.14);
+}
+
+.linimasa-bank-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-24);
+  min-height: 128px;
+  align-items: stretch;
+}
+
+.linimasa-bank-card {
+  width: 100%;
+  min-height: 128px;
+  padding: var(--space-24);
+  border-radius: var(--radius-btn);
+  white-space: normal;
+  text-align: center;
+  justify-content: center;
+  background-color: var(--arena-surface);
+  background-image: var(--arena-surface-sheen);
+  color: var(--arena-text);
+  border: var(--border-4) solid var(--arena-border-glass);
+  border-bottom: var(--border-8) solid var(--btn-lip-arena);
+  box-shadow: var(--shadow-btn-arena);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--text-caption);
+  line-height: 1.25;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.linimasa-bank-card[data-selected='true'] {
+  border-color: var(--arena-accent);
+  outline: var(--border-4) solid var(--arena-accent);
+  outline-offset: var(--border-2);
+  background-color: rgba(242, 183, 5, 0.2);
+}
+
+.linimasa-bank-done {
+  grid-column: 1 / -1;
+  align-self: center;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  line-height: 1.3;
+  color: var(--arena-text);
+}
+
+.linimasa-lock-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-24);
+}
+
+.linimasa-lock-hint {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.linimasa-lock-btn {
+  flex: none;
+  min-height: var(--touch-min);
+  padding: var(--space-24) var(--space-48);
+  font-size: var(--text-body);
+}
+
 

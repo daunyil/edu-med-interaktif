@@ -1,6 +1,9 @@
 import type {ReactElement} from 'react';
 import type {Pertemuan, Slide} from '../data/types';
-import {KuisPgView, type KontrolGuruArena} from '../games/views/KuisPgView';
+import {JodohkanView} from '../games/views/JodohkanView';
+import {KuisPgView} from '../games/views/KuisPgView';
+import type {KontrolGuruArena} from '../games/views/SiapMainView';
+import {SusunLinimasaView} from '../games/views/SusunLinimasaView';
 import {SlideJudul} from './SlideJudul';
 import {SlideKesimpulan} from './SlideKesimpulan';
 import {SlideLinimasa} from './SlideLinimasa';
@@ -37,6 +40,38 @@ export function renderSlide(
       }
       return (
         <KuisPgView
+          slide={slide}
+          kontrol={opsi.kontrolArena}
+          onStatusBermainBerubah={opsi.onStatusBermainBerubah}
+        />
+      );
+    case 'jodohkan':
+      if (!opsi?.kontrolArena) {
+        return (
+          <article className="slide-materi" aria-label={slide.judul}>
+            <h1 className="t-h1 t-h1-accent">{slide.judul}</h1>
+            <p className="materi-body">Kontrol Mode Arena belum tersedia.</p>
+          </article>
+        );
+      }
+      return (
+        <JodohkanView
+          slide={slide}
+          kontrol={opsi.kontrolArena}
+          onStatusBermainBerubah={opsi.onStatusBermainBerubah}
+        />
+      );
+    case 'susun_linimasa':
+      if (!opsi?.kontrolArena) {
+        return (
+          <article className="slide-materi" aria-label={slide.judul}>
+            <h1 className="t-h1 t-h1-accent">{slide.judul}</h1>
+            <p className="materi-body">Kontrol Mode Arena belum tersedia.</p>
+          </article>
+        );
+      }
+      return (
+        <SusunLinimasaView
           slide={slide}
           kontrol={opsi.kontrolArena}
           onStatusBermainBerubah={opsi.onStatusBermainBerubah}

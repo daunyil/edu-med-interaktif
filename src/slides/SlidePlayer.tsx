@@ -20,7 +20,8 @@ import {
 } from 'react';
 import {hentikanSemuaSuara, mainkanSuara} from '../audio/sfx';
 import type {Pertemuan} from '../data/types';
-import type {KontrolGuruArena} from '../games/views/KuisPgView';
+import {klonDaftarTim, type TimState} from '../games/logic/teams';
+import type {KontrolGuruArena} from '../games/views/SiapMainView';
 import {Dialog} from '../ui/Dialog';
 import type {TemaPanggung} from '../ui/StageCanvas';
 import {
@@ -50,8 +51,16 @@ interface PesanDialogSlide {
 
 type ModalTerbuka = 'menu' | 'panduan' | null;
 
+function adalahSlideGame(tipe?: string): boolean {
+  return (
+    tipe === 'kuis_pg' ||
+    tipe === 'jodohkan' ||
+    tipe === 'susun_linimasa'
+  );
+}
+
 function temaUntukSlide(tipe?: string): TemaPanggung {
-  return tipe === 'kuis_pg' ? 'arena' : 'materi';
+  return adalahSlideGame(tipe) ? 'arena' : 'materi';
 }
 
 export function SlidePlayer({
@@ -74,6 +83,7 @@ export function SlidePlayer({
   const [modalAktif, setModalAktif] = useState<ModalTerbuka>(null);
   const [dialogPesan, setDialogPesan] = useState<PesanDialogSlide | null>(null);
   const [sedangBermainArena, setSedangBermainArena] = useState(false);
+  const [timSesi, setTimSesi] = useState<TimState[]>([]);
   const swipeOriginRef = useRef<{
     pointerId: number;
     startX: number;
@@ -234,6 +244,10 @@ export function SlidePlayer({
     setModalAktif('panduan');
   }, []);
 
+  const handleSimpanTimSesi = useCallback((timBaru: TimState[]) => {
+    setTimSesi(klonDaftarTim(timBaru));
+  }, []);
+
   const kontrolArena: KontrolGuruArena = {
     bisu,
     onToggleBisu,
@@ -242,9 +256,11 @@ export function SlidePlayer({
     onBukaPanduan: handleBukaPanduan,
     onLanjutSlideBerikutnya: handleLanjut,
     bisaLanjutSlide: canNext,
+    timSesi,
+    onSimpanTimSesi: handleSimpanTimSesi,
   };
 
-  const lanjutNetral = slideAktif?.tipe === 'kuis_pg';
+  const lanjutNetral = adalahSlideGame(slideAktif?.tipe);
 
   return (
     <div className="player-shell">

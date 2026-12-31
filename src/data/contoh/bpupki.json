@@ -155,7 +155,93 @@
       ]
     },
     {
-      "id": "s9-kesimpulan",
+      "id": "s9-jodohkan",
+      "tipe": "jodohkan",
+      "judul": "Jodohkan Tokoh & Peristiwa",
+      "papan": [
+        [
+          {
+            "kiri": "Radjiman",
+            "kanan": "Ketua BPUPKI"
+          },
+          {
+            "kiri": "Soekarno",
+            "kanan": "Ketua Panitia Sembilan"
+          },
+          {
+            "kiri": "Soepomo",
+            "kanan": "Pidato 31 Mei"
+          }
+        ],
+        [
+          {
+            "kiri": "22 Juni",
+            "kanan": "Piagam Jakarta"
+          },
+          {
+            "kiri": "Sidang pertama",
+            "kanan": "Dasar negara"
+          },
+          {
+            "kiri": "Sidang kedua",
+            "kanan": "Rancangan UUD"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "s10-susun-linimasa",
+      "tipe": "susun_linimasa",
+      "judul": "Susun Linimasa Perumusan",
+      "papan": [
+        [
+          {
+            "urutan": 1,
+            "label": "29 April",
+            "keterangan": "BPUPKI dibentuk"
+          },
+          {
+            "urutan": 2,
+            "label": "29 Mei",
+            "keterangan": "Sidang pertama"
+          },
+          {
+            "urutan": 3,
+            "label": "22 Juni",
+            "keterangan": "Piagam Jakarta"
+          },
+          {
+            "urutan": 4,
+            "label": "10 Juli",
+            "keterangan": "Sidang kedua"
+          }
+        ],
+        [
+          {
+            "urutan": 1,
+            "label": "1 Juni",
+            "keterangan": "Pidato Soekarno"
+          },
+          {
+            "urutan": 2,
+            "label": "22 Juni",
+            "keterangan": "Piagam Jakarta"
+          },
+          {
+            "urutan": 3,
+            "label": "7 Agustus",
+            "keterangan": "PPKI dibentuk"
+          },
+          {
+            "urutan": 4,
+            "label": "18 Agustus",
+            "keterangan": "UUD disahkan"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "s11-kesimpulan",
       "tipe": "kesimpulan",
       "judul": "Kesimpulan",
       "poin": [
