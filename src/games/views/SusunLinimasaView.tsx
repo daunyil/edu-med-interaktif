@@ -71,7 +71,9 @@ export function SusunLinimasaView({
     slide.papan,
     (papan) => buatStateSusunLinimasaAwal(papan, kontrol.timSesi),
   );
-  const [modePilihan, setModePilihan] = useState<PilihanModeGame>('tim');
+  const [modePilihan, setModePilihan] = useState<PilihanModeGame>(() =>
+    kontrol.modeTayang === 'pembelajaran' ? 'latihan' : 'tim',
+  );
   const [sedangUbahTim, setSedangUbahTim] = useState(false);
   const [sisaMsTampil, setSisaMsTampil] = useState(state.timerSisaMs);
   const slotElMapRef = useRef<Map<number, HTMLButtonElement>>(new Map());

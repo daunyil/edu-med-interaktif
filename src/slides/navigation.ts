@@ -115,3 +115,47 @@ export function deteksiArahGeser(
   }
   return deltaX < 0 ? 'LANJUT' : 'MUNDUR';
 }
+
+export function slideDilewati(
+  slide: {tipe: string} | undefined,
+  lewatiPodium: boolean,
+): boolean {
+  return Boolean(lewatiPodium && slide?.tipe === 'podium');
+}
+
+/**
+ * Mencari indeks slide berikutnya ke arah maju/mundur dengan opsi otomatis
+ * melewati slide bertipe 'podium' pada Mode Pembelajaran Murni.
+ */
+export function cariIndeksBerikutnya(
+  daftarSlide: readonly {tipe: string}[],
+  indeksSaatIni: number,
+  arah: 'maju' | 'mundur',
+  lewatiPodium: boolean,
+): number | null {
+  if (daftarSlide.length === 0) {
+    return null;
+  }
+  const langkah = arah === 'maju' ? 1 : -1;
+  let kandidat = indeksSaatIni + langkah;
+  while (kandidat >= 0 && kandidat < daftarSlide.length) {
+    if (!slideDilewati(daftarSlide[kandidat], lewatiPodium)) {
+      return kandidat;
+    }
+    kandidat += langkah;
+  }
+  return null;
+}
+
+export function bisaNavigasiSlide(
+  daftarSlide: readonly {tipe: string}[],
+  indeksSaatIni: number,
+  arah: 'maju' | 'mundur',
+  lewatiPodium: boolean,
+): boolean {
+  return (
+    cariIndeksBerikutnya(daftarSlide, indeksSaatIni, arah, lewatiPodium) !==
+    null
+  );
+}
+

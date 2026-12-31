@@ -6,6 +6,7 @@ interface DialogProps {
   onTutup: () => void;
   aksiTambahan?: ReactNode;
   lebar?: 'sedang' | 'lebar';
+  labelTutup?: string;
   children: ReactNode;
 }
 
@@ -15,6 +16,7 @@ export function Dialog({
   onTutup,
   aksiTambahan,
   lebar = 'sedang',
+  labelTutup = 'Tutup',
   children,
 }: DialogProps) {
   useEffect(() => {
@@ -54,7 +56,7 @@ export function Dialog({
         <div className="dialog-actions">
           {aksiTambahan}
           <button type="button" className="pid-btn" onClick={onTutup}>
-            Tutup
+            {labelTutup}
           </button>
         </div>
       </div>

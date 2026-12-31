@@ -63,7 +63,9 @@ export function JodohkanView({
     slide.papan,
     (papan) => buatStateJodohkanAwal(papan, kontrol.timSesi),
   );
-  const [modePilihan, setModePilihan] = useState<PilihanModeGame>('tim');
+  const [modePilihan, setModePilihan] = useState<PilihanModeGame>(() =>
+    kontrol.modeTayang === 'pembelajaran' ? 'latihan' : 'tim',
+  );
   const [sedangUbahTim, setSedangUbahTim] = useState(false);
   const [sisaMsTampil, setSisaMsTampil] = useState(state.timerSisaMs);
   const kartuElMapRef = useRef<Map<string, HTMLButtonElement>>(new Map());

@@ -3,7 +3,9 @@ import test from 'node:test';
 import {
   bisaLanjut,
   bisaMundur,
+  bisaNavigasiSlide,
   buatStateNavigasi,
+  cariIndeksBerikutnya,
   deteksiArahGeser,
   slideNavReducer,
 } from './navigation';
@@ -106,3 +108,27 @@ test('lompat dari Daftar Slide pada deck 8 slide memindahkan ke slide tujuan dan
   assert.equal(bisaMundur(s), true);
   assert.equal(bisaLanjut(s), true);
 });
+
+test('Mode Pembelajaran Murni melewati slide podium saat maju dan mundur, sedangkan Mode Arena tidak melewatkannya', () => {
+  const daftar = [
+    {tipe: 'judul'},
+    {tipe: 'kuis_pg'},
+    {tipe: 'podium'},
+    {tipe: 'kesimpulan'},
+  ];
+
+  // Mode Pembelajaran (lewatiPodium = true): dari kuis_pg (1) maju langsung ke kesimpulan (3)
+  assert.equal(cariIndeksBerikutnya(daftar, 1, 'maju', true), 3);
+  // Dari kesimpulan (3) mundur langsung ke kuis_pg (1)
+  assert.equal(cariIndeksBerikutnya(daftar, 3, 'mundur', true), 1);
+
+  // Mode Arena (lewatiPodium = false): tidak melewati podium (2)
+  assert.equal(cariIndeksBerikutnya(daftar, 1, 'maju', false), 2);
+  assert.equal(cariIndeksBerikutnya(daftar, 3, 'mundur', false), 2);
+
+  // Jika podium berada di ujung terakhir, bisaNavigasiSlide('maju', true) mengembalikan false
+  const ujungPodium = [{tipe: 'judul'}, {tipe: 'kuis_pg'}, {tipe: 'podium'}];
+  assert.equal(bisaNavigasiSlide(ujungPodium, 1, 'maju', true), false);
+  assert.equal(bisaNavigasiSlide(ujungPodium, 1, 'maju', false), true);
+});
+

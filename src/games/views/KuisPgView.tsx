@@ -1,4 +1,5 @@
 import {
+  BookOpenCheck,
   Check,
   ChevronRight,
   HelpCircle,
@@ -7,6 +8,7 @@ import {
   Play,
   RotateCcw,
   Undo2,
+  Users,
   Volume2,
   VolumeX,
   X,
@@ -29,6 +31,11 @@ import {
   type PgGameState,
 } from '../logic/pgEngine';
 import {AturTimView} from './AturTimView';
+import {
+  SakelarModeGame,
+  SiapLatihanView,
+  type PilihanModeGame,
+} from './SakelarModeGame';
 import {SiapMainView, type KontrolGuruArena} from './SiapMainView';
 
 export type {KontrolGuruArena};
@@ -53,6 +60,10 @@ function judulHasilSoal(state: PgGameState): {
     return {label: 'Nilai Dibatalkan', nada: 'batal'};
   }
   switch (hasil.jenis) {
+    case 'latihan_benar':
+      return {label: 'Jawaban Tepat ✓', nada: 'benar'};
+    case 'latihan_salah':
+      return {label: 'Belum Tepat · Lihat Pembahasan', nada: 'salah'};
     case 'benar_utama':
       return {label: `Benar! +${hasil.totalPoin}`, nada: 'benar'};
     case 'rebut_berhasil':
@@ -74,7 +85,10 @@ export function KuisPgView({
   const [state, dispatch] = useReducer(
     pgReducer,
     slide.soal,
-    buatStatePgAwal,
+    (soal) => buatStatePgAwal(soal, kontrol.timSesi),
+  );
+  const [modePilihan, setModePilihan] = useState<PilihanModeGame>(() =>
+    kontrol.modeTayang === 'pembelajaran' ? 'latihan' : 'tim',
   );
   const [sedangUbahTim, setSedangUbahTim] = useState(false);
   const [sisaMsTampil, setSisaMsTampil] = useState(state.timerSisaMs);
@@ -83,6 +97,7 @@ export function KuisPgView({
   // Guard sinkron anti ketuk ganda sebelum re-render React (Audit 2A)
   const kunciSentuhRef = useRef(false);
 
+  const modeLatihan = state.mode === 'latihan';
   const sedangBermain = state.fase !== 'atur_tim' && state.fase !== 'selesai';
 
   useEffect(() => {
@@ -92,12 +107,12 @@ export function KuisPgView({
     };
   }, [onStatusBermainBerubah, sedangBermain]);
 
-  // Sinkronkan skor & streak kumulatif ke sesi lintas-slide di SlidePlayer
+  // Sinkronkan skor & streak kumulatif ke sesi lintas-slide HANYA saat Mode Tim
   useEffect(() => {
-    if (state.fase !== 'atur_tim') {
+    if (state.fase !== 'atur_tim' && state.mode === 'tim') {
       kontrol.onSimpanTimSesi(state.tim);
     }
-  }, [state.fase, state.tim, kontrol.onSimpanTimSesi]);
+  }, [state.fase, state.mode, state.tim, kontrol.onSimpanTimSesi]);
 
   // Buka kembali kunci sentuh saat masuk fase menjawab/rebut baru
   useEffect(() => {
@@ -113,7 +128,7 @@ export function KuisPgView({
     };
   }, []);
 
-  // Transisi otomatis fase umumkan -> menjawab (spanduk sapuan 800ms)
+  // Transisi otomatis fase umumkan -> menjawab (spanduk sapuan 800ms — hanya Mode Tim)
   useEffect(() => {
     if (state.fase !== 'umumkan') {
       return;
@@ -128,7 +143,7 @@ export function KuisPgView({
     return () => window.clearTimeout(timerId);
   }, [state.fase, state.indeksSoal, kontrol.kurangiGerak]);
 
-  // Jeda tegang singkat fase terkunci -> buka / rebut
+  // Jeda tegang singkat fase terkunci -> buka / rebut (hanya Mode Tim)
   useEffect(() => {
     if (state.fase !== 'terkunci') {
       return;
@@ -155,7 +170,11 @@ export function KuisPgView({
       detikTikTerakhirRef.current = null;
     } else if (state.fase === 'buka' && state.hasilSoal) {
       hentikanSemuaSuara();
-      if (state.hasilSoal.apiBaruNyala) {
+      if (state.hasilSoal.jenis === 'latihan_benar') {
+        mainkanSuara('benar');
+      } else if (state.hasilSoal.jenis === 'latihan_salah') {
+        mainkanSuara('salah');
+      } else if (state.hasilSoal.apiBaruNyala) {
         mainkanSuara('streak');
       } else if (state.hasilSoal.totalPoin > 0) {
         mainkanSuara('benar');
@@ -166,9 +185,10 @@ export function KuisPgView({
     }
   }, [state.fase, state.hasilSoal]);
 
-  // Timer waktu nyata + suara tik <= 5 detik (berhenti saat Jeda / Bisu)
+  // Timer waktu nyata + suara tik <= 5 detik (hanya Mode Tim; mati di Mode Latihan)
   useEffect(() => {
     if (
+      state.mode === 'latihan' ||
       (state.fase !== 'menjawab' && state.fase !== 'rebut') ||
       state.jeda
     ) {
@@ -199,6 +219,7 @@ export function KuisPgView({
     const id = window.setInterval(perbaruiTimer, 100);
     return () => window.clearInterval(id);
   }, [
+    state.mode,
     state.fase,
     state.jeda,
     state.timerSisaMs,
@@ -208,18 +229,25 @@ export function KuisPgView({
   ]);
 
   const handleToggleJeda = useCallback(() => {
+    if (modeLatihan) {
+      return;
+    }
     hentikanSemuaSuara();
     mainkanSuara('klik');
     dispatch({type: 'TOGGLE_JEDA', nowMs: Date.now()});
-  }, []);
+  }, [modeLatihan]);
+
+  const jumlahUndoAktif = modeLatihan
+    ? state.riwayatUndoLatihan.length
+    : state.riwayatUndo.length;
 
   const handleUndo = useCallback(() => {
-    if (state.riwayatUndo.length === 0) {
+    if (jumlahUndoAktif === 0) {
       return;
     }
     mainkanSuara('klik');
     dispatch({type: 'BATALKAN_NILAI'});
-  }, [state.riwayatUndo.length]);
+  }, [jumlahUndoAktif]);
 
   const handlePilihOpsi = useCallback(
     (indeksOpsi: number) => {
@@ -238,10 +266,12 @@ export function KuisPgView({
         return;
       }
       kunciSentuhRef.current = true;
-      mainkanSuara('klik');
+      if (state.mode !== 'latihan') {
+        mainkanSuara('klik');
+      }
       dispatch({type: 'PILIH_OPSI', indeksOpsi, nowMs: Date.now()});
     },
-    [state.fase, state.jeda, state.opsiSalahUtama],
+    [state.fase, state.jeda, state.opsiSalahUtama, state.mode],
   );
 
   const handleSoalBerikutnya = useCallback(() => {
@@ -250,59 +280,166 @@ export function KuisPgView({
     dispatch({type: 'SOAL_BERIKUTNYA'});
   }, []);
 
-  // 1) Fase Pengaturan / Persiapan Tim
-  if (state.fase === 'atur_tim') {
-    if (kontrol.timSesi.length >= 2 && !sedangUbahTim) {
-      return (
-        <SiapMainView
-          judulGame={slide.judul}
-          modeKuota="soal"
-          totalItem={slide.soal.length}
-          timSesi={kontrol.timSesi}
-          labelMulai="Mulai Kuis"
-          onMulai={() =>
-            dispatch({
-              type: 'MULAI_GAME',
-              jumlahTim: kontrol.timSesi.length,
-              timSesi: kontrol.timSesi,
-            })
-          }
-          onUbahTim={() => setSedangUbahTim(true)}
-        />
-      );
-    }
+  const handleUlangiLatihan = useCallback(() => {
+    hentikanSemuaSuara();
+    mainkanSuara('klik');
+    dispatch({type: 'MULAI_LATIHAN', timSesi: kontrol.timSesi});
+  }, [kontrol.timSesi]);
 
+  // 1) Fase Pengaturan / Persiapan (Sakelar Mode Tim vs Latihan Bersama)
+  if (state.fase === 'atur_tim') {
     return (
-      <AturTimView
-        judulKuis={slide.judul}
-        totalSoal={slide.soal.length}
-        modeKuota="soal"
-        timSesi={kontrol.timSesi}
-        labelTombolUtama="Mulai Kuis"
-        onMulai={(jumlahTim, namaTim, timBaru) => {
-          kontrol.onSimpanTimSesi(timBaru);
-          dispatch({
-            type: 'MULAI_GAME',
-            jumlahTim,
-            namaTim,
-            timSesi: timBaru,
-          });
-        }}
-        onSimpanTim={
-          sedangUbahTim
-            ? (timBaru) => {
-                kontrol.onSimpanTimSesi(timBaru);
-                setSedangUbahTim(false);
-              }
-            : undefined
-        }
-        onBatal={sedangUbahTim ? () => setSedangUbahTim(false) : undefined}
-      />
+      <div className="prep-mode-shell">
+        <SakelarModeGame mode={modePilihan} onGantiMode={setModePilihan} />
+
+        {modePilihan === 'latihan' ? (
+          <SiapLatihanView
+            judulGame={slide.judul}
+            totalPapan={slide.soal.length}
+            satuanItem="soal"
+            deskripsiSingkat="Bahas setiap soal pilihan ganda bersama seluruh kelas. Ketuk jawaban untuk langsung menampilkan status benar/salah dan pembahasan."
+            onMulaiLatihan={() =>
+              dispatch({type: 'MULAI_LATIHAN', timSesi: kontrol.timSesi})
+            }
+          />
+        ) : kontrol.timSesi.length >= 2 && !sedangUbahTim ? (
+          <SiapMainView
+            judulGame={slide.judul}
+            modeKuota="soal"
+            totalItem={slide.soal.length}
+            timSesi={kontrol.timSesi}
+            labelMulai="Mulai Kuis"
+            onMulai={() =>
+              dispatch({
+                type: 'MULAI_GAME',
+                jumlahTim: kontrol.timSesi.length,
+                timSesi: kontrol.timSesi,
+              })
+            }
+            onUbahTim={() => setSedangUbahTim(true)}
+          />
+        ) : (
+          <AturTimView
+            judulKuis={slide.judul}
+            totalSoal={slide.soal.length}
+            modeKuota="soal"
+            timSesi={kontrol.timSesi}
+            labelTombolUtama="Mulai Kuis"
+            onMulai={(jumlahTim, namaTim, timBaru) => {
+              kontrol.onSimpanTimSesi(timBaru);
+              dispatch({
+                type: 'MULAI_GAME',
+                jumlahTim,
+                namaTim,
+                timSesi: timBaru,
+              });
+            }}
+            onSimpanTim={
+              sedangUbahTim
+                ? (timBaru) => {
+                    kontrol.onSimpanTimSesi(timBaru);
+                    setSedangUbahTim(false);
+                  }
+                : undefined
+            }
+            onBatal={sedangUbahTim ? () => setSedangUbahTim(false) : undefined}
+          />
+        )}
+      </div>
     );
   }
 
-  // 2) Fase Selesai (Ringkasan Skor Sementara — Podium masuk Tahap 2C)
+  // 2) Fase Selesai
   if (state.fase === 'selesai') {
+    if (modeLatihan) {
+      return (
+        <section
+          className="arena-finish-wrap"
+          aria-label="Ringkasan Latihan Bersama Kuis Pilihan Ganda"
+        >
+          <div className="arena-finish-card latihan-finish-card">
+            <div className="arena-finish-head">
+              <div>
+                <span className="atur-tim-eyebrow">
+                  <BookOpenCheck size={32} strokeWidth={3} aria-hidden="true" />
+                  Latihan Bersama · Tanpa Tim
+                </span>
+                <h1 className="t-h1">Latihan Kuis Selesai!</h1>
+              </div>
+              <p className="t-caption arena-finish-sub">
+                {state.jumlahSoalDimainkan} soal selesai dibahas bersama
+              </p>
+            </div>
+
+            <div
+              className="latihan-finish-summary"
+              data-testid="latihan-finish-summary"
+            >
+              <div className="latihan-summary-stat">
+                <span className="latihan-stat-val t-num">
+                  {state.jumlahBenarLatihan} / {state.jumlahSoalDimainkan} benar
+                </span>
+                <span className="latihan-stat-label">
+                  Jawaban tepat dalam diskusi kelas bersama
+                </span>
+              </div>
+              <p className="latihan-summary-note t-caption">
+                Mode ini bersifat non-kompetitif — skor tim kompetisi sesi tidak
+                berubah.
+              </p>
+            </div>
+
+            <div className="arena-finish-actions">
+              <div className="latihan-finish-btn-group">
+                <button
+                  type="button"
+                  className="pid-btn"
+                  data-variant="ghost"
+                  data-testid="btn-ulangi-latihan-pg"
+                  onClick={handleUlangiLatihan}
+                >
+                  <RotateCcw size={32} strokeWidth={3} aria-hidden="true" />
+                  Ulangi Latihan
+                </button>
+
+                <button
+                  type="button"
+                  className="pid-btn"
+                  data-variant="ghost"
+                  data-testid="btn-ganti-mode-tim-pg"
+                  onClick={() => {
+                    hentikanSemuaSuara();
+                    mainkanSuara('klik');
+                    setModePilihan('tim');
+                    dispatch({type: 'KEMBALI_SIAP', timSesi: kontrol.timSesi});
+                  }}
+                >
+                  <Users size={32} strokeWidth={3} aria-hidden="true" />
+                  Ganti ke Mode Tim
+                </button>
+              </div>
+
+              {kontrol.bisaLanjutSlide && (
+                <button
+                  type="button"
+                  className="pid-btn"
+                  data-variant="aksen"
+                  onClick={() => {
+                    hentikanSemuaSuara();
+                    mainkanSuara('klik');
+                    kontrol.onLanjutSlideBerikutnya();
+                  }}
+                >
+                  Slide Berikutnya
+                  <ChevronRight size={32} strokeWidth={3} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
     const urutanSkor = [...state.tim].sort((a, b) => {
       if (b.skor !== a.skor) {
         return b.skor - a.skor;
@@ -355,7 +492,7 @@ export function KuisPgView({
               onClick={() => {
                 hentikanSemuaSuara();
                 mainkanSuara('klik');
-                dispatch({type: 'ULANG_KUIS'});
+                dispatch({type: 'KEMBALI_SIAP', timSesi: state.tim});
               }}
             >
               <RotateCcw size={32} strokeWidth={3} aria-hidden="true" />
@@ -393,13 +530,15 @@ export function KuisPgView({
       ? Math.min(100, Math.max(0, (sisaMsTampil / state.timerTotalMs) * 100))
       : 0;
   const timerKritis =
+    !modeLatihan &&
     (state.fase === 'menjawab' || state.fase === 'rebut') &&
     !state.jeda &&
     detikTampil <= 5 &&
     detikTampil > 0;
 
   const soalPendek = (soalAktif?.teks.length ?? 0) <= 42;
-  const bisaJeda = state.fase === 'menjawab' || state.fase === 'rebut';
+  const bisaJeda =
+    !modeLatihan && (state.fase === 'menjawab' || state.fase === 'rebut');
   const hasilInfo = judulHasilSoal(state);
   const soalTerakhir = state.indeksSoal + 1 >= state.jumlahSoalDimainkan;
 
@@ -408,48 +547,95 @@ export function KuisPgView({
   } as CSSProperties;
 
   return (
-    <div className="arena-shell" data-fase={state.fase}>
-      {/* HUD ATAS RAMPING: TIM AKTIF | CINCIN TIMER | SKOR & STREAK */}
-      <header className="arena-hud" aria-label="Status tim, timer, dan skor">
-        <div className="arena-hud-left">
-          <div
-            className="arena-team-badge"
-            style={{backgroundColor: timBermain.tokenCss}}
-            data-testid="arena-active-team"
-          >
-            <span aria-hidden="true">{timBermain.simbol}</span>
-            <span className="arena-team-name">{timBermain.nama}</span>
-          </div>
-        </div>
-
-        <div
-          className={`arena-timer-ring t-num${timerKritis ? ' is-critical' : ''}`}
-          style={timerStyle}
-          data-rebut={state.sedangRebut ? 'true' : 'false'}
-          data-paused={state.jeda ? 'true' : 'false'}
-          aria-label={`Sisa waktu ${detikTampil} detik`}
-          data-testid="arena-timer"
+    <div
+      className="arena-shell"
+      data-fase={state.fase}
+      data-mode={state.mode}
+    >
+      {/* HUD ATAS RAMPING (112px) */}
+      {modeLatihan ? (
+        <header
+          className="arena-hud arena-hud-latihan"
+          aria-label="Status latihan bersama Kuis Pilihan Ganda"
+          data-testid="arena-hud-latihan"
         >
-          <span>{state.jeda ? 'II' : detikTampil}</span>
-        </div>
-
-        <div className="arena-hud-right">
-          <div className="arena-score-pill t-num" data-testid="arena-score">
-            <span>Skor {timBermain.skor}</span>
-            {timBermain.streak >= 3 ? (
-              <span
-                className="arena-streak-fire"
-                data-level={Math.min(5, timBermain.streak)}
-                aria-label={`Streak api ${timBermain.streak}`}
-              >
-                🔥 {timBermain.streak}
+          <div className="arena-hud-left">
+            <div className="arena-latihan-badge">
+              <BookOpenCheck size={32} strokeWidth={2.75} aria-hidden="true" />
+              <span className="arena-team-name">
+                {slide.judul} · Latihan Bersama
               </span>
-            ) : timBermain.streak === 2 ? (
-              <span className="arena-streak-warm">×2</span>
-            ) : null}
+            </div>
           </div>
-        </div>
-      </header>
+
+          <div
+            className="arena-latihan-progress t-num"
+            data-testid="latihan-hud-progress"
+          >
+            Soal {state.indeksSoal + 1}/{state.jumlahSoalDimainkan} ·{' '}
+            {state.jumlahBenarLatihan} benar
+          </div>
+
+          <div className="arena-hud-right">
+            <button
+              type="button"
+              className="pid-btn arena-reset-board-btn"
+              data-variant="ghost"
+              data-testid="btn-ganti-mode-dari-hud"
+              onClick={() => {
+                hentikanSemuaSuara();
+                mainkanSuara('klik');
+                setModePilihan('tim');
+                dispatch({type: 'KEMBALI_SIAP', timSesi: kontrol.timSesi});
+              }}
+            >
+              <Users size={28} strokeWidth={2.75} aria-hidden="true" />
+              Mode Tim
+            </button>
+          </div>
+        </header>
+      ) : (
+        <header className="arena-hud" aria-label="Status tim, timer, dan skor">
+          <div className="arena-hud-left">
+            <div
+              className="arena-team-badge"
+              style={{backgroundColor: timBermain.tokenCss}}
+              data-testid="arena-active-team"
+            >
+              <span aria-hidden="true">{timBermain.simbol}</span>
+              <span className="arena-team-name">{timBermain.nama}</span>
+            </div>
+          </div>
+
+          <div
+            className={`arena-timer-ring t-num${timerKritis ? ' is-critical' : ''}`}
+            style={timerStyle}
+            data-rebut={state.sedangRebut ? 'true' : 'false'}
+            data-paused={state.jeda ? 'true' : 'false'}
+            aria-label={`Sisa waktu ${detikTampil} detik`}
+            data-testid="arena-timer"
+          >
+            <span>{state.jeda ? 'II' : detikTampil}</span>
+          </div>
+
+          <div className="arena-hud-right">
+            <div className="arena-score-pill t-num" data-testid="arena-score">
+              <span>Skor {timBermain.skor}</span>
+              {timBermain.streak >= 3 ? (
+                <span
+                  className="arena-streak-fire"
+                  data-level={Math.min(5, timBermain.streak)}
+                  aria-label={`Streak api ${timBermain.streak}`}
+                >
+                  🔥 {timBermain.streak}
+                </span>
+              ) : timBermain.streak === 2 ? (
+                <span className="arena-streak-warm">×2</span>
+              ) : null}
+            </div>
+          </div>
+        </header>
+      )}
 
       {/* AREA TENGAH-BAWAH: SOAL & UBIN OPSI (2/3 BAWAH BERSIH) */}
       {state.fase === 'umumkan' ? (
@@ -474,8 +660,9 @@ export function KuisPgView({
         </section>
       ) : (
         <section className="arena-play-stage" aria-label="Area soal dan jawaban">
-          {/* Popup skor melayang saat fase buka dengan poin > 0 dan belum dibatalkan */}
-          {state.fase === 'buka' &&
+          {/* Popup skor melayang saat fase buka Mode Tim dengan poin > 0 */}
+          {!modeLatihan &&
+            state.fase === 'buka' &&
             state.hasilSoal &&
             !state.hasilSoal.dibatalkan &&
             state.hasilSoal.totalPoin > 0 && (
@@ -496,7 +683,7 @@ export function KuisPgView({
               <span className="arena-meta-pill t-num">
                 Soal {state.indeksSoal + 1} / {state.jumlahSoalDimainkan}
               </span>
-              {state.sedangRebut && (
+              {!modeLatihan && state.sedangRebut && (
                 <span
                   className="arena-rebut-pill"
                   data-testid="arena-rebut-badge"
@@ -536,6 +723,7 @@ export function KuisPgView({
                 const adalahKunci = idx === soalAktif.kunci;
                 const adalahTerpilih = idx === state.opsiTerpilih;
                 const matiSaatRebut =
+                  !modeLatihan &&
                   state.sedangRebut &&
                   state.opsiSalahUtama !== null &&
                   idx === state.opsiSalahUtama;
@@ -590,7 +778,7 @@ export function KuisPgView({
               })}
             </div>
 
-            {state.jeda && (
+            {!modeLatihan && state.jeda && (
               <div
                 className="arena-pause-veil"
                 role="status"
@@ -633,7 +821,11 @@ export function KuisPgView({
                 data-variant="aksen"
                 onClick={handleSoalBerikutnya}
               >
-                {soalTerakhir ? 'Hasil Kuis' : 'Soal Berikutnya'}
+                {soalTerakhir
+                  ? modeLatihan
+                    ? 'Ringkasan Latihan'
+                    : 'Hasil Kuis'
+                  : 'Soal Berikutnya'}
                 <ChevronRight size={32} strokeWidth={3} aria-hidden="true" />
               </button>
             </div>
@@ -641,30 +833,34 @@ export function KuisPgView({
         </section>
       )}
 
-      {/* BILAH BAWAH TENANG MODE ARENA: Jeda & Batal (kiri) | Bisu, Panduan, Menu (kanan) */}
+      {/* BILAH BAWAH TENANG MODE ARENA */}
       <footer className="player-dock" aria-label="Kontrol guru kuis">
         <div className="dock-group">
-          <button
-            type="button"
-            className="dock-btn dock-label-btn"
-            data-active={state.jeda ? 'true' : 'false'}
-            disabled={!bisaJeda}
-            aria-pressed={state.jeda}
-            onClick={handleToggleJeda}
-          >
-            {state.jeda ? (
-              <Play size={32} strokeWidth={2.5} aria-hidden="true" />
-            ) : (
-              <Pause size={32} strokeWidth={2.5} aria-hidden="true" />
-            )}
-            {state.jeda ? 'Lanjut' : 'Jeda'}
-          </button>
+          {!modeLatihan && (
+            <button
+              type="button"
+              className="dock-btn dock-label-btn"
+              data-active={state.jeda ? 'true' : 'false'}
+              disabled={!bisaJeda}
+              aria-pressed={state.jeda}
+              onClick={handleToggleJeda}
+            >
+              {state.jeda ? (
+                <Play size={32} strokeWidth={2.5} aria-hidden="true" />
+              ) : (
+                <Pause size={32} strokeWidth={2.5} aria-hidden="true" />
+              )}
+              {state.jeda ? 'Lanjut' : 'Jeda'}
+            </button>
+          )}
 
           <button
             type="button"
             className="dock-btn dock-label-btn"
-            disabled={state.riwayatUndo.length === 0}
-            aria-label="Batalkan nilai terakhir"
+            disabled={jumlahUndoAktif === 0}
+            aria-label={
+              modeLatihan ? 'Batalkan jawaban terakhir' : 'Batalkan nilai terakhir'
+            }
             onClick={handleUndo}
           >
             <Undo2 size={32} strokeWidth={2.5} aria-hidden="true" />

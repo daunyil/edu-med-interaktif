@@ -23,6 +23,7 @@ export interface KontrolGuruArena {
   bisaLanjutSlide: boolean;
   timSesi: TimState[];
   onSimpanTimSesi: (timBaru: TimState[]) => void;
+  modeTayang?: 'pembelajaran' | 'arena';
 }
 
 interface SiapMainViewProps {

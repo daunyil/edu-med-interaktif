@@ -61,3 +61,24 @@ Simpan sebagai satu `state` eksplisit (reducer), bukan banyak boolean. Sentuhan 
 - Skala kanvas dengan satu transform; hitung ulang saat ukuran layar berubah.
 - Bersihkan timer dan suara saat pindah slide.
 - IndexedDB bisa gagal: tampilkan pesan dan tawarkan ekspor.
+
+## Kontrak Desain UI Anti-Padat (Galeri, Manajemen & Overlay)
+Wajib dipatuhi pada seluruh layar Galeri, overlay manajemen dek, dan dialog agar tetap tenang, fokus, dan mudah dipindai guru dalam 1 detik di layar PID:
+
+1. **Batas Aksi per Kartu (*Progressive Disclosure*):**
+   - Permukaan kartu dek hanya boleh menampilkan maksimal **1 tombol primer** (`Mulai Belajar`), maksimal **1 tombol sekunder tenang** (`Arena`, hanya tampil jika dek memiliki minimal satu slide `kuis_pg`, `jodohkan`, atau `susun_linimasa`), dan **1 tombol ikon `⋯`** di pojok kanan atas kartu.
+   - Seluruh aksi manajemen (**Info & Ubah Dek**, **Duplikat**, **Ekspor JSON**, **Hapus**) wajib berada di dalam menu *popover* `⋯`. **Dilarang** memajang deretan tombol aksi manajemen di muka kartu.
+2. **Batas Informasi per Kartu (Maksimal 3 Lapisan Teks, Nol Hujan Badge):**
+   - **Lapis 1:** 1 baris konteks tenang tanpa kotak warna (`Mapel · Kelas · Pertemuan`).
+   - **Lapis 2:** Judul dek yang dominan dan mudah terbaca (maksimal 2 baris).
+   - **Lapis 3:** 1 baris ringkasan singkat (mis. `15 slide · Materi & Kuis`).
+   - **Dilarang** menampilkan paragraf TP panjang atau deretan lebih dari 1 badge warna-warni di permukaan kartu (rincian TP dan daftar isi cukup tampil di modal *Info & Ubah Dek* dan pada Slide 1 saat tayang).
+3. **Bilah Atas Tenang (Maksimal 3 Kelompok Elemen):**
+   - **Kiri:** Nama aplikasi (**Galeri Media PID**).
+   - **Tengah:** 1 kolom pencarian ringkas (`max-width: 360px`).
+   - **Kanan:** tombol **`Impor JSON`** dan tombol teks tenang **`Uji PID`**.
+   - **Filter adaptif:** Baris chip filter Mapel/Kelas **wajib disembunyikan otomatis** apabila seluruh dek di Galeri masih berasal dari `<= 1` mapel **dan** `<= 1` kelas.
+4. **Budget Ruang Kosong & Hirarki Warna:**
+   - Grid dek maksimal **3 kolom** pada layar `1920px` dan **2 kolom** pada layar `1366px`, dengan *padding* kartu minimal `28px`, jarak antar kartu (`gap`) minimal `28px`, dan margin kontainer sisi minimal `48px` (minimal 35% area layar berupa ruang kosong tenang).
+   - Gunakan **hanya 1 warna aksen primer** untuk tombol aksi utama (`Mulai Belajar`); tombol lain (`Arena`, `Impor JSON`, `Uji PID`, `⋯`) memakai gaya netral/garis tipis agar fokus mata guru langsung tertuju dalam 1 detik.
+

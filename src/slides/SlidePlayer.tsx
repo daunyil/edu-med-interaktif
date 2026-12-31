@@ -1,4 +1,5 @@
 import {
+  ArrowLeft,
   Award,
   BookOpen,
   CheckCircle2,
@@ -11,6 +12,7 @@ import {
   HelpCircle,
   Image,
   Layers,
+  LayoutGrid,
   Link2,
   ListChecks,
   Maximize2,
@@ -41,9 +43,9 @@ import type {KontrolGuruArena} from '../games/views/SiapMainView';
 import {Dialog} from '../ui/Dialog';
 import type {TemaPanggung} from '../ui/StageCanvas';
 import {
-  bisaLanjut,
-  bisaMundur,
+  bisaNavigasiSlide,
   buatStateNavigasi,
+  cariIndeksBerikutnya,
   deteksiArahGeser,
   slideNavReducer,
 } from './navigation';
@@ -51,11 +53,15 @@ import {renderSlide} from './registry';
 
 interface SlidePlayerProps {
   pertemuan: Pertemuan;
+  modeTayangAwal?: 'pembelajaran' | 'arena';
   bisu: boolean;
   onToggleBisu: () => void;
   kurangiGerak: boolean;
   onToggleKurangiGerak: () => void;
   onBukaUjiPid: () => void;
+  onKembaliKeGaleri?: () => void;
+  modePratinjau?: boolean;
+  onKembaliKeEditor?: () => void;
   onTemaBerubah?: (tema: TemaPanggung) => void;
 }
 
@@ -110,11 +116,15 @@ function metaTipeSlide(tipe: Pertemuan['slide'][number]['tipe']) {
 
 export function SlidePlayer({
   pertemuan,
+  modeTayangAwal = 'pembelajaran',
   bisu,
   onToggleBisu,
   kurangiGerak,
   onToggleKurangiGerak,
   onBukaUjiPid,
+  onKembaliKeGaleri,
+  modePratinjau = false,
+  onKembaliKeEditor,
   onTemaBerubah,
 }: SlidePlayerProps) {
   const [nav, dispatchNav] = useReducer(
@@ -135,8 +145,19 @@ export function SlidePlayer({
     startY: number;
   } | null>(null);
 
-  const canPrev = bisaMundur(nav);
-  const canNext = bisaLanjut(nav);
+  const lewatiPodium = modeTayangAwal === 'pembelajaran';
+  const canPrev = bisaNavigasiSlide(
+    pertemuan.slide,
+    nav.indeks,
+    'mundur',
+    lewatiPodium,
+  );
+  const canNext = bisaNavigasiSlide(
+    pertemuan.slide,
+    nav.indeks,
+    'maju',
+    lewatiPodium,
+  );
   const slideAktif = pertemuan.slide[nav.indeks];
   const adaDialogTerbuka = modalAktif !== null || dialogPesan !== null;
 
@@ -151,22 +172,34 @@ export function SlidePlayer({
   }, [nav.indeks]);
 
   const handleMundur = useCallback(() => {
-    if (!canPrev) {
+    const target = cariIndeksBerikutnya(
+      pertemuan.slide,
+      nav.indeks,
+      'mundur',
+      lewatiPodium,
+    );
+    if (target === null) {
       return;
     }
     hentikanSemuaSuara();
     mainkanSuara('klik');
-    dispatchNav({type: 'MUNDUR'});
-  }, [canPrev]);
+    dispatchNav({type: 'LOMPAT', indeks: target});
+  }, [pertemuan.slide, nav.indeks, lewatiPodium]);
 
   const handleLanjut = useCallback(() => {
-    if (!canNext) {
+    const target = cariIndeksBerikutnya(
+      pertemuan.slide,
+      nav.indeks,
+      'maju',
+      lewatiPodium,
+    );
+    if (target === null) {
       return;
     }
     hentikanSemuaSuara();
     mainkanSuara('klik');
-    dispatchNav({type: 'LANJUT'});
-  }, [canNext]);
+    dispatchNav({type: 'LOMPAT', indeks: target});
+  }, [pertemuan.slide, nav.indeks, lewatiPodium]);
 
   const handleLompat = useCallback((indeks: number) => {
     hentikanSemuaSuara();
@@ -330,6 +363,7 @@ export function SlidePlayer({
     bisaLanjutSlide: canNext,
     timSesi,
     onSimpanTimSesi: handleSimpanTimSesi,
+    modeTayang: modeTayangAwal,
   };
 
   const adaSkorPodium = timSesi.some((t) => t.skor > 0);
@@ -369,6 +403,22 @@ export function SlidePlayer({
       {!sedangBermainArena && (
         <nav className="player-dock" aria-label="Bilah navigasi dan kontrol">
           <div className="dock-group">
+            {modePratinjau && onKembaliKeEditor && (
+              <button
+                type="button"
+                className="dock-btn dock-label-btn"
+                data-testid="btn-kembali-editor"
+                onClick={() => {
+                  hentikanSemuaSuara();
+                  mainkanSuara('klik');
+                  onKembaliKeEditor();
+                }}
+              >
+                <ArrowLeft size={26} strokeWidth={2.75} aria-hidden="true" />
+                Kembali ke Editor
+              </button>
+            )}
+
             <button
               type="button"
               className="dock-btn dock-icon-btn"
@@ -385,7 +435,8 @@ export function SlidePlayer({
               aria-live="polite"
               data-testid="slide-counter"
             >
-              Slide {nav.indeks + 1} dari {nav.total}
+              {modePratinjau ? 'Pratinjau · ' : ''}Slide {nav.indeks + 1} dari{' '}
+              {nav.total}
             </p>
           </div>
 
@@ -482,6 +533,42 @@ export function SlidePlayer({
             {kurangiGerak ? 'Gerak minim' : 'Kurangi gerak'}
           </button>
 
+          {modePratinjau && onKembaliKeEditor ? (
+            <button
+              type="button"
+              className="pid-btn nav-btn"
+              data-variant="aksen"
+              data-testid="btn-menu-kembali-editor"
+              onClick={() => {
+                hentikanSemuaSuara();
+                mainkanSuara('klik');
+                setModalAktif(null);
+                onKembaliKeEditor();
+              }}
+            >
+              <ArrowLeft size={30} strokeWidth={3} aria-hidden="true" />
+              Kembali ke Editor
+            </button>
+          ) : (
+            onKembaliKeGaleri && (
+              <button
+                type="button"
+                className="pid-btn nav-btn"
+                data-variant="aksen"
+                data-testid="btn-menu-ke-galeri"
+                onClick={() => {
+                  hentikanSemuaSuara();
+                  mainkanSuara('klik');
+                  setModalAktif(null);
+                  onKembaliKeGaleri();
+                }}
+              >
+                <LayoutGrid size={30} strokeWidth={3} aria-hidden="true" />
+                Kembali ke Galeri
+              </button>
+            )
+          )}
+
           <button
             type="button"
             className="pid-btn nav-btn"
@@ -506,6 +593,7 @@ export function SlidePlayer({
           {pertemuan.slide.map((item, idx) => {
             const aktif = idx === nav.indeks;
             const {label, Ikon} = metaTipeSlide(item.tipe);
+            const dilewati = lewatiPodium && item.tipe === 'podium';
             return (
               <button
                 key={item.id}
@@ -513,6 +601,7 @@ export function SlidePlayer({
                 className="slide-list-item"
                 data-active={aktif ? 'true' : 'false'}
                 data-slide-type={item.tipe}
+                data-skipped={dilewati ? 'true' : 'false'}
                 aria-current={aktif ? 'step' : undefined}
                 onClick={() => handleLompat(idx)}
               >
@@ -522,6 +611,14 @@ export function SlidePlayer({
                   <span className="slide-list-type">
                     <Ikon size={20} strokeWidth={2.75} aria-hidden="true" />
                     {label}
+                    {dilewati && (
+                      <span
+                        className="slide-list-skip-note"
+                        data-testid="podium-skip-note"
+                      >
+                        · Dilewati di Mode Belajar
+                      </span>
+                    )}
                   </span>
                 </span>
               </button>
@@ -549,16 +646,37 @@ export function SlidePlayer({
             Kartu Kilat (ketuk kartu atau tekan Spasi untuk membalik).
           </li>
           <li className="panduan-item">
-            <strong className="panduan-key">Mode Arena &amp; Latihan:</strong>{' '}
-            Kuis PG memakai 2–6 tim bergiliran; Jodohkan dan Susun Linimasa bisa
-            dimainkan dalam Mode Tim atau Latihan Bersama tanpa mengubah skor.
+            <strong className="panduan-key">Mode Belajar &amp; Arena:</strong>{' '}
+            Kuis PG, Jodohkan, dan Susun Linimasa mendukung Mode Latihan Bersama
+            (tanpa tim/timer) maupun Mode Tim (kompetisi) yang bisa dipilih
+            kapan saja lewat sakelar mode di layar persiapan.
           </li>
           <li className="panduan-item">
             <strong className="panduan-key">Menu Guru &amp; suara:</strong> Ikon
-            garis tiga membuka Daftar Slide, Layar Penuh, Kurangi gerak, dan Uji
-            PID; ikon speaker membisukan suara kapan saja.
+            garis tiga membuka Daftar Slide, Kembali ke Galeri, Layar Penuh,
+            Kurangi gerak, dan Uji PID; ikon speaker membisukan suara kapan saja.
           </li>
         </ul>
+
+        {onKembaliKeGaleri && (
+          <div className="panduan-footer-actions">
+            <button
+              type="button"
+              className="pid-btn nav-btn"
+              data-variant="ghost"
+              data-testid="btn-panduan-ke-galeri"
+              onClick={() => {
+                hentikanSemuaSuara();
+                mainkanSuara('klik');
+                setModalAktif(null);
+                onKembaliKeGaleri();
+              }}
+            >
+              <LayoutGrid size={28} strokeWidth={2.75} aria-hidden="true" />
+              Kembali ke Galeri
+            </button>
+          </div>
+        )}
       </Dialog>
 
       {/* Dialog Pesan Sistem (mis. Layar Penuh) */}

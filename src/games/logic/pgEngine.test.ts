@@ -311,3 +311,94 @@ test('MULAI_GAME dengan timSesi mempertahankan urutan dan skor kumulatif sebelum
   assert.equal(s.tim[1].id, 'tim-1');
   assert.equal(s.tim[1].skor, 150);
 });
+
+test('Mode Latihan Bersama (Tanpa Tim): abaikan timer/jeda/rebut, buka pembahasan langsung, isolasi skor/streak/peringkatTerendah, dan undo terpisah', () => {
+  const timSesiAwal = [
+    {
+      id: 'tim-1',
+      nama: 'Garuda',
+      warna: '#1D6FD8',
+      simbol: '●',
+      tokenCss: 'var(--tim-1)',
+      skor: 320,
+      streak: 2,
+      streakTerpanjang: 3,
+      totalWaktuJawabMs: 12_000,
+      rebutBerhasil: 1,
+      peringkatTerendah: 2,
+    },
+    {
+      id: 'tim-2',
+      nama: 'Komodo',
+      warna: '#B85A00',
+      simbol: '▲',
+      tokenCss: 'var(--tim-2)',
+      skor: 240,
+      streak: 0,
+      streakTerpanjang: 1,
+      totalWaktuJawabMs: 15_000,
+      rebutBerhasil: 0,
+      peringkatTerendah: 2,
+    },
+  ];
+
+  // Awali dengan riwayat mode tim lalu masuk Mode Latihan
+  let s = buatStatePgAwal(SOAL_4_OPSI, timSesiAwal);
+  s = pgReducer(s, {type: 'MULAI_LATIHAN', timSesi: timSesiAwal});
+  assert.equal(s.mode, 'latihan');
+  assert.equal(s.fase, 'menjawab');
+  assert.equal(s.jumlahSoalDimainkan, SOAL_4_OPSI.length);
+  assert.equal(s.jumlahSoalSisa, 0);
+
+  // WAKTU_HABIS dan TOGGLE_JEDA harus diabaikan total di mode latihan
+  assert.strictEqual(pgReducer(s, {type: 'WAKTU_HABIS', nowMs: 50_000}), s);
+  assert.strictEqual(pgReducer(s, {type: 'TOGGLE_JEDA', nowMs: 50_000}), s);
+
+  // Soal 0 (kunci 1): pilih jawaban salah (0) -> langsung buka tanpa fase Rebut
+  s = pgReducer(s, {type: 'PILIH_OPSI', indeksOpsi: 0, nowMs: 1000});
+  assert.equal(s.fase, 'buka');
+  assert.equal(s.sedangRebut, false);
+  assert.equal(s.hasilSoal?.jenis, 'latihan_salah');
+  assert.equal(s.hasilSoal?.totalPoin, 0);
+  assert.equal(s.jumlahBenarLatihan, 0);
+  assert.equal(s.soalDijawabLatihan, 1);
+  assert.equal(s.riwayatUndoLatihan.length, 1);
+  assert.equal(s.riwayatUndo.length, 0);
+
+  // Undo di Mode Latihan membatalkan jawaban soal 0 tanpa menyentuh riwayatUndo atau tim
+  s = pgReducer(s, {type: 'BATALKAN_NILAI'});
+  assert.equal(s.fase, 'menjawab');
+  assert.equal(s.indeksSoal, 0);
+  assert.equal(s.opsiTerpilih, null);
+  assert.equal(s.jumlahBenarLatihan, 0);
+  assert.equal(s.soalDijawabLatihan, 0);
+  assert.equal(s.riwayatUndoLatihan.length, 0);
+  assert.match(s.pesanUndo ?? '', /Dibatalkan/);
+
+  // Jawab ulang Soal 0 dengan benar (kunci 1)
+  s = pgReducer(s, {type: 'PILIH_OPSI', indeksOpsi: 1, nowMs: 2000});
+  assert.equal(s.fase, 'buka');
+  assert.equal(s.hasilSoal?.jenis, 'latihan_benar');
+  assert.equal(s.jumlahBenarLatihan, 1);
+
+  // Selesaikan seluruh 6 soal (3 benar, 3 salah) -> tidak pernah masuk fase 'umumkan' atau 'rebut'
+  for (let i = 1; i < SOAL_4_OPSI.length; i++) {
+    s = pgReducer(s, {type: 'SOAL_BERIKUTNYA'});
+    assert.equal(s.fase, 'menjawab');
+    assert.equal(s.indeksSoal, i);
+    const pilih = i < 3 ? SOAL_4_OPSI[i].kunci : (SOAL_4_OPSI[i].kunci + 1) % 4;
+    s = pgReducer(s, {type: 'PILIH_OPSI', indeksOpsi: pilih, nowMs: i * 1000});
+    assert.equal(s.fase, 'buka');
+    assert.equal(s.sedangRebut, false);
+  }
+
+  s = pgReducer(s, {type: 'SOAL_BERIKUTNYA'});
+  assert.equal(s.fase, 'selesai');
+  assert.equal(s.jumlahBenarLatihan, 3);
+  assert.equal(s.soalDijawabLatihan, 6);
+
+  // Isolasi mutlak: seluruh statistik timSesi harus 100% identik dengan sebelum latihan
+  assert.deepEqual(s.tim, timSesiAwal);
+  assert.equal(s.riwayatUndo.length, 0);
+});
+

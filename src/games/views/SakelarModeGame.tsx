@@ -57,6 +57,7 @@ export function SakelarModeGame({mode, onGantiMode}: SakelarModeGameProps) {
 interface SiapLatihanViewProps {
   judulGame: string;
   totalPapan: number;
+  satuanItem?: 'papan' | 'soal';
   deskripsiSingkat: string;
   onMulaiLatihan: () => void;
 }
@@ -64,6 +65,7 @@ interface SiapLatihanViewProps {
 export function SiapLatihanView({
   judulGame,
   totalPapan,
+  satuanItem = 'papan',
   deskripsiSingkat,
   onMulaiLatihan,
 }: SiapLatihanViewProps) {
@@ -86,8 +88,8 @@ export function SiapLatihanView({
           <div className="latihan-prep-point">
             <CheckCircle2 size={36} strokeWidth={2.75} aria-hidden="true" />
             <span>
-              Semua <strong>{totalPapan} papan</strong> siap dimainkan bersama
-              satu kelas tanpa batas jumlah tim.
+              Semua <strong>{totalPapan} {satuanItem}</strong> siap dimainkan
+              bersama satu kelas tanpa batas jumlah tim.
             </span>
           </div>
           <div className="latihan-prep-point">

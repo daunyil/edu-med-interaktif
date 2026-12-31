@@ -13,9 +13,11 @@ export type HasilStorage<T> =
   | {ok: true; data: T}
   | {ok: false; pesan: string; saran: string; bisaEkspor: boolean};
 
-const DB_NAME = 'galeri-pid-db';
-const DB_VERSION = 1;
+export const DB_NAME = 'galeri-pid-db';
+export const DB_VERSION = 3;
 const STORE_NAME = 'uji_pid';
+export const STORE_PERTEMUAN = 'pertemuan';
+export const STORE_DEK = 'dek';
 const RECORD_KEY = 'catatan_terakhir';
 
 /**
@@ -100,7 +102,7 @@ export function buatEksporJson(
   );
 }
 
-function bukaDatabase(): Promise<IDBDatabase> {
+export function bukaDatabasePid(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     if (typeof indexedDB === 'undefined') {
       reject(new Error('Browser ini tidak menyediakan IndexedDB.'));
@@ -120,12 +122,22 @@ function bukaDatabase(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains(STORE_NAME)) {
         db.createObjectStore(STORE_NAME);
       }
+      if (!db.objectStoreNames.contains(STORE_PERTEMUAN)) {
+        db.createObjectStore(STORE_PERTEMUAN, {keyPath: 'id'});
+      }
+      if (!db.objectStoreNames.contains(STORE_DEK)) {
+        db.createObjectStore(STORE_DEK, {keyPath: 'id'});
+      }
     };
 
     request.onsuccess = () => resolve(request.result);
     request.onerror = () =>
       reject(request.error ?? new Error('Gagal membuka basis data lokal IndexedDB.'));
   });
+}
+
+function bukaDatabase(): Promise<IDBDatabase> {
+  return bukaDatabasePid();
 }
 
 function formatGalatIndexedDb(err: unknown): {

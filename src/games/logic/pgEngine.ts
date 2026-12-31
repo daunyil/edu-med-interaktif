@@ -23,6 +23,8 @@ export type FasePg =
   | 'buka'
   | 'selesai';
 
+export type ModeMainPg = 'tim' | 'latihan';
+
 export interface RingkasanHasilSoal {
   jenis:
     | 'benar_utama'
@@ -30,7 +32,9 @@ export interface RingkasanHasilSoal {
     | 'waktu_habis_tanpa_rebut'
     | 'rebut_berhasil'
     | 'rebut_gagal'
-    | 'rebut_waktu_habis';
+    | 'rebut_waktu_habis'
+    | 'latihan_benar'
+    | 'latihan_salah';
   idTimPenerima: string | null;
   poinDasar: number;
   bonusKecepatan: number;
@@ -45,7 +49,18 @@ export interface SnapshotUndo {
   label: string;
 }
 
+export interface SnapshotUndoLatihanPg {
+  indeksSoal: number;
+  fase: FasePg;
+  opsiTerpilih: number | null;
+  hasilSoal: RingkasanHasilSoal | null;
+  jumlahBenarLatihan: number;
+  soalDijawabLatihan: number;
+  label: string;
+}
+
 export interface PgGameState {
+  mode: ModeMainPg;
   fase: FasePg;
   soal: Soal[];
   jumlahSoalDimainkan: number;
@@ -64,6 +79,9 @@ export interface PgGameState {
   jeda: boolean;
   hasilSoal: RingkasanHasilSoal | null;
   riwayatUndo: SnapshotUndo[];
+  riwayatUndoLatihan: SnapshotUndoLatihanPg[];
+  jumlahBenarLatihan: number;
+  soalDijawabLatihan: number;
   pesanUndo: string | null;
 }
 
@@ -75,6 +93,8 @@ export type PgGameAction =
       timSesi?: readonly TimState[];
       rng?: () => number;
     }
+  | {type: 'MULAI_LATIHAN'; timSesi?: readonly TimState[]}
+  | {type: 'KEMBALI_SIAP'; timSesi?: readonly TimState[]}
   | {type: 'MULAI_MENJAWAB'; nowMs: number}
   | {type: 'PILIH_OPSI'; indeksOpsi: number; nowMs: number}
   | {type: 'WAKTU_HABIS'; nowMs: number}
@@ -118,16 +138,22 @@ function klonTim(tim: readonly TimState[]): TimState[] {
   return tim.map((t) => ({...t}));
 }
 
-export function buatStatePgAwal(soal: readonly Soal[]): PgGameState {
+export function buatStatePgAwal(
+  soal: readonly Soal[],
+  timAwal?: readonly TimState[],
+): PgGameState {
   const daftarSoal = [...soal];
-  const pembagian = hitungPembagianSoal(daftarSoal.length, 2);
+  const timPakai =
+    timAwal && timAwal.length >= 2 ? klonTim(timAwal) : buatDaftarTim(2);
+  const pembagian = hitungPembagianSoal(daftarSoal.length, timPakai.length);
   return {
+    mode: 'tim',
     fase: 'atur_tim',
     soal: daftarSoal,
     jumlahSoalDimainkan: pembagian.dimainkan,
     jumlahSoalSisa: pembagian.sisa,
     indeksSoal: 0,
-    tim: buatDaftarTim(2),
+    tim: timPakai,
     timAktifIndeks: 0,
     timRebutIndeks: null,
     sedangRebut: false,
@@ -140,6 +166,9 @@ export function buatStatePgAwal(soal: readonly Soal[]): PgGameState {
     jeda: false,
     hasilSoal: null,
     riwayatUndo: [],
+    riwayatUndoLatihan: [],
+    jumlahBenarLatihan: 0,
+    soalDijawabLatihan: 0,
     pesanUndo: null,
   };
 }
@@ -149,6 +178,7 @@ export function buatStatePgAwal(soal: readonly Soal[]): PgGameState {
  */
 export function hitungSisaWaktuMs(state: PgGameState, nowMs: number): number {
   if (
+    state.mode === 'latihan' ||
     state.jeda ||
     state.timerMulaiTimestamp === null ||
     (state.fase !== 'menjawab' && state.fase !== 'rebut')
@@ -185,6 +215,7 @@ export function pgReducer(
       if (pembagian.dimainkan <= 0) {
         return {
           ...state,
+          mode: 'tim',
           fase: 'selesai',
           tim: timDiacak,
           jumlahSoalDimainkan: 0,
@@ -202,12 +233,16 @@ export function pgReducer(
           jeda: false,
           hasilSoal: null,
           riwayatUndo: [],
+          riwayatUndoLatihan: [],
+          jumlahBenarLatihan: 0,
+          soalDijawabLatihan: 0,
           pesanUndo: null,
         };
       }
 
       return {
         ...state,
+        mode: 'tim',
         fase: 'umumkan',
         tim: timDiacak,
         jumlahSoalDimainkan: pembagian.dimainkan,
@@ -225,8 +260,72 @@ export function pgReducer(
         jeda: false,
         hasilSoal: null,
         riwayatUndo: [],
+        riwayatUndoLatihan: [],
+        jumlahBenarLatihan: 0,
+        soalDijawabLatihan: 0,
         pesanUndo: null,
       };
+    }
+
+    case 'MULAI_LATIHAN': {
+      const timAman =
+        action.timSesi && action.timSesi.length >= 2
+          ? klonTim(action.timSesi)
+          : state.tim;
+      const totalSoal = state.soal.length;
+      if (totalSoal <= 0) {
+        return {
+          ...state,
+          mode: 'latihan',
+          fase: 'selesai',
+          tim: timAman,
+          jumlahSoalDimainkan: 0,
+          jumlahSoalSisa: 0,
+          indeksSoal: 0,
+          timRebutIndeks: null,
+          sedangRebut: false,
+          opsiSalahUtama: null,
+          opsiTerpilih: null,
+          timerMulaiTimestamp: null,
+          sisaWaktuSaatKunciMs: 0,
+          jeda: false,
+          hasilSoal: null,
+          riwayatUndoLatihan: [],
+          jumlahBenarLatihan: 0,
+          soalDijawabLatihan: 0,
+          pesanUndo: null,
+        };
+      }
+
+      return {
+        ...state,
+        mode: 'latihan',
+        fase: 'menjawab',
+        tim: timAman,
+        jumlahSoalDimainkan: totalSoal,
+        jumlahSoalSisa: 0,
+        indeksSoal: 0,
+        timRebutIndeks: null,
+        sedangRebut: false,
+        opsiSalahUtama: null,
+        opsiTerpilih: null,
+        timerMulaiTimestamp: null,
+        sisaWaktuSaatKunciMs: 0,
+        jeda: false,
+        hasilSoal: null,
+        riwayatUndoLatihan: [],
+        jumlahBenarLatihan: 0,
+        soalDijawabLatihan: 0,
+        pesanUndo: null,
+      };
+    }
+
+    case 'KEMBALI_SIAP': {
+      const timPakai =
+        action.timSesi && action.timSesi.length >= 2
+          ? klonTim(action.timSesi)
+          : state.tim;
+      return buatStatePgAwal(state.soal, timPakai);
     }
 
     case 'MULAI_MENJAWAB': {
@@ -268,6 +367,43 @@ export function pgReducer(
       ) {
         return state;
       }
+
+      // Mode Latihan Bersama: langsung tampilkan benar/salah + pembahasan tanpa timer, tanpa Rebut, tanpa mutasi tim
+      if (state.mode === 'latihan') {
+        if (state.fase !== 'menjawab') {
+          return state;
+        }
+        const benar = action.indeksOpsi === soalAktif.kunci;
+        const snapshot: SnapshotUndoLatihanPg = {
+          indeksSoal: state.indeksSoal,
+          fase: state.fase,
+          opsiTerpilih: state.opsiTerpilih,
+          hasilSoal: state.hasilSoal,
+          jumlahBenarLatihan: state.jumlahBenarLatihan,
+          soalDijawabLatihan: state.soalDijawabLatihan,
+          label: `Jawaban Soal ${state.indeksSoal + 1}`,
+        };
+        return {
+          ...state,
+          fase: 'buka',
+          opsiTerpilih: action.indeksOpsi,
+          hasilSoal: {
+            jenis: benar ? 'latihan_benar' : 'latihan_salah',
+            idTimPenerima: null,
+            poinDasar: 0,
+            bonusKecepatan: 0,
+            bonusStreak: 0,
+            totalPoin: 0,
+            apiBaruNyala: false,
+            dibatalkan: false,
+          },
+          jumlahBenarLatihan: state.jumlahBenarLatihan + (benar ? 1 : 0),
+          soalDijawabLatihan: state.soalDijawabLatihan + 1,
+          riwayatUndoLatihan: [...state.riwayatUndoLatihan, snapshot],
+          pesanUndo: null,
+        };
+      }
+
       // Pada fase rebut, opsi yang salah di giliran utama mati dan diabaikan
       if (
         state.fase === 'rebut' &&
@@ -291,6 +427,7 @@ export function pgReducer(
 
     case 'WAKTU_HABIS': {
       if (
+        state.mode === 'latihan' ||
         (state.fase !== 'menjawab' && state.fase !== 'rebut') ||
         state.jeda
       ) {
@@ -506,6 +643,23 @@ export function pgReducer(
         };
       }
 
+      if (state.mode === 'latihan') {
+        return {
+          ...state,
+          fase: 'menjawab',
+          indeksSoal: indeksBerikut,
+          timRebutIndeks: null,
+          sedangRebut: false,
+          opsiSalahUtama: null,
+          opsiTerpilih: null,
+          timerMulaiTimestamp: null,
+          sisaWaktuSaatKunciMs: 0,
+          jeda: false,
+          hasilSoal: null,
+          pesanUndo: null,
+        };
+      }
+
       const timBerikutIndeks = (state.timAktifIndeks + 1) % state.tim.length;
       const totalMs = durasiSoalMs(state.soal[indeksBerikut]);
       return {
@@ -528,7 +682,10 @@ export function pgReducer(
     }
 
     case 'TOGGLE_JEDA': {
-      if (state.fase !== 'menjawab' && state.fase !== 'rebut') {
+      if (
+        state.mode === 'latihan' ||
+        (state.fase !== 'menjawab' && state.fase !== 'rebut')
+      ) {
         return state;
       }
       if (!state.jeda) {
@@ -548,6 +705,25 @@ export function pgReducer(
     }
 
     case 'BATALKAN_NILAI': {
+      if (state.mode === 'latihan') {
+        if (state.riwayatUndoLatihan.length === 0) {
+          return state;
+        }
+        const terakhir =
+          state.riwayatUndoLatihan[state.riwayatUndoLatihan.length - 1];
+        return {
+          ...state,
+          indeksSoal: terakhir.indeksSoal,
+          fase: terakhir.fase,
+          opsiTerpilih: terakhir.opsiTerpilih,
+          hasilSoal: terakhir.hasilSoal,
+          jumlahBenarLatihan: terakhir.jumlahBenarLatihan,
+          soalDijawabLatihan: terakhir.soalDijawabLatihan,
+          riwayatUndoLatihan: state.riwayatUndoLatihan.slice(0, -1),
+          pesanUndo: `Dibatalkan: ${terakhir.label}`,
+        };
+      }
+
       if (state.riwayatUndo.length === 0) {
         return state;
       }
@@ -566,7 +742,7 @@ export function pgReducer(
     }
 
     case 'ULANG_KUIS': {
-      return buatStatePgAwal(state.soal);
+      return buatStatePgAwal(state.soal, state.tim);
     }
   }
 }

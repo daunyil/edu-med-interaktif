@@ -470,6 +470,16 @@ Bagian ini mengalahkan aturan lama apabila terdapat pertentangan.
     - Tambah 3 tipe slide pengajaran interaktif non-kompetitif pada Mode Materi: `eksplorasi` (tab berprogres `X/N ✓`), `ungkap` (kartu studi kasus/pemantik buka-tutup independen + tombol `Buka Semua`/`Tutup Semua`), dan `kartu_kilat` (kartu bolak-balik 3D flip dengan kontrol lokal di bawah kartu dan pintasan tombol `Space`).
     - Tambah sakelar mode pada layar persiapan **Jodohkan** dan **Susun Linimasa**: **Mode Tim (Kompetisi)** dan **Latihan Bersama (Tanpa Tim)**.
     - Pada **Latihan Bersama (Tanpa Tim)**: bisa langsung dimainkan tanpa memilih tim, tidak diblokir kuota papan vs jumlah tim, tanpa giliran tim, tanpa timer, HUD atas menampilkan judul aktivitas + progres + tombol `Ulangi Papan`, fitur `Batal` (Undo) dan `Kunci Jawaban` tetap bekerja penuh, dan **tidak boleh mengubah skor/statistik tim sesi** (`timSesi`) sama sekali.
+14. **Management System — Galeri & Editor Susun Blok Slide (Tahap 4):**
+    - Modul editor dan impor Excel dipersiapkan terpisah agar bisa diaktifkan pada tahap berikutnya tanpa mencampuri tampilan Galeri dasar.
+15. **Tahap 3A — Satu Dek Utuh, Mode Tayang Ganda, Kuis PG Latihan Bersama, & Galeri Anti-Padat (mengalahkan bagian komposisi terpisah pada #14):**
+    - **Satu Dek = Satu Alur Pertemuan Utuh:** Kuis PG, Jodohkan, dan Susun Linimasa tetap menjadi bagian dari satu dek pembelajaran utuh (data bawaan awal adalah 1 dek lengkap BPUPKI). Guru memilih **Mulai Belajar** (`modeTayang = 'pembelajaran'`) atau **Arena** (`modeTayang = 'arena'`) langsung dari kartu dek.
+    - **Mode Tayang `pembelajaran`:** Slide `kuis_pg`, `jodohkan`, dan `susun_linimasa` otomatis terbuka dalam **Latihan Bersama (Tanpa Tim)**, tetapi guru tetap dapat berpindah ke **Mode Tim** kapan saja lewat `SakelarModeGame`. Navigasi `Lanjut`/`Mundur` otomatis melewati slide `podium` (dengan catatan halus *"Dilewati di Mode Belajar"* di `Daftar Slide`).
+    - **Penyeragaman Kuis PG Latihan Bersama:** Kuis PG mendukung `mode: 'tim' | 'latihan'` (`MULAI_LATIHAN`), mengabaikan timer/`WAKTU_HABIS`/`TOGGLE_JEDA`/Rebut di mode latihan, langsung membuka status benar/salah + kotak `pembahasan` saat opsi disentuh, memakai `riwayatUndoLatihan` terpisah, dan menjaga isolasi mutlak skor/streak/`peringkatTerendah` tim sesi.
+    - **Penyimpanan Dek Offline (IndexedDB + Amplop JSON `versi: 1`):** Format ekspor/impor memakai amplop `{ "versi": 1, "dieksporPada": "<ISO-8601>", "dek": { ... } }` dengan validasi ketat, fallback aman bila IndexedDB dibatasi `file://`, dan dialog resolusi bentrok ID (*Simpan sebagai Salinan Baru* atau *Timpa Dek yang Ada*).
+    - **Beranda Galeri Anti-Padat:** Mematuhi kontrak di `SKILL.md` (maks 3 kelompok bilah atas, filter adaptif tersembunyi saat `<= 1` mapel dan `<= 1` kelas, maks 3 lapisan teks & 1 primer + 1 sekunder tenang + popover `⋯` per kartu, grid 3 kolom @ 1920px / 2 kolom @ 1366px). Tombol **Kembali ke Galeri** tersedia di `Menu Guru` (`Daftar Slide`) dan dialog `? Panduan` tanpa menambah tombol di bilah bawah Keputusan #12.
+
+
 
 
 
