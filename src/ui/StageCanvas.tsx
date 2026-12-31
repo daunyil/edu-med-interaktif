@@ -65,7 +65,7 @@ export function StageCanvas({tema, kurangiGerak, children}: StageCanvasProps) {
       >
         <div
           className="stage-frame"
-          style={{transform: `scale(${scale})`}}
+          style={{transform: `translate(-50%, -50%) scale(${scale})`}}
           data-testid="stage-frame"
         >
           <main className="stage-surface" data-theme={tema}>

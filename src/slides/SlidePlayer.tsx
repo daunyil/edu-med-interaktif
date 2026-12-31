@@ -244,56 +244,10 @@ export function SlidePlayer({
     bisaLanjutSlide: canNext,
   };
 
+  const lanjutNetral = slideAktif?.tipe === 'kuis_pg';
+
   return (
     <div className="player-shell">
-      {/* 3 Ikon Pojok Kanan Atas Mengambang (Bisu, ?, Menu Guru) — tidak memakan baris judul */}
-      {!sedangBermainArena && (
-        <aside
-          className="player-corner-tools"
-          aria-label="Kontrol cepat pojok kanan atas"
-        >
-          <button
-            type="button"
-            className="pid-btn corner-icon-btn"
-            data-variant={bisu ? 'aksen' : 'ghost'}
-            aria-label={bisu ? 'Aktifkan suara' : 'Bisu'}
-            aria-pressed={bisu}
-            title={bisu ? 'Suara bisu — ketuk untuk menyalakan' : 'Bisu'}
-            onClick={onToggleBisu}
-          >
-            {bisu ? (
-              <VolumeX size={36} strokeWidth={2.75} aria-hidden="true" />
-            ) : (
-              <Volume2 size={36} strokeWidth={2.75} aria-hidden="true" />
-            )}
-          </button>
-
-          <button
-            type="button"
-            className="pid-btn corner-icon-btn"
-            data-variant={modalAktif === 'panduan' ? 'aksen' : 'ghost'}
-            aria-label="Panduan Penggunaan"
-            aria-expanded={modalAktif === 'panduan'}
-            title="Panduan Penggunaan"
-            onClick={handleBukaPanduan}
-          >
-            <HelpCircle size={36} strokeWidth={2.75} aria-hidden="true" />
-          </button>
-
-          <button
-            type="button"
-            className="pid-btn corner-icon-btn"
-            data-variant={modalAktif === 'menu' ? 'aksen' : 'ghost'}
-            aria-label="Menu Guru"
-            aria-expanded={modalAktif === 'menu'}
-            title="Menu Guru (Daftar Slide & Pengaturan)"
-            onClick={handleBukaMenuGuru}
-          >
-            <Menu size={36} strokeWidth={2.75} aria-hidden="true" />
-          </button>
-        </aside>
-      )}
-
       <section
         className="slide-body-wrap"
         aria-label="Konten slide"
@@ -315,36 +269,82 @@ export function SlidePlayer({
         )}
       </section>
 
+      {/* Satu bilah bawah yang tenang (Mode Materi & Atur Tim) */}
       {!sedangBermainArena && (
-        <nav className="player-navbar" aria-label="Navigasi slide">
-          <button
-            type="button"
-            className="pid-btn nav-btn"
-            data-variant="ghost"
-            disabled={!canPrev}
-            onClick={handleMundur}
-          >
-            <ChevronLeft size={32} strokeWidth={3} aria-hidden="true" />
-            Mundur
-          </button>
+        <nav className="player-dock" aria-label="Bilah navigasi dan kontrol">
+          <div className="dock-group">
+            <button
+              type="button"
+              className="dock-btn dock-icon-btn"
+              disabled={!canPrev}
+              aria-label="Slide sebelumnya"
+              title="Mundur"
+              onClick={handleMundur}
+            >
+              <ChevronLeft size={32} strokeWidth={2.75} aria-hidden="true" />
+            </button>
 
-          <p
-            className="slide-counter t-num"
-            aria-live="polite"
-            data-testid="slide-counter"
-          >
-            Slide {nav.indeks + 1} dari {nav.total}
-          </p>
+            <p
+              className="slide-counter t-num"
+              aria-live="polite"
+              data-testid="slide-counter"
+            >
+              Slide {nav.indeks + 1} dari {nav.total}
+            </p>
+          </div>
 
-          <button
-            type="button"
-            className="pid-btn nav-btn"
-            disabled={!canNext}
-            onClick={handleLanjut}
-          >
-            Lanjut
-            <ChevronRight size={32} strokeWidth={3} aria-hidden="true" />
-          </button>
+          <div className="dock-group">
+            <button
+              type="button"
+              className="dock-btn dock-icon-btn"
+              data-active={bisu ? 'true' : 'false'}
+              aria-label={bisu ? 'Aktifkan suara' : 'Bisu'}
+              aria-pressed={bisu}
+              title={bisu ? 'Suara bisu — ketuk untuk menyalakan' : 'Bisu'}
+              onClick={onToggleBisu}
+            >
+              {bisu ? (
+                <VolumeX size={32} strokeWidth={2.5} aria-hidden="true" />
+              ) : (
+                <Volume2 size={32} strokeWidth={2.5} aria-hidden="true" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              className="dock-btn dock-icon-btn"
+              data-active={modalAktif === 'panduan' ? 'true' : 'false'}
+              aria-label="Panduan Penggunaan"
+              aria-expanded={modalAktif === 'panduan'}
+              title="Panduan Penggunaan"
+              onClick={handleBukaPanduan}
+            >
+              <HelpCircle size={32} strokeWidth={2.5} aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              className="dock-btn dock-icon-btn"
+              data-active={modalAktif === 'menu' ? 'true' : 'false'}
+              aria-label="Menu Guru"
+              aria-expanded={modalAktif === 'menu'}
+              title="Menu Guru (Daftar Slide & Pengaturan)"
+              onClick={handleBukaMenuGuru}
+            >
+              <Menu size={32} strokeWidth={2.5} aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              className="dock-btn dock-next-btn"
+              data-tone={lanjutNetral ? 'flat' : 'primary'}
+              disabled={!canNext}
+              onClick={handleLanjut}
+            >
+              Lanjut
+              <ChevronRight size={32} strokeWidth={2.75} aria-hidden="true" />
+            </button>
+          </div>
         </nav>
       )}
 
@@ -355,7 +355,11 @@ export function SlidePlayer({
         lebar="lebar"
         onTutup={() => setModalAktif(null)}
       >
-        <div className="menu-guru-controls" role="group" aria-label="Pengaturan tampilan">
+        <div
+          className="menu-guru-controls"
+          role="group"
+          aria-label="Pengaturan tampilan"
+        >
           <button
             type="button"
             className="pid-btn nav-btn"
@@ -398,7 +402,9 @@ export function SlidePlayer({
           </button>
         </div>
 
-        <p className="menu-guru-section-label">Daftar Slide (ketuk untuk lompat cepat)</p>
+        <p className="menu-guru-section-label">
+          Daftar Slide (ketuk untuk lompat cepat)
+        </p>
 
         <div className="slide-list-grid" role="list">
           {pertemuan.slide.map((item, idx) => {
@@ -429,24 +435,24 @@ export function SlidePlayer({
       >
         <ul className="panduan-list">
           <li className="panduan-item">
-            <strong className="panduan-key">Pindah slide:</strong> Ketuk tombol
-            Mundur/Lanjut di bawah, geser layar ke kiri atau kanan, atau tekan
-            panah kiri dan kanan.
+            <strong className="panduan-key">Pindah slide:</strong> Ketuk ikon
+            Mundur atau tombol Lanjut di bilah bawah, geser layar ke kiri/kanan,
+            atau tekan panah kiri dan kanan.
           </li>
           <li className="panduan-item">
             <strong className="panduan-key">Menu Guru (☰):</strong> Ketuk ikon
-            garis tiga di pojok kanan atas untuk lompat slide lewat Daftar
-            Slide, Layar Penuh, Kurangi gerak, atau membuka Uji PID.
+            garis tiga di bilah bawah untuk lompat slide lewat Daftar Slide,
+            Layar Penuh, Kurangi gerak, atau membuka Uji PID.
           </li>
           <li className="panduan-item">
             <strong className="panduan-key">Kuis Mode Arena:</strong> Pilih 2–6
             tim bergiliran. Salah atau habis waktu membuka Rebut 10 detik bagi
-            tim berikutnya; guru memakai Jeda, Batal, dan Soal Berikutnya.
+            tim berikutnya; Jeda dan Batal tersedia di bilah kiri bawah.
           </li>
           <li className="panduan-item">
             <strong className="panduan-key">Suara &amp; bantuan:</strong> Ikon
-            speaker di pojok kanan atas membisukan suara kapan saja, dan ikon
-            tanda tanya (?) membuka panduan ini.
+            speaker di bilah bawah membisukan suara kapan saja, dan ikon tanda
+            tanya (?) membuka panduan ini.
           </li>
         </ul>
       </Dialog>

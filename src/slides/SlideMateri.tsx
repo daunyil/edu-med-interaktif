@@ -6,8 +6,10 @@ interface SlideMateriProps {
 
 export function SlideMateri({slide}: SlideMateriProps) {
   if (!slide.gambar) {
+    const jumlahKata = slide.isi.trim().split(/\s+/).filter(Boolean).length;
+    const adalahRingkas = jumlahKata <= 40;
     const adalahPernyataanFokus =
-      slide.judul.trim().length <= 16 && slide.isi.trim().length <= 60;
+      slide.judul.trim().length <= 16 && jumlahKata <= 12;
 
     if (adalahPernyataanFokus) {
       return (
@@ -15,7 +17,7 @@ export function SlideMateri({slide}: SlideMateriProps) {
           className="slide-materi-fokus"
           aria-label={slide.judul}
         >
-          <h1 className="t-display slide-fokus-title">{slide.judul}</h1>
+          <h1 className="t-h1 slide-fokus-title">{slide.judul}</h1>
           <div className="materi-fokus-card">
             <p className="materi-fokus-statement">{slide.isi}</p>
           </div>
@@ -28,7 +30,13 @@ export function SlideMateri({slide}: SlideMateriProps) {
         <h1 className="t-h1 t-h1-accent">{slide.judul}</h1>
         <div className="materi-teks-wrap">
           <div className="materi-teks-card">
-            <p className="materi-teks-body">{slide.isi}</p>
+            <p
+              className={
+                adalahRingkas ? 'materi-teks-body is-fokus' : 'materi-teks-body'
+              }
+            >
+              {slide.isi}
+            </p>
           </div>
         </div>
       </article>

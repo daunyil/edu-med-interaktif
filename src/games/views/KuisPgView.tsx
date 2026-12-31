@@ -340,9 +340,9 @@ export function KuisPgView({
 
   return (
     <div className="arena-shell" data-fase={state.fase}>
-      {/* PITA ATAS: HUD STATUS + KONTROL GURU (1/3 ATAS) */}
-      <header className="arena-hud" aria-label="HUD status dan kontrol guru">
-        <div className="arena-hud-status">
+      {/* HUD ATAS RAMPING: TIM AKTIF | CINCIN TIMER | SKOR & STREAK */}
+      <header className="arena-hud" aria-label="Status tim, timer, dan skor">
+        <div className="arena-hud-left">
           <div
             className="arena-team-badge"
             style={{backgroundColor: timBermain.tokenCss}}
@@ -350,21 +350,6 @@ export function KuisPgView({
           >
             <span aria-hidden="true">{timBermain.simbol}</span>
             <span className="arena-team-name">{timBermain.nama}</span>
-          </div>
-
-          <div className="arena-score-pill t-num" data-testid="arena-score">
-            <span>Skor {timBermain.skor}</span>
-            {timBermain.streak >= 3 ? (
-              <span
-                className="arena-streak-fire"
-                data-level={Math.min(5, timBermain.streak)}
-                aria-label={`Streak api ${timBermain.streak}`}
-              >
-                🔥 {timBermain.streak}
-              </span>
-            ) : timBermain.streak === 2 ? (
-              <span className="arena-streak-warm">×2</span>
-            ) : null}
           </div>
         </div>
 
@@ -379,72 +364,21 @@ export function KuisPgView({
           <span>{state.jeda ? 'II' : detikTampil}</span>
         </div>
 
-        <div className="arena-hud-controls">
-          <button
-            type="button"
-            className="pid-btn arena-ctrl-btn"
-            data-variant={state.jeda ? 'aksen' : 'ghost'}
-            disabled={!bisaJeda}
-            aria-pressed={state.jeda}
-            onClick={handleToggleJeda}
-          >
-            {state.jeda ? (
-              <Play size={32} strokeWidth={3} aria-hidden="true" />
-            ) : (
-              <Pause size={32} strokeWidth={3} aria-hidden="true" />
-            )}
-            {state.jeda ? 'Lanjut' : 'Jeda'}
-          </button>
-
-          <button
-            type="button"
-            className="pid-btn arena-ctrl-btn"
-            data-variant="ghost"
-            disabled={state.riwayatUndo.length === 0}
-            aria-label="Batalkan nilai terakhir"
-            onClick={handleUndo}
-          >
-            <Undo2 size={32} strokeWidth={3} aria-hidden="true" />
-            Batal
-          </button>
-
-          <button
-            type="button"
-            className="pid-btn corner-icon-btn"
-            data-variant={kontrol.bisu ? 'aksen' : 'ghost'}
-            aria-label={kontrol.bisu ? 'Aktifkan suara' : 'Bisu'}
-            aria-pressed={kontrol.bisu}
-            title={kontrol.bisu ? 'Suara bisu — ketuk untuk menyalakan' : 'Bisu'}
-            onClick={kontrol.onToggleBisu}
-          >
-            {kontrol.bisu ? (
-              <VolumeX size={36} strokeWidth={2.75} aria-hidden="true" />
-            ) : (
-              <Volume2 size={36} strokeWidth={2.75} aria-hidden="true" />
-            )}
-          </button>
-
-          <button
-            type="button"
-            className="pid-btn corner-icon-btn"
-            data-variant="ghost"
-            aria-label="Panduan Penggunaan"
-            title="Panduan Penggunaan"
-            onClick={kontrol.onBukaPanduan}
-          >
-            <HelpCircle size={36} strokeWidth={2.75} aria-hidden="true" />
-          </button>
-
-          <button
-            type="button"
-            className="pid-btn corner-icon-btn"
-            data-variant="ghost"
-            aria-label="Menu Guru"
-            title="Menu Guru (Daftar Slide & Pengaturan)"
-            onClick={kontrol.onBukaMenuGuru}
-          >
-            <Menu size={36} strokeWidth={2.75} aria-hidden="true" />
-          </button>
+        <div className="arena-hud-right">
+          <div className="arena-score-pill t-num" data-testid="arena-score">
+            <span>Skor {timBermain.skor}</span>
+            {timBermain.streak >= 3 ? (
+              <span
+                className="arena-streak-fire"
+                data-level={Math.min(5, timBermain.streak)}
+                aria-label={`Streak api ${timBermain.streak}`}
+              >
+                🔥 {timBermain.streak}
+              </span>
+            ) : timBermain.streak === 2 ? (
+              <span className="arena-streak-warm">×2</span>
+            ) : null}
+          </div>
         </div>
       </header>
 
@@ -509,7 +443,10 @@ export function KuisPgView({
             </h2>
           </div>
 
-          <div className="arena-options-wrap">
+          <div
+            className="arena-options-wrap"
+            data-expand={state.fase === 'buka' ? 'false' : 'true'}
+          >
             <div
               className="arena-options-grid"
               data-count={soalAktif?.opsi.length ?? 4}
@@ -620,6 +557,76 @@ export function KuisPgView({
           )}
         </section>
       )}
+
+      {/* BILAH BAWAH TENANG MODE ARENA: Jeda & Batal (kiri) | Bisu, Panduan, Menu (kanan) */}
+      <footer className="player-dock" aria-label="Kontrol guru kuis">
+        <div className="dock-group">
+          <button
+            type="button"
+            className="dock-btn dock-label-btn"
+            data-active={state.jeda ? 'true' : 'false'}
+            disabled={!bisaJeda}
+            aria-pressed={state.jeda}
+            onClick={handleToggleJeda}
+          >
+            {state.jeda ? (
+              <Play size={32} strokeWidth={2.5} aria-hidden="true" />
+            ) : (
+              <Pause size={32} strokeWidth={2.5} aria-hidden="true" />
+            )}
+            {state.jeda ? 'Lanjut' : 'Jeda'}
+          </button>
+
+          <button
+            type="button"
+            className="dock-btn dock-label-btn"
+            disabled={state.riwayatUndo.length === 0}
+            aria-label="Batalkan nilai terakhir"
+            onClick={handleUndo}
+          >
+            <Undo2 size={32} strokeWidth={2.5} aria-hidden="true" />
+            Batal
+          </button>
+        </div>
+
+        <div className="dock-group">
+          <button
+            type="button"
+            className="dock-btn dock-icon-btn"
+            data-active={kontrol.bisu ? 'true' : 'false'}
+            aria-label={kontrol.bisu ? 'Aktifkan suara' : 'Bisu'}
+            aria-pressed={kontrol.bisu}
+            title={kontrol.bisu ? 'Suara bisu — ketuk untuk menyalakan' : 'Bisu'}
+            onClick={kontrol.onToggleBisu}
+          >
+            {kontrol.bisu ? (
+              <VolumeX size={32} strokeWidth={2.5} aria-hidden="true" />
+            ) : (
+              <Volume2 size={32} strokeWidth={2.5} aria-hidden="true" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            className="dock-btn dock-icon-btn"
+            aria-label="Panduan Penggunaan"
+            title="Panduan Penggunaan"
+            onClick={kontrol.onBukaPanduan}
+          >
+            <HelpCircle size={32} strokeWidth={2.5} aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            className="dock-btn dock-icon-btn"
+            aria-label="Menu Guru"
+            title="Menu Guru (Daftar Slide & Pengaturan)"
+            onClick={kontrol.onBukaMenuGuru}
+          >
+            <Menu size={32} strokeWidth={2.5} aria-hidden="true" />
+          </button>
+        </div>
+      </footer>
     </div>
   );
 }

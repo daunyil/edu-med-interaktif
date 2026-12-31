@@ -29,8 +29,9 @@
   --radius-btn: 16px;
   --radius-full: 9999px;
 
-  /* Sasaran sentuh minimal */
+  /* Sasaran sentuh minimal & bilah bawah */
   --touch-min: 96px;
+  --dock-h: 64px;
   --option-min-h: 160px;
 
   /* Font lokal (@fontsource) */
@@ -42,6 +43,8 @@
   --leading-display: 1.05;
   --text-h1: 72px;
   --leading-h1: 1.15;
+  --text-materi-fokus: 56px;
+  --leading-materi-fokus: 1.32;
   --text-h2: 48px;
   --leading-h2: 1.25;
   --text-body: 40px;

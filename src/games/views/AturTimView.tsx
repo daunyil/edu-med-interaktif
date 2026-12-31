@@ -82,7 +82,10 @@ export function AturTimView({
           </div>
         </div>
 
-        <div className="atur-tim-grid">
+        <div
+          className="atur-tim-grid"
+          data-cols={jumlahTim >= 5 ? '3' : '2'}
+        >
           {timTerpilih.map((preset, idx) => (
             <label key={preset.id} className="team-input-row">
               <span
@@ -148,12 +151,12 @@ export function AturTimView({
           </span>
           <button
             type="button"
-            className="pid-btn"
+            className="pid-btn atur-tim-start-btn"
             data-variant="aksen"
             disabled={!bisaMulai}
             onClick={handleMulai}
           >
-            <Play size={32} strokeWidth={3} aria-hidden="true" />
+            <Play size={40} strokeWidth={3} aria-hidden="true" />
             Mulai Kuis
           </button>
         </div>
