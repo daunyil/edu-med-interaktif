@@ -132,3 +132,79 @@ test('Waktu habis memeriksa susunan saat itu otomatis (kartu belum ditempatkan =
   s = susunLinimasaReducer(s, {type: 'PAPAN_BERIKUTNYA'});
   assert.equal(s.fase, 'selesai');
 });
+
+test('Susun Linimasa Mode Latihan Bersama: tanpa tim/timer, kunci jawaban buka tanggal & undo/ulangi bekerja, skor tim sesi tidak berubah', () => {
+  const timKompetisi = buatDaftarTim(4).map((t, idx) => ({
+    ...t,
+    skor: (idx + 1) * 120,
+    streak: idx === 0 ? 4 : 0,
+    streakTerpanjang: idx === 0 ? 4 : 2,
+    rebutBerhasil: idx === 2 ? 1 : 0,
+    totalWaktuJawabMs: 6500,
+    peringkatTerendah: idx + 1,
+  }));
+  const snapshotTimAwal = structuredClone(timKompetisi);
+
+  let s = buatStateSusunLinimasaAwal(DUA_PAPAN_LINIMASA, timKompetisi);
+  // Bisa langsung mulai latihan meski 4 tim > 2 papan
+  s = susunLinimasaReducer(s, {type: 'MULAI_LATIHAN', rng: () => 0.4});
+  assert.equal(s.mode, 'latihan');
+  assert.equal(s.fase, 'menjawab');
+  assert.equal(s.jumlahPapanDimainkan, 2);
+  assert.equal(s.timerMulaiTimestamp, null);
+
+  // Jeda & Waktu Habis diabaikan
+  assert.equal(susunLinimasaReducer(s, {type: 'TOGGLE_JEDA', nowMs: 2000}), s);
+  assert.equal(susunLinimasaReducer(s, {type: 'WAKTU_HABIS', nowMs: 99999}), s);
+
+  // Tempatkan 1 kartu lalu Undo
+  s = susunLinimasaReducer(s, {type: 'TEMPATKAN_KE_SLOT', kartuId: 0, indeksSlot: 0});
+  assert.equal(s.slot[0], 0);
+  s = susunLinimasaReducer(s, {type: 'BATALKAN_NILAI'});
+  assert.equal(s.slot[0], null);
+  assert.ok(s.pesanUndo?.startsWith('Dibatalkan:'));
+
+  // Tempatkan semua 4 kartu tepat & Kunci Jawaban
+  for (let i = 0; i < 4; i += 1) {
+    s = susunLinimasaReducer(s, {type: 'TEMPATKAN_KE_SLOT', kartuId: i, indeksSlot: i});
+  }
+  s = susunLinimasaReducer(s, {type: 'KUNCI_JAWABAN', nowMs: 5000});
+  assert.equal(s.fase, 'buka');
+  assert.equal(s.hasilPapan?.semuaBenar, true);
+  assert.equal(s.hasilPapan?.totalPoin, 0);
+  assert.equal(s.hasilPapan?.hasilSlot[0].kartu?.label, '29 April');
+  assert.equal(s.totalBenarLatihan, 4);
+
+  // Batal setelah Kunci Jawaban membuka kembali papan untuk diperbaiki
+  s = susunLinimasaReducer(s, {type: 'BATALKAN_NILAI'});
+  assert.equal(s.fase, 'menjawab');
+  assert.equal(s.totalBenarLatihan, 0);
+
+  // Kunci lagi, lalu Ulangi Papan -> bersih total
+  s = susunLinimasaReducer(s, {type: 'KUNCI_JAWABAN', nowMs: 6000});
+  s = susunLinimasaReducer(s, {type: 'ULANGI_PAPAN', rng: () => 0.2});
+  assert.equal(s.fase, 'menjawab');
+  assert.deepEqual(s.slot, [null, null, null, null]);
+  assert.equal(s.totalBenarLatihan, 0);
+
+  // Selesaikan papan 1 (4 benar) & papan 2 (2 benar) -> selesai
+  for (let i = 0; i < 4; i += 1) {
+    s = susunLinimasaReducer(s, {type: 'TEMPATKAN_KE_SLOT', kartuId: i, indeksSlot: i});
+  }
+  s = susunLinimasaReducer(s, {type: 'KUNCI_JAWABAN', nowMs: 7000});
+  s = susunLinimasaReducer(s, {type: 'PAPAN_BERIKUTNYA', rng: () => 0.3});
+  assert.equal(s.fase, 'menjawab');
+  assert.equal(s.indeksPapan, 1);
+
+  s = susunLinimasaReducer(s, {type: 'TEMPATKAN_KE_SLOT', kartuId: 0, indeksSlot: 0});
+  s = susunLinimasaReducer(s, {type: 'TEMPATKAN_KE_SLOT', kartuId: 1, indeksSlot: 1});
+  s = susunLinimasaReducer(s, {type: 'KUNCI_JAWABAN', nowMs: 8000});
+  s = susunLinimasaReducer(s, {type: 'PAPAN_BERIKUTNYA'});
+  assert.equal(s.fase, 'selesai');
+  assert.equal(s.totalBenarLatihan, 6);
+  assert.equal(s.totalKartuLatihan, 8);
+
+  // Isolasi skor tim sesi 100% tidak berubah
+  assert.deepEqual(s.tim, snapshotTimAwal);
+});
+

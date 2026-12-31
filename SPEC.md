@@ -294,6 +294,9 @@ type Slide = { id: string; judul: string } & (
   | { tipe: 'materi'; isi: string; gambar?: Media }
   | { tipe: 'media'; media: Media }
   | { tipe: 'linimasa'; titik: Peristiwa[] }
+  | { tipe: 'eksplorasi'; subjudul?: string; petunjuk?: string; tab: TabEksplorasi[] }
+  | { tipe: 'ungkap'; subjudul?: string; konteks?: string; item: ItemUngkap[] }
+  | { tipe: 'kartu_kilat'; subjudul?: string; kartu: KartuKilat[] }
   | { tipe: 'kuis_pg'; soal: Soal[] }
   | { tipe: 'jodohkan'; papan: { kiri: string; kanan: string }[][] }
   | { tipe: 'susun_linimasa'; papan: Peristiwa[][] }
@@ -303,6 +306,17 @@ type Slide = { id: string; judul: string } & (
 
 type Media = { jenis: 'gambar' | 'video'; data: string; alt: string };
 type Peristiwa = { urutan: number; label: string; keterangan: string };
+type TabEksplorasi = {
+  id: string; label: string; judulKonten: string;
+  ringkasan: string; poin: string[]; sorotan?: string;
+};
+type ItemUngkap = {
+  id: string; labelKartu?: string; pertanyaan: string; jawaban: string;
+};
+type KartuKilat = {
+  id: string; labelDepan?: string; depan: string;
+  labelBelakang?: string; belakang: string; contoh?: string;
+};
 type Soal = {
   teks: string; opsi: string[]; kunci: number; // kunci mulai dari 0
   pembahasan: string; detik?: number;
@@ -452,5 +466,10 @@ Bagian ini mengalahkan aturan lama apabila terdapat pertentangan.
     - Judul slide `72 px` bebas penuh tanpa `padding-right: 352 px`. Materi tanpa gambar sampai `40` kata memakai token baru `--text-materi-fokus: 56px` dengan kartu selebar area konten penuh; materi bergambar tetap dua kolom (`5:7`).
     - **Atur Tim:** kartu mengisi area konten secara proporsional, nama tim dan tombol `Mulai Kuis` diperbesar, dan grid memakai **3 kolom × 2 baris** saat memilih 5–6 tim.
     - **Mode Arena:** HUD ramping di atas (tim aktif, skor/streak, cincin timer); `Jeda` dan `Batal` pindah ke bilah bawah; ubin jawaban mengisi sisa ruang di dua pertiga bawah dengan jarak aman dari bilah bawah.
+13. **Paket Media Pembelajaran Murni (Tahap 2D):**
+    - Tambah 3 tipe slide pengajaran interaktif non-kompetitif pada Mode Materi: `eksplorasi` (tab berprogres `X/N ✓`), `ungkap` (kartu studi kasus/pemantik buka-tutup independen + tombol `Buka Semua`/`Tutup Semua`), dan `kartu_kilat` (kartu bolak-balik 3D flip dengan kontrol lokal di bawah kartu dan pintasan tombol `Space`).
+    - Tambah sakelar mode pada layar persiapan **Jodohkan** dan **Susun Linimasa**: **Mode Tim (Kompetisi)** dan **Latihan Bersama (Tanpa Tim)**.
+    - Pada **Latihan Bersama (Tanpa Tim)**: bisa langsung dimainkan tanpa memilih tim, tidak diblokir kuota papan vs jumlah tim, tanpa giliran tim, tanpa timer, HUD atas menampilkan judul aktivitas + progres + tombol `Ulangi Papan`, fitur `Batal` (Undo) dan `Kunci Jawaban` tetap bekerja penuh, dan **tidak boleh mengubah skor/statistik tim sesi** (`timSesi`) sama sekali.
+
 
 

@@ -82,6 +82,124 @@
       "isi": "Membahas rancangan undang-undang dasar."
     },
     {
+      "id": "s7b-eksplorasi",
+      "tipe": "eksplorasi",
+      "judul": "Tiga Tokoh Perumus Dasar Negara",
+      "subjudul": "Ketuk tiap tab untuk menelusuri usulan sidang pertama BPUPKI",
+      "tab": [
+        {
+          "id": "yamin",
+          "label": "Moh. Yamin — 29 Mei 1945",
+          "judulKonten": "Usulan Mr. Mohammad Yamin",
+          "ringkasan": "Menyampaikan lima asas dasar negara secara lisan dan tertulis pada hari pertama sidang BPUPKI.",
+          "poin": [
+            "Menekankan peri kebangsaan, peri kemanusiaan, dan peri ketuhanan.",
+            "Memasukkan peri kerakyatan serta kesejahteraan sosial bagi seluruh rakyat.",
+            "Menegaskan bahwa negara merdeka berdiri di atas kedaulatan rakyat."
+          ],
+          "sorotan": "Pidato Yamin membuka diskusi mendalam tentang jati diri bangsa Indonesia yang hendak merdeka."
+        },
+        {
+          "id": "soepomo",
+          "label": "Soepomo — 31 Mei 1945",
+          "judulKonten": "Usulan Prof. Dr. Mr. Soepomo",
+          "ringkasan": "Menguraikan lima prinsip dasar negara dengan gagasan negara integralistik (kekeluargaan).",
+          "poin": [
+            "Mengusulkan persatuan, kekeluargaan, dan keseimbangan lahir batin.",
+            "Mengutamakan musyawarah serta keadilan rakyat dalam kehidupan bernegara.",
+            "Menolak paham negara golongan yang memecah belah masyarakat."
+          ],
+          "sorotan": "Gagasan kekeluargaan Soepomo menonjolkan persatuan erat antara negara dan seluruh warganya."
+        },
+        {
+          "id": "soekarno",
+          "label": "Ir. Soekarno — 1 Juni 1945",
+          "judulKonten": "Usulan Ir. Soekarno (Lahirnya Pancasila)",
+          "ringkasan": "Merumuskan lima sila sebagai dasar falsafah negara dan mengusulkan nama Pancasila.",
+          "poin": [
+            "Kebangsaan Indonesia serta Internasionalisme atau peri kemanusiaan.",
+            "Mufakat atau demokrasi dan Kesejahteraan sosial bagi semua.",
+            "Ketuhanan yang berkebudayaan dan saling menghormati antarumat."
+          ],
+          "sorotan": "Tanggal 1 Juni 1945 diperingati sebagai Hari Lahir Pancasila melalui pidato bersejarah Soekarno."
+        }
+      ]
+    },
+    {
+      "id": "s7c-ungkap",
+      "tipe": "ungkap",
+      "judul": "Kompromi & Semangat Kebangsaan di BPUPKI",
+      "konteks": "Diskusikan tiap pertanyaan bersama kelas, lalu ketuk kartu untuk mengungkap jawabannya.",
+      "item": [
+        {
+          "id": "tujuh-kata",
+          "labelKartu": "Sila Pertama",
+          "pertanyaan": "Mengapa tujuh kata pada sila pertama Piagam Jakarta diubah menjadi 'Ketuhanan Yang Maha Esa'?",
+          "jawaban": "Demi menjaga persatuan seluruh wilayah Indonesia yang beragam agama dan keyakinan, para tokoh sepakat mengubahnya pada 18 Agustus 1945."
+        },
+        {
+          "id": "panitia-sembilan",
+          "labelKartu": "Panitia Sembilan",
+          "pertanyaan": "Apa peran penting Panitia Sembilan di antara sidang pertama dan sidang kedua BPUPKI?",
+          "jawaban": "Menampung beragam usulan golongan kebangsaan dan Islam hingga menyepakati rumusan kompromi Piagam Jakarta pada 22 Juni 1945."
+        },
+        {
+          "id": "musyawarah",
+          "labelKartu": "Keteladanan",
+          "pertanyaan": "Sikap apa yang patut diteladani dari cara para pendiri bangsa bermusyawarah di BPUPKI?",
+          "jawaban": "Mengutamakan kepentingan bangsa di atas kepentingan golongan, saling mendengar pendapat, dan berlapang dada menerima mufakat."
+        }
+      ]
+    },
+    {
+      "id": "s7d-kartu-kilat",
+      "tipe": "kartu_kilat",
+      "judul": "Istilah Kunci Perumusan Pancasila",
+      "subjudul": "Uji pemahaman istilah penting sebelum masuk ke arena permainan",
+      "kartu": [
+        {
+          "id": "kk-bpupki",
+          "labelDepan": "Lembaga",
+          "depan": "BPUPKI (Dokuritsu Junbi Cosakai)",
+          "labelBelakang": "Pengertian",
+          "belakang": "Badan Penyelidik Usaha-usaha Persiapan Kemerdekaan Indonesia yang dibentuk pada 29 April 1945 dan diketuai dr. Radjiman Wedyodiningrat.",
+          "contoh": "Tugas utamanya merumuskan dasar negara (sidang I) dan rancangan UUD (sidang II)."
+        },
+        {
+          "id": "kk-panitia-9",
+          "labelDepan": "Panitia Kecil",
+          "depan": "Panitia Sembilan",
+          "labelBelakang": "Pengertian",
+          "belakang": "Tim beranggotakan sembilan tokoh yang diketuai Ir. Soekarno untuk menjembatani perbedaan pendapat mengenai dasar negara.",
+          "contoh": "Menghasilkan naskah Piagam Jakarta pada 22 Juni 1945."
+        },
+        {
+          "id": "kk-piagam-jakarta",
+          "labelDepan": "Dokumen Sejarah",
+          "depan": "Piagam Jakarta",
+          "labelBelakang": "Pengertian",
+          "belakang": "Naskah rumusan rancangan Pembukaan UUD hasil kesepakatan Panitia Sembilan pada 22 Juni 1945.",
+          "contoh": "Memuat rumusan awal lima sila Pancasila sebelum disahkan PPKI."
+        },
+        {
+          "id": "kk-hari-lahir",
+          "labelDepan": "Peringatan Nasional",
+          "depan": "Hari Lahir Pancasila",
+          "labelBelakang": "Pengertian",
+          "belakang": "Peringatan setiap 1 Juni untuk mengenang pidato Ir. Soekarno di sidang BPUPKI yang pertama kali mengusulkan nama Pancasila.",
+          "contoh": "Pancasila berarti lima dasar yang menjadi fondasi Indonesia merdeka."
+        },
+        {
+          "id": "kk-ppki",
+          "labelDepan": "Lembaga Pengesahan",
+          "depan": "PPKI",
+          "labelBelakang": "Pengertian",
+          "belakang": "Panitia Persiapan Kemerdekaan Indonesia yang dibentuk 7 Agustus 1945 untuk menggantikan BPUPKI.",
+          "contoh": "Mengesahkan UUD 1945 dan rumusan final Pancasila pada 18 Agustus 1945."
+        }
+      ]
+    },
+    {
       "id": "s8-kuis-pg",
       "tipe": "kuis_pg",
       "judul": "Kuis Pilihan Ganda",

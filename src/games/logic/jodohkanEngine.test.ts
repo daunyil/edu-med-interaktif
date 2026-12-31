@@ -184,3 +184,69 @@ test('Timer 90 detik berhenti saat jeda, waktu habis tetap menghitung pasangan t
   assert.equal(s.hasilPapan?.dibatalkan, true);
   assert.equal(s.pesanUndo, 'Dibatalkan: Jodohkan Tim Garuda +40');
 });
+
+test('Jodohkan Mode Latihan Bersama: langsung main tanpa tim/timer, undo & ulangi papan bekerja, skor tim sesi 100% tidak berubah', () => {
+  // Simulasikan tim sesi yang sudah punya skor dari Kuis PG + jumlah tim > jumlah papan (4 tim vs 2 papan)
+  const timKompetisi = buatDaftarTim(4).map((t, idx) => ({
+    ...t,
+    skor: (idx + 1) * 100,
+    streak: idx === 0 ? 3 : 0,
+    streakTerpanjang: idx === 0 ? 3 : 1,
+    rebutBerhasil: idx === 1 ? 2 : 0,
+    totalWaktuJawabMs: 4200,
+    peringkatTerendah: idx + 1,
+  }));
+  const snapshotTimAwal = structuredClone(timKompetisi);
+
+  let s = buatStateJodohkanAwal(DUA_PAPAN, timKompetisi);
+  // Langsung mulai latihan tanpa terhalang 4 tim > 2 papan
+  s = jodohkanReducer(s, {type: 'MULAI_LATIHAN', rng: () => 0.4});
+  assert.equal(s.mode, 'latihan');
+  assert.equal(s.fase, 'menjawab');
+  assert.equal(s.jumlahPapanDimainkan, 2);
+  assert.equal(s.timerMulaiTimestamp, null);
+
+  // Jeda & Waktu Habis diabaikan pada Mode Latihan
+  assert.equal(jodohkanReducer(s, {type: 'TOGGLE_JEDA', nowMs: 5000}), s);
+  assert.equal(jodohkanReducer(s, {type: 'WAKTU_HABIS', nowMs: 99999}), s);
+
+  // Cocokkan 1 pasangan lalu batalkan (Undo latihan)
+  s = jodohkanReducer(s, {type: 'COBA_PASANGKAN', idKiri: 0, idKanan: 0, nowMs: 1000});
+  assert.deepEqual(s.pasanganTerkunci, [0]);
+  s = jodohkanReducer(s, {type: 'BATALKAN_NILAI'});
+  assert.deepEqual(s.pasanganTerkunci, []);
+  assert.ok(s.pesanUndo?.startsWith('Dibatalkan:'));
+
+  // Cocokkan semua pasangan papan 1 -> fase buka tanpa poin
+  s = jodohkanReducer(s, {type: 'COBA_PASANGKAN', idKiri: 0, idKanan: 0, nowMs: 2000});
+  s = jodohkanReducer(s, {type: 'COBA_PASANGKAN', idKiri: 1, idKanan: 1, nowMs: 3000});
+  s = jodohkanReducer(s, {type: 'COBA_PASANGKAN', idKiri: 2, idKanan: 2, nowMs: 4000});
+  assert.equal(s.fase, 'buka');
+  assert.equal(s.hasilPapan?.totalPoin, 0);
+  assert.equal(s.totalBenarLatihan, 3);
+
+  // Ulangi Papan dari fase buka mereset progres papan 1 & mengembalikan hitungan
+  s = jodohkanReducer(s, {type: 'ULANGI_PAPAN', rng: () => 0.2});
+  assert.equal(s.fase, 'menjawab');
+  assert.deepEqual(s.pasanganTerkunci, []);
+  assert.equal(s.totalBenarLatihan, 0);
+
+  // Selesaikan papan 1 & papan 2 sampai selesai
+  for (let i = 0; i < 3; i += 1) {
+    s = jodohkanReducer(s, {type: 'COBA_PASANGKAN', idKiri: i, idKanan: i, nowMs: 5000 + i});
+  }
+  s = jodohkanReducer(s, {type: 'PAPAN_BERIKUTNYA', rng: () => 0.3});
+  assert.equal(s.fase, 'menjawab');
+  assert.equal(s.indeksPapan, 1);
+  for (let i = 0; i < 3; i += 1) {
+    s = jodohkanReducer(s, {type: 'COBA_PASANGKAN', idKiri: i, idKanan: i, nowMs: 6000 + i});
+  }
+  s = jodohkanReducer(s, {type: 'PAPAN_BERIKUTNYA'});
+  assert.equal(s.fase, 'selesai');
+  assert.equal(s.totalBenarLatihan, 6);
+  assert.equal(s.totalPasanganLatihan, 6);
+
+  // Isolasi skor: daftar tim sesi 100% identik dengan sebelum latihan
+  assert.deepEqual(s.tim, snapshotTimAwal);
+});
+

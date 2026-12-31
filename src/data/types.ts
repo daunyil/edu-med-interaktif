@@ -47,6 +47,57 @@ export interface SlideLinimasa {
   titik: Peristiwa[];
 }
 
+export interface TabEksplorasi {
+  id: string;
+  label: string;
+  judulKonten: string;
+  ringkasan: string;
+  poin: string[];
+  sorotan?: string;
+}
+
+export interface SlideEksplorasi {
+  id: string;
+  judul: string;
+  tipe: 'eksplorasi';
+  subjudul?: string;
+  petunjuk?: string;
+  tab: TabEksplorasi[];
+}
+
+export interface ItemUngkap {
+  id: string;
+  labelKartu?: string;
+  pertanyaan: string;
+  jawaban: string;
+}
+
+export interface SlideUngkap {
+  id: string;
+  judul: string;
+  tipe: 'ungkap';
+  subjudul?: string;
+  konteks?: string;
+  item: ItemUngkap[];
+}
+
+export interface KartuKilat {
+  id: string;
+  labelDepan?: string;
+  depan: string;
+  labelBelakang?: string;
+  belakang: string;
+  contoh?: string;
+}
+
+export interface SlideKartuKilat {
+  id: string;
+  judul: string;
+  tipe: 'kartu_kilat';
+  subjudul?: string;
+  kartu: KartuKilat[];
+}
+
 export interface SlideKuisPg {
   id: string;
   judul: string;
@@ -87,6 +138,9 @@ export type Slide =
   | SlideMateri
   | SlideMedia
   | SlideLinimasa
+  | SlideEksplorasi
+  | SlideUngkap
+  | SlideKartuKilat
   | SlideKuisPg
   | SlideJodohkan
   | SlideSusunLinimasa

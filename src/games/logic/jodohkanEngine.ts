@@ -45,9 +45,21 @@ export interface HasilPapanJodohkan {
 }
 
 export type FaseJodohkan = 'siap' | 'umumkan' | 'menjawab' | 'buka' | 'selesai';
+export type ModeJodohkan = 'tim' | 'latihan';
+
+export interface SnapshotUndoLatihanJodoh {
+  fase: FaseJodohkan;
+  pasanganTerkunci: number[];
+  jumlahSalahPapan: number;
+  hasilPapan: HasilPapanJodohkan | null;
+  totalBenarLatihan: number;
+  totalPasanganLatihan: number;
+  label: string;
+}
 
 export interface JodohkanState {
   fase: FaseJodohkan;
+  mode: ModeJodohkan;
   papan: PasanganJodoh[][];
   jumlahPapanDimainkan: number;
   jumlahPapanSisa: number;
@@ -65,11 +77,16 @@ export interface JodohkanState {
   jeda: boolean;
   hasilPapan: HasilPapanJodohkan | null;
   riwayatUndo: SnapshotUndo[];
+  riwayatUndoLatihan: SnapshotUndoLatihanJodoh[];
   pesanUndo: string | null;
+  totalBenarLatihan: number;
+  totalPasanganLatihan: number;
 }
 
 export type JodohkanAction =
   | {type: 'MULAI_GAME'; tim: readonly TimState[]}
+  | {type: 'MULAI_LATIHAN'; rng?: () => number}
+  | {type: 'ULANGI_PAPAN'; rng?: () => number}
   | {type: 'MULAI_MENJAWAB'; nowMs: number; rng?: () => number}
   | {
       type: 'PILIH_KARTU';
@@ -85,7 +102,7 @@ export type JodohkanAction =
     }
   | {type: 'BERSIHKAN_SALAH'}
   | {type: 'WAKTU_HABIS'; nowMs: number}
-  | {type: 'PAPAN_BERIKUTNYA'}
+  | {type: 'PAPAN_BERIKUTNYA'; rng?: () => number}
   | {type: 'TOGGLE_JEDA'; nowMs: number}
   | {type: 'BATALKAN_NILAI'}
   | {type: 'KEMBALI_SIAP'; tim?: readonly TimState[]};
@@ -121,6 +138,7 @@ export function buatStateJodohkanAwal(
 
   return {
     fase: 'siap',
+    mode: 'tim',
     papan: daftarPapan,
     jumlahPapanDimainkan: info.dimainkan,
     jumlahPapanSisa: info.sisa,
@@ -138,7 +156,10 @@ export function buatStateJodohkanAwal(
     jeda: false,
     hasilPapan: null,
     riwayatUndo: [],
+    riwayatUndoLatihan: [],
     pesanUndo: null,
+    totalBenarLatihan: 0,
+    totalPasanganLatihan: 0,
   };
 }
 
@@ -176,16 +197,47 @@ function selesaikanPapanJodohkan(
   pasanganTerkunciBaru: number[],
   sisaMs: number,
   waktuHabis: boolean,
+  riwayatUndoLatihanBaru?: SnapshotUndoLatihanJodoh[],
 ): JodohkanState {
   const papanAktif = state.papan[state.indeksPapan] ?? [];
+  const jumlahBenar = pasanganTerkunciBaru.length;
+  const totalPasangan = papanAktif.length;
+  const semuaTuntas = totalPasangan > 0 && jumlahBenar === totalPasangan;
+
+  // Mode Latihan Bersama: tidak pernah mengubah skor/statistik tim sesi
+  if (state.mode === 'latihan') {
+    return {
+      ...state,
+      fase: 'buka',
+      pasanganTerkunci: pasanganTerkunciBaru,
+      pilihanAktif: null,
+      salahTerakhir: null,
+      timerMulaiTimestamp: null,
+      jeda: false,
+      riwayatUndoLatihan: riwayatUndoLatihanBaru ?? state.riwayatUndoLatihan,
+      pesanUndo: null,
+      totalBenarLatihan: state.totalBenarLatihan + jumlahBenar,
+      totalPasanganLatihan: state.totalPasanganLatihan + totalPasangan,
+      hasilPapan: {
+        idTim: 'latihan',
+        namaTim: 'Latihan Bersama',
+        jumlahBenar,
+        totalPasangan,
+        jumlahSalah: state.jumlahSalahPapan,
+        poinPasangan: 0,
+        bonusSempurna: 0,
+        totalPoin: 0,
+        waktuHabis: false,
+        dibatalkan: false,
+      },
+    };
+  }
+
   const timAktif = state.tim[state.timAktifIndeks];
   if (!timAktif) {
     return state;
   }
 
-  const jumlahBenar = pasanganTerkunciBaru.length;
-  const totalPasangan = papanAktif.length;
-  const semuaTuntas = totalPasangan > 0 && jumlahBenar === totalPasangan;
   const poinPasangan = jumlahBenar * POIN_PASANGAN_BENAR;
   const bonusSempurna =
     !waktuHabis && semuaTuntas && state.jumlahSalahPapan === 0
@@ -271,15 +323,42 @@ function evaluasiPasangan(
 
   if (idKiri === idKanan) {
     const terkunciBaru = [...state.pasanganTerkunci, idKiri];
+    const riwayatLatihanBaru =
+      state.mode === 'latihan'
+        ? [
+            ...state.riwayatUndoLatihan,
+            {
+              fase: state.fase,
+              pasanganTerkunci: [...state.pasanganTerkunci],
+              jumlahSalahPapan: state.jumlahSalahPapan,
+              hasilPapan: state.hasilPapan,
+              totalBenarLatihan: state.totalBenarLatihan,
+              totalPasanganLatihan: state.totalPasanganLatihan,
+              label: `Pasangan "${papanAktif[idKiri]?.kiri ?? ''}"`,
+            },
+          ]
+        : state.riwayatUndoLatihan;
+
     if (terkunciBaru.length >= papanAktif.length) {
-      const sisa = hitungSisaWaktuJodohkanMs(state, nowMs);
-      return selesaikanPapanJodohkan(state, terkunciBaru, sisa, false);
+      const sisa =
+        state.mode === 'latihan'
+          ? state.timerSisaMs
+          : hitungSisaWaktuJodohkanMs(state, nowMs);
+      return selesaikanPapanJodohkan(
+        state,
+        terkunciBaru,
+        sisa,
+        false,
+        riwayatLatihanBaru,
+      );
     }
     return {
       ...state,
       pasanganTerkunci: terkunciBaru,
       pilihanAktif: null,
       salahTerakhir: null,
+      riwayatUndoLatihan: riwayatLatihanBaru,
+      pesanUndo: null,
     };
   }
 
@@ -318,6 +397,7 @@ export function jodohkanReducer(
       return {
         ...state,
         fase: 'umumkan',
+        mode: 'tim',
         tim: klonDaftarTim(action.tim),
         jumlahPapanDimainkan: info.dimainkan,
         jumlahPapanSisa: info.sisa,
@@ -334,7 +414,73 @@ export function jodohkanReducer(
         jeda: false,
         hasilPapan: null,
         riwayatUndo: [],
+        riwayatUndoLatihan: [],
         pesanUndo: null,
+        totalBenarLatihan: 0,
+        totalPasanganLatihan: 0,
+      };
+    }
+
+    case 'MULAI_LATIHAN': {
+      if (state.papan.length === 0) {
+        return state;
+      }
+      const papanPertama = state.papan[0] ?? [];
+      return {
+        ...state,
+        fase: 'menjawab',
+        mode: 'latihan',
+        jumlahPapanDimainkan: state.papan.length,
+        jumlahPapanSisa: 0,
+        indeksPapan: 0,
+        kartuKanan: buatKartuKananTeracak(papanPertama, action.rng),
+        pilihanAktif: null,
+        pasanganTerkunci: [],
+        jumlahSalahPapan: 0,
+        salahTerakhir: null,
+        timerMulaiTimestamp: null,
+        jeda: false,
+        hasilPapan: null,
+        riwayatUndoLatihan: [],
+        pesanUndo: null,
+        totalBenarLatihan: 0,
+        totalPasanganLatihan: 0,
+      };
+    }
+
+    case 'ULANGI_PAPAN': {
+      if (
+        state.mode !== 'latihan' ||
+        (state.fase !== 'menjawab' && state.fase !== 'buka')
+      ) {
+        return state;
+      }
+      const papanAktif = state.papan[state.indeksPapan] ?? [];
+      const totalBenar =
+        state.fase === 'buka' && state.hasilPapan
+          ? Math.max(0, state.totalBenarLatihan - state.hasilPapan.jumlahBenar)
+          : state.totalBenarLatihan;
+      const totalPasangan =
+        state.fase === 'buka' && state.hasilPapan
+          ? Math.max(
+              0,
+              state.totalPasanganLatihan - state.hasilPapan.totalPasangan,
+            )
+          : state.totalPasanganLatihan;
+
+      return {
+        ...state,
+        fase: 'menjawab',
+        kartuKanan: buatKartuKananTeracak(papanAktif, action.rng),
+        pilihanAktif: null,
+        pasanganTerkunci: [],
+        jumlahSalahPapan: 0,
+        salahTerakhir: null,
+        hasilPapan: null,
+        riwayatUndoLatihan: [],
+        pesanUndo: null,
+        totalBenarLatihan: totalBenar,
+        totalPasanganLatihan: totalPasangan,
       };
     }
 
@@ -421,7 +567,7 @@ export function jodohkanReducer(
     }
 
     case 'WAKTU_HABIS': {
-      if (state.fase !== 'menjawab' || state.jeda) {
+      if (state.mode === 'latihan' || state.fase !== 'menjawab' || state.jeda) {
         return state;
       }
       return selesaikanPapanJodohkan(state, state.pasanganTerkunci, 0, true);
@@ -440,6 +586,24 @@ export function jodohkanReducer(
           salahTerakhir: null,
           timerMulaiTimestamp: null,
           jeda: false,
+        };
+      }
+      if (state.mode === 'latihan') {
+        const papanBerikut = state.papan[berikut] ?? [];
+        return {
+          ...state,
+          fase: 'menjawab',
+          indeksPapan: berikut,
+          kartuKanan: buatKartuKananTeracak(papanBerikut, action.rng),
+          pilihanAktif: null,
+          pasanganTerkunci: [],
+          jumlahSalahPapan: 0,
+          salahTerakhir: null,
+          timerMulaiTimestamp: null,
+          jeda: false,
+          hasilPapan: null,
+          riwayatUndoLatihan: [],
+          pesanUndo: null,
         };
       }
       const totalMs = DETIK_JODOHKAN_DEFAULT * 1000;
@@ -463,7 +627,7 @@ export function jodohkanReducer(
     }
 
     case 'TOGGLE_JEDA': {
-      if (state.fase !== 'menjawab') {
+      if (state.mode === 'latihan' || state.fase !== 'menjawab') {
         return state;
       }
       if (!state.jeda) {
@@ -483,6 +647,26 @@ export function jodohkanReducer(
     }
 
     case 'BATALKAN_NILAI': {
+      if (state.mode === 'latihan') {
+        if (state.riwayatUndoLatihan.length === 0) {
+          return state;
+        }
+        const terakhir =
+          state.riwayatUndoLatihan[state.riwayatUndoLatihan.length - 1];
+        return {
+          ...state,
+          fase: terakhir.fase,
+          pasanganTerkunci: [...terakhir.pasanganTerkunci],
+          jumlahSalahPapan: terakhir.jumlahSalahPapan,
+          hasilPapan: terakhir.hasilPapan,
+          totalBenarLatihan: terakhir.totalBenarLatihan,
+          totalPasanganLatihan: terakhir.totalPasanganLatihan,
+          pilihanAktif: null,
+          salahTerakhir: null,
+          riwayatUndoLatihan: state.riwayatUndoLatihan.slice(0, -1),
+          pesanUndo: `Dibatalkan: ${terakhir.label}`,
+        };
+      }
       if (state.riwayatUndo.length === 0) {
         return state;
       }

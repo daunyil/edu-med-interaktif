@@ -1,10 +1,22 @@
 import {
+  Award,
+  BookOpen,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Clock,
+  Eye,
+  FileText,
+  GitBranch,
   HelpCircle,
+  Image,
+  Layers,
+  Link2,
+  ListChecks,
   Maximize2,
   Menu,
   Minimize2,
+  RotateCw,
   Sparkles,
   Volume2,
   VolumeX,
@@ -65,6 +77,35 @@ function adalahSlideGame(tipe?: string): boolean {
 
 function temaUntukSlide(tipe?: string): TemaPanggung {
   return adalahSlideGame(tipe) || tipe === 'podium' ? 'arena' : 'materi';
+}
+
+function metaTipeSlide(tipe: Pertemuan['slide'][number]['tipe']) {
+  switch (tipe) {
+    case 'judul':
+      return {label: 'Judul', Ikon: BookOpen};
+    case 'materi':
+      return {label: 'Materi', Ikon: FileText};
+    case 'media':
+      return {label: 'Media', Ikon: Image};
+    case 'linimasa':
+      return {label: 'Linimasa', Ikon: Clock};
+    case 'eksplorasi':
+      return {label: 'Eksplorasi', Ikon: Layers};
+    case 'ungkap':
+      return {label: 'Ungkap Kasus', Ikon: Eye};
+    case 'kartu_kilat':
+      return {label: 'Kartu Kilat', Ikon: RotateCw};
+    case 'kuis_pg':
+      return {label: 'Kuis PG', Ikon: ListChecks};
+    case 'jodohkan':
+      return {label: 'Jodohkan', Ikon: Link2};
+    case 'susun_linimasa':
+      return {label: 'Susun Linimasa', Ikon: GitBranch};
+    case 'podium':
+      return {label: 'Podium', Ikon: Award};
+    case 'kesimpulan':
+      return {label: 'Kesimpulan', Ikon: CheckCircle2};
+  }
 }
 
 export function SlidePlayer({
@@ -316,6 +357,7 @@ export function SlidePlayer({
               onStatusBermainBerubah: setSedangBermainArena,
               timSesi,
               kurangiGerak,
+              adaDialogTerbuka,
               onKeGamePertama:
                 indeksGamePertama >= 0 ? handleKeGamePertama : undefined,
             })}
@@ -463,17 +505,25 @@ export function SlidePlayer({
         <div className="slide-list-grid" role="list">
           {pertemuan.slide.map((item, idx) => {
             const aktif = idx === nav.indeks;
+            const {label, Ikon} = metaTipeSlide(item.tipe);
             return (
               <button
                 key={item.id}
                 type="button"
                 className="slide-list-item"
                 data-active={aktif ? 'true' : 'false'}
+                data-slide-type={item.tipe}
                 aria-current={aktif ? 'step' : undefined}
                 onClick={() => handleLompat(idx)}
               >
                 <span className="slide-list-num t-num">{idx + 1}</span>
-                <span className="slide-list-title">{item.judul}</span>
+                <span className="slide-list-text">
+                  <span className="slide-list-title">{item.judul}</span>
+                  <span className="slide-list-type">
+                    <Ikon size={20} strokeWidth={2.75} aria-hidden="true" />
+                    {label}
+                  </span>
+                </span>
               </button>
             );
           })}
@@ -494,19 +544,19 @@ export function SlidePlayer({
             atau tekan panah kiri dan kanan.
           </li>
           <li className="panduan-item">
-            <strong className="panduan-key">Menu Guru (☰):</strong> Ketuk ikon
-            garis tiga di bilah bawah untuk lompat slide lewat Daftar Slide,
-            Layar Penuh, Kurangi gerak, atau membuka Uji PID.
+            <strong className="panduan-key">Materi interaktif:</strong> Slide
+            Eksplorasi (tab berprogres), Ungkap Kasus (buka-tutup jawaban), dan
+            Kartu Kilat (ketuk kartu atau tekan Spasi untuk membalik).
           </li>
           <li className="panduan-item">
-            <strong className="panduan-key">Kuis Mode Arena:</strong> Pilih 2–6
-            tim bergiliran. Salah atau habis waktu membuka Rebut 10 detik bagi
-            tim berikutnya; Jeda dan Batal tersedia di bilah kiri bawah.
+            <strong className="panduan-key">Mode Arena &amp; Latihan:</strong>{' '}
+            Kuis PG memakai 2–6 tim bergiliran; Jodohkan dan Susun Linimasa bisa
+            dimainkan dalam Mode Tim atau Latihan Bersama tanpa mengubah skor.
           </li>
           <li className="panduan-item">
-            <strong className="panduan-key">Suara &amp; bantuan:</strong> Ikon
-            speaker di bilah bawah membisukan suara kapan saja, dan ikon tanda
-            tanya (?) membuka panduan ini.
+            <strong className="panduan-key">Menu Guru &amp; suara:</strong> Ikon
+            garis tiga membuka Daftar Slide, Layar Penuh, Kurangi gerak, dan Uji
+            PID; ikon speaker membisukan suara kapan saja.
           </li>
         </ul>
       </Dialog>

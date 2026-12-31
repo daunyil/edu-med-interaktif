@@ -6,17 +6,21 @@ import {KuisPgView} from '../games/views/KuisPgView';
 import type {KontrolGuruArena} from '../games/views/SiapMainView';
 import {SlidePodium} from '../games/views/SlidePodium';
 import {SusunLinimasaView} from '../games/views/SusunLinimasaView';
+import {SlideEksplorasi} from './SlideEksplorasi';
 import {SlideJudul} from './SlideJudul';
+import {SlideKartuKilat} from './SlideKartuKilat';
 import {SlideKesimpulan} from './SlideKesimpulan';
 import {SlideLinimasa} from './SlideLinimasa';
 import {SlideMateri} from './SlideMateri';
 import {SlideMedia} from './SlideMedia';
+import {SlideUngkap} from './SlideUngkap';
 
 export interface OpsiRenderSlide {
   kontrolArena?: KontrolGuruArena;
   onStatusBermainBerubah?: (sedangBermain: boolean) => void;
   timSesi?: readonly TimState[];
   kurangiGerak?: boolean;
+  adaDialogTerbuka?: boolean;
   onKeGamePertama?: () => void;
 }
 
@@ -34,6 +38,18 @@ export function renderSlide(
       return <SlideMedia slide={slide} />;
     case 'linimasa':
       return <SlideLinimasa slide={slide} />;
+    case 'eksplorasi':
+      return <SlideEksplorasi slide={slide} />;
+    case 'ungkap':
+      return <SlideUngkap slide={slide} />;
+    case 'kartu_kilat':
+      return (
+        <SlideKartuKilat
+          slide={slide}
+          kurangiGerak={opsi?.kurangiGerak ?? false}
+          adaDialogTerbuka={opsi?.adaDialogTerbuka ?? false}
+        />
+      );
     case 'kuis_pg':
       if (!opsi?.kontrolArena) {
         return (

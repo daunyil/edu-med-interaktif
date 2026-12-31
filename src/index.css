@@ -1257,15 +1257,15 @@ body,
 .slide-list-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-16);
+  gap: 12px var(--space-16);
 }
 
 .slide-list-item {
   display: flex;
   align-items: center;
-  gap: var(--space-24);
-  min-height: var(--touch-min);
-  padding: var(--space-16) var(--space-24);
+  gap: var(--space-16);
+  min-height: 84px;
+  padding: 10px var(--space-16);
   border-radius: var(--radius-btn);
   border: var(--border-4) solid var(--materi-border);
   border-bottom-width: var(--border-8);
@@ -1273,7 +1273,7 @@ body,
   color: var(--materi-text);
   font-family: var(--font-body);
   font-size: var(--text-caption);
-  line-height: 1.25;
+  line-height: 1.15;
   text-align: left;
   cursor: pointer;
   touch-action: manipulation;
@@ -1313,11 +1313,36 @@ body,
   background-color: var(--materi-accent);
 }
 
+.slide-list-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
 .slide-list-title {
   font-weight: 700;
+  font-size: 28px;
+  line-height: 1.15;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.slide-list-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.1;
+  color: var(--materi-muted);
+}
+
+.stage-surface[data-theme='arena'] .slide-list-type {
+  color: var(--arena-accent);
 }
 
 /* Dialog Panduan Penggunaan */
@@ -3194,6 +3219,923 @@ body,
   font-size: var(--text-caption);
   line-height: 1.15;
 }
+
+/* =========================================================
+   Tahap 2D — Paket Media Pembelajaran Murni (Eksplorasi,
+              Ungkap, Kartu Kilat 3D Flip) & Latihan Bersama
+   ========================================================= */
+
+/* Header Bersama 3 Slide Interaktif Mode Materi */
+.slide-eksplorasi,
+.slide-ungkap,
+.slide-kartu-kilat {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+.interaktif-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-24);
+  flex-shrink: 0;
+}
+
+.interaktif-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+  flex: 1;
+}
+
+.interaktif-title-wrap .t-h1 {
+  font-size: 64px;
+  line-height: 1.1;
+}
+
+.interaktif-subtitle {
+  color: var(--materi-muted);
+  font-size: var(--text-caption);
+  line-height: 1.25;
+}
+
+.interaktif-status-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  flex-shrink: 0;
+  padding-top: var(--space-8);
+}
+
+.interaktif-progress-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  padding: var(--space-8) var(--space-24);
+  border-radius: var(--radius-btn);
+  background-color: var(--materi-surface);
+  border: var(--border-4) solid var(--materi-border);
+  color: var(--materi-text);
+  font-size: var(--text-caption);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.interaktif-progress-pill[data-complete='true'] {
+  background-color: var(--color-benar);
+  border-color: var(--color-benar);
+  color: var(--arena-text);
+}
+
+.interaktif-done-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 64px;
+  padding: var(--space-8) var(--space-24);
+  border-radius: var(--radius-btn);
+  background-color: rgba(18, 128, 92, 0.12);
+  border: var(--border-4) solid var(--color-benar);
+  color: var(--color-benar);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-caption);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+/* 1. Slide Eksplorasi (Tab Berprogres X/N ✓) */
+.eksplorasi-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: var(--space-16);
+  flex-shrink: 0;
+}
+
+.eksplorasi-tab-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  min-height: 76px;
+  padding: var(--space-16) var(--space-24);
+  border-radius: var(--radius-btn);
+  border: var(--border-4) solid var(--materi-border);
+  border-bottom-width: var(--border-8);
+  background-color: var(--materi-surface);
+  color: var(--materi-text);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-caption);
+  line-height: 1.15;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform var(--dur-press) ease, background-color var(--dur-press) ease;
+}
+
+.eksplorasi-tab-btn:active {
+  transform: translateY(4px) scale(0.99);
+}
+
+.eksplorasi-tab-btn:focus-visible {
+  outline: var(--border-4) solid var(--focus-ring);
+  outline-offset: var(--border-4);
+}
+
+.eksplorasi-tab-btn[data-active='true'] {
+  background-color: var(--materi-accent);
+  border-color: var(--materi-accent);
+  border-bottom-color: var(--btn-lip);
+  color: var(--arena-text);
+  box-shadow: var(--shadow-btn);
+}
+
+.eksplorasi-tab-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.eksplorasi-tab-check {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+  background-color: var(--materi-bg);
+  border: var(--border-2) solid var(--materi-border);
+  color: var(--materi-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.eksplorasi-tab-check[data-visited='true'] {
+  background-color: var(--color-benar);
+  border-color: var(--color-benar);
+  color: var(--arena-text);
+}
+
+.eksplorasi-tab-btn[data-active='true'] .eksplorasi-tab-check[data-visited='true'] {
+  background-color: var(--materi-surface);
+  border-color: var(--materi-surface);
+  color: var(--color-benar);
+}
+
+.eksplorasi-panel {
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-32) var(--space-48);
+  border-radius: var(--radius-card);
+  background-color: var(--materi-surface);
+  border: var(--border-4) solid var(--materi-border);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-24);
+}
+
+.eksplorasi-panel-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.eksplorasi-panel-title {
+  color: var(--materi-accent);
+  line-height: 1.15;
+}
+
+.eksplorasi-ringkasan {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 36px;
+  line-height: 1.3;
+  color: var(--materi-text);
+}
+
+.eksplorasi-poin-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.eksplorasi-poin-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-16);
+}
+
+.eksplorasi-poin-dot {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-top: 2px;
+  border-radius: var(--radius-full);
+  background-color: var(--materi-text);
+  color: var(--arena-text);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eksplorasi-poin-text {
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  line-height: 1.35;
+  color: var(--materi-text);
+}
+
+.eksplorasi-sorotan {
+  display: flex;
+  align-items: center;
+  gap: var(--space-24);
+  padding: var(--space-16) var(--space-24);
+  border-radius: var(--radius-btn);
+  background-color: var(--refleksi-bg);
+  border: var(--border-4) solid var(--arena-accent);
+  border-left-width: var(--border-8);
+  flex-shrink: 0;
+}
+
+.eksplorasi-sorotan-icon {
+  flex: none;
+  color: var(--refleksi-label);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eksplorasi-sorotan-text {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--text-caption);
+  line-height: 1.3;
+  color: var(--materi-text);
+}
+
+/* 2. Slide Ungkap (Kartu Pemantik Buka-Tutup Independen) */
+.ungkap-toggle-all-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-16);
+  min-height: 64px;
+  padding: var(--space-8) var(--space-24);
+  border-radius: var(--radius-btn);
+  border: var(--border-4) solid var(--materi-border);
+  border-bottom-width: var(--border-8);
+  background-color: var(--materi-surface);
+  color: var(--materi-text);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-caption);
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform var(--dur-press) ease;
+}
+
+.ungkap-toggle-all-btn:active {
+  transform: translateY(4px) scale(0.99);
+}
+
+.ungkap-toggle-all-btn:focus-visible {
+  outline: var(--border-4) solid var(--focus-ring);
+  outline-offset: var(--border-4);
+}
+
+.ungkap-toggle-all-btn[data-active='true'] {
+  background-color: var(--materi-text);
+  border-color: var(--materi-text);
+  color: var(--arena-text);
+}
+
+.ungkap-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-24);
+  align-items: stretch;
+}
+
+.ungkap-grid[data-cols='3'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ungkap-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: var(--space-16);
+  padding: var(--space-24) var(--space-32);
+  border-radius: var(--radius-card);
+  border: var(--border-4) solid var(--materi-border);
+  border-bottom-width: var(--border-8);
+  background-color: var(--materi-surface);
+  color: var(--materi-text);
+  box-shadow: var(--shadow-card);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    transform var(--dur-press) ease,
+    border-color var(--dur-slide) ease,
+    background-color var(--dur-slide) ease;
+}
+
+.ungkap-card:active {
+  transform: translateY(4px) scale(0.99);
+}
+
+.ungkap-card:focus-visible {
+  outline: var(--border-4) solid var(--focus-ring);
+  outline-offset: var(--border-4);
+}
+
+.ungkap-card[data-open='true'] {
+  border-color: var(--materi-accent);
+  border-bottom-color: var(--materi-accent);
+  background-color: var(--materi-surface);
+}
+
+.ungkap-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  flex-wrap: wrap;
+}
+
+.ungkap-card-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px var(--space-16);
+  border-radius: var(--radius-btn);
+  background-color: var(--materi-text);
+  color: var(--arena-text);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 26px;
+  line-height: 1.1;
+}
+
+.ungkap-card[data-open='true'] .ungkap-card-tag {
+  background-color: var(--materi-accent);
+}
+
+.ungkap-card-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.1;
+  color: var(--materi-muted);
+}
+
+.ungkap-card-state[data-open='true'] {
+  color: var(--color-benar);
+}
+
+.ungkap-card-question {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 36px;
+  line-height: 1.25;
+  color: var(--materi-text);
+}
+
+.ungkap-grid[data-count='4'] .ungkap-card-question {
+  font-size: var(--text-caption);
+  line-height: 1.2;
+}
+
+.ungkap-card-answer-slot {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  padding: var(--space-24);
+  border-radius: var(--radius-btn);
+  border: var(--border-2) dashed var(--materi-border);
+  background-color: var(--materi-bg);
+  transition:
+    background-color var(--dur-slide) ease,
+    border-color var(--dur-slide) ease;
+}
+
+.ungkap-card-answer-slot[data-open='true'] {
+  align-items: flex-start;
+  border-style: solid;
+  border-width: var(--border-4);
+  border-color: var(--arena-accent);
+  background-color: var(--refleksi-bg);
+}
+
+.ungkap-card-placeholder {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-16);
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 28px;
+  line-height: 1.3;
+  color: var(--materi-muted);
+}
+
+@keyframes ungkap-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ungkap-card-answer {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--text-caption);
+  line-height: 1.32;
+  color: var(--materi-text);
+  animation: ungkap-fade-in 240ms ease both;
+}
+
+.ungkap-grid[data-count='4'] .ungkap-card-answer {
+  font-size: 28px;
+  line-height: 1.25;
+}
+
+/* 3. Slide Kartu Kilat (3D Flip CSS Murni + Kontrol Lokal) */
+@keyframes kartuKilatMasuk {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.kartu-kilat-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-16) 0;
+}
+
+.kartu-kilat-scene {
+  position: relative;
+  width: 100%;
+  max-width: 1160px;
+  height: 100%;
+  max-height: 460px;
+  min-height: 400px;
+  perspective: 3000px;
+  perspective-origin: 50% 50%;
+  animation: kartuKilatMasuk 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kartu-kilat-scene[data-reduced='true'] {
+  animation: none;
+}
+
+.kartu-kilat-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  text-align: center;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  will-change: transform;
+  transition: transform 600ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.kartu-kilat-inner:focus-visible {
+  outline: var(--border-4) solid var(--focus-ring);
+  outline-offset: var(--space-8);
+  border-radius: var(--radius-card);
+}
+
+.kartu-kilat-scene[data-flipped='true'] .kartu-kilat-inner {
+  transform: rotateY(180deg);
+}
+
+.kartu-kilat-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-24);
+  padding: var(--space-32) var(--space-48);
+  border-radius: var(--radius-card);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.kartu-kilat-front {
+  transform: rotateY(0deg) translateZ(1px);
+  background-color: var(--materi-surface);
+  border: var(--border-4) solid var(--materi-border);
+  border-bottom-width: var(--border-8);
+  color: var(--materi-text);
+}
+
+.kartu-kilat-back {
+  transform: rotateY(180deg) translateZ(1px);
+  background-color: var(--arena-bg);
+  background-image: var(--arena-surface-sheen);
+  border: var(--border-4) solid var(--arena-accent);
+  border-bottom-width: var(--border-8);
+  color: var(--arena-text);
+}
+
+/* Fallback tenang tanpa putar 3D jika Kurangi gerak aktif */
+.kartu-kilat-scene[data-reduced='true'] .kartu-kilat-inner {
+  transition: none;
+  transform: none;
+}
+
+.kartu-kilat-scene[data-reduced='true'] .kartu-kilat-front {
+  transform: none;
+}
+
+.kartu-kilat-scene[data-reduced='true'] .kartu-kilat-back {
+  transform: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kartu-kilat-scene[data-reduced='true'][data-flipped='true'] .kartu-kilat-front {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kartu-kilat-scene[data-reduced='true'][data-flipped='true'] .kartu-kilat-back {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.kartu-kilat-face-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-8) var(--space-24);
+  border-radius: var(--radius-btn);
+  background-color: var(--materi-accent);
+  color: var(--arena-text);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-caption);
+  line-height: 1.1;
+}
+
+.kartu-kilat-face-badge.is-back {
+  background-color: var(--arena-accent);
+  color: var(--materi-text);
+}
+
+.kartu-kilat-front-text {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-h1);
+  line-height: 1.15;
+  color: var(--materi-text);
+  max-width: 24ch;
+}
+
+.kartu-kilat-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-16);
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  line-height: 1.2;
+  color: var(--materi-muted);
+}
+
+.kartu-kilat-back-text {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--text-body);
+  line-height: 1.35;
+  color: var(--arena-text);
+  max-width: 46ch;
+}
+
+.kartu-kilat-contoh {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-16);
+  padding: var(--space-16) var(--space-32);
+  border-radius: var(--radius-btn);
+  background-color: rgba(242, 183, 5, 0.16);
+  border: var(--border-2) solid var(--arena-accent);
+  color: var(--arena-accent);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--text-caption);
+  line-height: 1.25;
+  text-align: left;
+}
+
+.kartu-kilat-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-16);
+  flex-shrink: 0;
+  padding: var(--space-16) var(--space-24);
+  border-radius: var(--radius-card);
+  background-color: var(--materi-surface);
+  border: var(--border-4) solid var(--materi-border);
+}
+
+.kartu-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-height: 68px;
+  padding: var(--space-8) var(--space-24);
+  border-radius: var(--radius-btn);
+  border: var(--border-4) solid var(--materi-border);
+  border-bottom-width: var(--border-8);
+  background-color: var(--materi-bg);
+  color: var(--materi-text);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-caption);
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform var(--dur-press) ease;
+}
+
+.kartu-ctrl-btn:active:not(:disabled) {
+  transform: translateY(4px) scale(0.99);
+}
+
+.kartu-ctrl-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.kartu-ctrl-btn:focus-visible {
+  outline: var(--border-4) solid var(--focus-ring);
+  outline-offset: var(--border-4);
+}
+
+.kartu-ctrl-btn.is-primary {
+  background-color: var(--materi-accent);
+  border-color: var(--materi-accent);
+  border-bottom-color: var(--btn-lip);
+  color: var(--arena-text);
+}
+
+.kartu-ctrl-counter {
+  padding: 0 var(--space-16);
+  font-size: var(--text-caption);
+  color: var(--materi-text);
+  white-space: nowrap;
+}
+
+/* 4. Mode Latihan Bersama (Tanpa Tim) di Jodohkan & Susun Linimasa */
+.prep-mode-shell {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.prep-mode-shell .atur-tim-card {
+  padding: var(--space-32) var(--space-48);
+  gap: var(--space-24);
+}
+
+.game-mode-switcher {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16);
+  padding: var(--space-8);
+  border-radius: var(--radius-card);
+  background-color: var(--arena-surface);
+  border: var(--border-4) solid var(--arena-border-glass);
+  flex-shrink: 0;
+}
+
+.game-mode-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-16);
+  min-height: 64px;
+  padding: var(--space-16) var(--space-24);
+  border-radius: var(--radius-btn);
+  border: var(--border-2) solid transparent;
+  background-color: transparent;
+  color: rgba(255, 255, 255, 0.85);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-caption);
+  line-height: 1.1;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color var(--dur-press) ease,
+    color var(--dur-press) ease,
+    transform var(--dur-press) ease;
+}
+
+.game-mode-tab:focus-visible {
+  outline: var(--border-4) solid var(--focus-ring);
+  outline-offset: var(--border-2);
+}
+
+.game-mode-tab[data-active='true'] {
+  background-color: var(--arena-accent);
+  color: var(--materi-text);
+  border-color: var(--arena-accent);
+  box-shadow: var(--shadow-btn-arena);
+}
+
+.latihan-prep-card {
+  justify-content: space-between;
+}
+
+.latihan-prep-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.latihan-prep-desc {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.92);
+  max-width: 50ch;
+}
+
+.latihan-prep-points {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-24);
+}
+
+.latihan-prep-point {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-24);
+  padding: var(--space-24) var(--space-32);
+  border-radius: var(--radius-card);
+  background-color: var(--arena-surface-glass);
+  border: var(--border-2) solid var(--arena-border-glass);
+  color: var(--arena-text);
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  line-height: 1.35;
+}
+
+.latihan-prep-point svg {
+  flex: none;
+  color: var(--arena-accent);
+  margin-top: 4px;
+}
+
+.latihan-prep-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+/* HUD Atas 112px khusus Latihan Bersama */
+.arena-hud-latihan {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.arena-latihan-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-16);
+  min-height: 80px;
+  max-width: 100%;
+  padding: var(--space-16) var(--space-32);
+  border-radius: var(--radius-btn);
+  background-color: var(--arena-surface);
+  background-image: var(--arena-surface-sheen);
+  border: var(--border-4) solid var(--arena-accent);
+  color: var(--arena-text);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-caption);
+  line-height: 1.15;
+}
+
+.arena-latihan-badge svg {
+  flex: none;
+  color: var(--arena-accent);
+}
+
+.arena-latihan-progress {
+  display: inline-flex;
+  align-items: center;
+  min-height: 80px;
+  padding: var(--space-16) var(--space-32);
+  border-radius: var(--radius-btn);
+  background-color: var(--arena-surface-glass);
+  border: var(--border-2) solid var(--arena-border-glass);
+  color: var(--arena-accent);
+  font-size: var(--text-caption);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.arena-reset-board-btn {
+  min-height: 80px;
+  padding: var(--space-16) var(--space-32);
+  font-size: var(--text-caption);
+}
+
+/* Layar Selesai Non-Kompetitif Latihan Bersama */
+.latihan-finish-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-32) var(--space-48);
+  border-radius: var(--radius-card);
+  background-color: var(--arena-surface-glass);
+  border: var(--border-4) solid var(--color-benar);
+}
+
+.latihan-summary-stat {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-24);
+  flex-wrap: wrap;
+}
+
+.latihan-stat-val {
+  font-size: var(--text-h1);
+  line-height: 1;
+  color: var(--arena-accent);
+}
+
+.latihan-stat-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-h2);
+  line-height: 1.2;
+  color: var(--arena-text);
+}
+
+.latihan-summary-note {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.latihan-finish-btn-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-24);
+}
+
 
 
 

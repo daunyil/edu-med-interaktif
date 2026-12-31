@@ -52,8 +52,21 @@ export type FaseSusunLinimasa =
   | 'buka'
   | 'selesai';
 
+export type ModeSusunLinimasa = 'tim' | 'latihan';
+
+export interface SnapshotUndoLatihanLinimasa {
+  fase: FaseSusunLinimasa;
+  urutanBank: number[];
+  slot: (number | null)[];
+  hasilPapan: HasilPapanLinimasa | null;
+  totalBenarLatihan: number;
+  totalKartuLatihan: number;
+  label: string;
+}
+
 export interface SusunLinimasaState {
   fase: FaseSusunLinimasa;
+  mode: ModeSusunLinimasa;
   papan: Peristiwa[][];
   jumlahPapanDimainkan: number;
   jumlahPapanSisa: number;
@@ -70,11 +83,16 @@ export interface SusunLinimasaState {
   jeda: boolean;
   hasilPapan: HasilPapanLinimasa | null;
   riwayatUndo: SnapshotUndo[];
+  riwayatUndoLatihan: SnapshotUndoLatihanLinimasa[];
   pesanUndo: string | null;
+  totalBenarLatihan: number;
+  totalKartuLatihan: number;
 }
 
 export type SusunLinimasaAction =
   | {type: 'MULAI_GAME'; tim: readonly TimState[]}
+  | {type: 'MULAI_LATIHAN'; rng?: () => number}
+  | {type: 'ULANGI_PAPAN'; rng?: () => number}
   | {type: 'MULAI_MENJAWAB'; nowMs: number; rng?: () => number}
   | {type: 'PILIH_KARTU_BANK'; kartuId: number}
   | {type: 'PILIH_SLOT'; indeksSlot: number}
@@ -82,7 +100,7 @@ export type SusunLinimasaAction =
   | {type: 'KEMBALIKAN_KE_BANK'; indeksSlot: number}
   | {type: 'KUNCI_JAWABAN'; nowMs: number}
   | {type: 'WAKTU_HABIS'; nowMs: number}
-  | {type: 'PAPAN_BERIKUTNYA'}
+  | {type: 'PAPAN_BERIKUTNYA'; rng?: () => number}
   | {type: 'TOGGLE_JEDA'; nowMs: number}
   | {type: 'BATALKAN_NILAI'}
   | {type: 'KEMBALI_SIAP'; tim?: readonly TimState[]};
@@ -122,6 +140,7 @@ export function buatStateSusunLinimasaAwal(
 
   return {
     fase: 'siap',
+    mode: 'tim',
     papan: daftarPapan,
     jumlahPapanDimainkan: info.dimainkan,
     jumlahPapanSisa: info.sisa,
@@ -138,7 +157,10 @@ export function buatStateSusunLinimasaAwal(
     jeda: false,
     hasilPapan: null,
     riwayatUndo: [],
+    riwayatUndoLatihan: [],
     pesanUndo: null,
+    totalBenarLatihan: 0,
+    totalKartuLatihan: 0,
   };
 }
 
@@ -191,11 +213,29 @@ function tempatkanKartu(
     }
   }
 
+  const riwayatLatihanBaru =
+    state.mode === 'latihan'
+      ? [
+          ...state.riwayatUndoLatihan,
+          {
+            fase: state.fase,
+            urutanBank: [...state.urutanBank],
+            slot: [...state.slot],
+            hasilPapan: state.hasilPapan,
+            totalBenarLatihan: state.totalBenarLatihan,
+            totalKartuLatihan: state.totalKartuLatihan,
+            label: `Taruh ke urutan ${indeksSlot + 1}`,
+          },
+        ]
+      : state.riwayatUndoLatihan;
+
   return {
     ...state,
     slot: slotBaru,
     urutanBank: bankBaru,
     pilihanAktif: null,
+    riwayatUndoLatihan: riwayatLatihanBaru,
+    pesanUndo: null,
   };
 }
 
@@ -215,11 +255,29 @@ function kembalikanSlotKeBank(
   const bankBaru = state.urutanBank.includes(kartuId)
     ? state.urutanBank
     : [...state.urutanBank, kartuId];
+  const riwayatLatihanBaru =
+    state.mode === 'latihan'
+      ? [
+          ...state.riwayatUndoLatihan,
+          {
+            fase: state.fase,
+            urutanBank: [...state.urutanBank],
+            slot: [...state.slot],
+            hasilPapan: state.hasilPapan,
+            totalBenarLatihan: state.totalBenarLatihan,
+            totalKartuLatihan: state.totalKartuLatihan,
+            label: `Lepas urutan ${indeksSlot + 1}`,
+          },
+        ]
+      : state.riwayatUndoLatihan;
+
   return {
     ...state,
     slot: slotBaru,
     urutanBank: bankBaru,
     pilihanAktif: null,
+    riwayatUndoLatihan: riwayatLatihanBaru,
+    pesanUndo: null,
   };
 }
 
@@ -228,11 +286,6 @@ function periksaSusunan(
   sisaMs: number,
   waktuHabis: boolean,
 ): SusunLinimasaState {
-  const timAktif = state.tim[state.timAktifIndeks];
-  if (!timAktif) {
-    return state;
-  }
-
   const totalKartu = state.kartuPapan.length;
   let jumlahBenar = 0;
 
@@ -261,6 +314,52 @@ function periksaSusunan(
   });
 
   const semuaBenar = totalKartu > 0 && jumlahBenar === totalKartu;
+
+  // Mode Latihan Bersama: tidak pernah mengubah skor/statistik tim sesi
+  if (state.mode === 'latihan') {
+    const riwayatLatihanBaru: SnapshotUndoLatihanLinimasa[] = [
+      ...state.riwayatUndoLatihan,
+      {
+        fase: state.fase,
+        urutanBank: [...state.urutanBank],
+        slot: [...state.slot],
+        hasilPapan: state.hasilPapan,
+        totalBenarLatihan: state.totalBenarLatihan,
+        totalKartuLatihan: state.totalKartuLatihan,
+        label: 'Kunci Jawaban',
+      },
+    ];
+    return {
+      ...state,
+      fase: 'buka',
+      pilihanAktif: null,
+      timerMulaiTimestamp: null,
+      jeda: false,
+      riwayatUndoLatihan: riwayatLatihanBaru,
+      pesanUndo: null,
+      totalBenarLatihan: state.totalBenarLatihan + jumlahBenar,
+      totalKartuLatihan: state.totalKartuLatihan + totalKartu,
+      hasilPapan: {
+        idTim: 'latihan',
+        namaTim: 'Latihan Bersama',
+        jumlahBenar,
+        totalKartu,
+        semuaBenar,
+        poinKartu: 0,
+        bonusSempurna: 0,
+        totalPoin: 0,
+        waktuHabis: false,
+        hasilSlot,
+        dibatalkan: false,
+      },
+    };
+  }
+
+  const timAktif = state.tim[state.timAktifIndeks];
+  if (!timAktif) {
+    return state;
+  }
+
   const poinKartu = jumlahBenar * POIN_KARTU_LINIMASA_BENAR;
   const bonusSempurna = semuaBenar ? POIN_BONUS_SEMPURNA_LINIMASA : 0;
   const totalPoin = poinKartu + bonusSempurna;
@@ -335,6 +434,7 @@ export function susunLinimasaReducer(
       return {
         ...state,
         fase: 'umumkan',
+        mode: 'tim',
         tim: klonDaftarTim(action.tim),
         jumlahPapanDimainkan: info.dimainkan,
         jumlahPapanSisa: info.sisa,
@@ -350,7 +450,75 @@ export function susunLinimasaReducer(
         jeda: false,
         hasilPapan: null,
         riwayatUndo: [],
+        riwayatUndoLatihan: [],
         pesanUndo: null,
+        totalBenarLatihan: 0,
+        totalKartuLatihan: 0,
+      };
+    }
+
+    case 'MULAI_LATIHAN': {
+      if (state.papan.length === 0) {
+        return state;
+      }
+      const papanPertama = state.papan[0] ?? [];
+      const {kartuPapan, urutanBank} = siapkanKartuPapan(
+        papanPertama,
+        action.rng,
+      );
+      return {
+        ...state,
+        fase: 'menjawab',
+        mode: 'latihan',
+        jumlahPapanDimainkan: state.papan.length,
+        jumlahPapanSisa: 0,
+        indeksPapan: 0,
+        kartuPapan,
+        urutanBank,
+        slot: new Array<number | null>(kartuPapan.length).fill(null),
+        pilihanAktif: null,
+        timerMulaiTimestamp: null,
+        jeda: false,
+        hasilPapan: null,
+        riwayatUndoLatihan: [],
+        pesanUndo: null,
+        totalBenarLatihan: 0,
+        totalKartuLatihan: 0,
+      };
+    }
+
+    case 'ULANGI_PAPAN': {
+      if (
+        state.mode !== 'latihan' ||
+        (state.fase !== 'menjawab' && state.fase !== 'buka')
+      ) {
+        return state;
+      }
+      const papanAktif = state.papan[state.indeksPapan] ?? [];
+      const {kartuPapan, urutanBank} = siapkanKartuPapan(
+        papanAktif,
+        action.rng,
+      );
+      const totalBenar =
+        state.fase === 'buka' && state.hasilPapan
+          ? Math.max(0, state.totalBenarLatihan - state.hasilPapan.jumlahBenar)
+          : state.totalBenarLatihan;
+      const totalKartu =
+        state.fase === 'buka' && state.hasilPapan
+          ? Math.max(0, state.totalKartuLatihan - state.hasilPapan.totalKartu)
+          : state.totalKartuLatihan;
+      return {
+        ...state,
+        fase: 'menjawab',
+        kartuPapan,
+        urutanBank,
+        slot: new Array<number | null>(kartuPapan.length).fill(null),
+        pilihanAktif: null,
+        hasilPapan: null,
+        riwayatUndoLatihan: [],
+        pesanUndo: null,
+        totalBenarLatihan: totalBenar,
+        totalKartuLatihan: totalKartu,
       };
     }
 
@@ -463,12 +631,15 @@ export function susunLinimasaReducer(
       if (state.fase !== 'menjawab' || state.jeda) {
         return state;
       }
-      const sisa = hitungSisaWaktuLinimasaMs(state, action.nowMs);
+      const sisa =
+        state.mode === 'latihan'
+          ? state.timerSisaMs
+          : hitungSisaWaktuLinimasaMs(state, action.nowMs);
       return periksaSusunan(state, sisa, false);
     }
 
     case 'WAKTU_HABIS': {
-      if (state.fase !== 'menjawab' || state.jeda) {
+      if (state.mode === 'latihan' || state.fase !== 'menjawab' || state.jeda) {
         return state;
       }
       return periksaSusunan(state, 0, true);
@@ -486,6 +657,27 @@ export function susunLinimasaReducer(
           pilihanAktif: null,
           timerMulaiTimestamp: null,
           jeda: false,
+        };
+      }
+      if (state.mode === 'latihan') {
+        const papanBerikut = state.papan[berikut] ?? [];
+        const {kartuPapan, urutanBank} = siapkanKartuPapan(
+          papanBerikut,
+          action.rng,
+        );
+        return {
+          ...state,
+          fase: 'menjawab',
+          indeksPapan: berikut,
+          kartuPapan,
+          urutanBank,
+          slot: new Array<number | null>(kartuPapan.length).fill(null),
+          pilihanAktif: null,
+          timerMulaiTimestamp: null,
+          jeda: false,
+          hasilPapan: null,
+          riwayatUndoLatihan: [],
+          pesanUndo: null,
         };
       }
       const totalMs = DETIK_LINIMASA_DEFAULT * 1000;
@@ -508,7 +700,7 @@ export function susunLinimasaReducer(
     }
 
     case 'TOGGLE_JEDA': {
-      if (state.fase !== 'menjawab') {
+      if (state.mode === 'latihan' || state.fase !== 'menjawab') {
         return state;
       }
       if (!state.jeda) {
@@ -528,6 +720,25 @@ export function susunLinimasaReducer(
     }
 
     case 'BATALKAN_NILAI': {
+      if (state.mode === 'latihan') {
+        if (state.riwayatUndoLatihan.length === 0) {
+          return state;
+        }
+        const terakhir =
+          state.riwayatUndoLatihan[state.riwayatUndoLatihan.length - 1];
+        return {
+          ...state,
+          fase: terakhir.fase,
+          urutanBank: [...terakhir.urutanBank],
+          slot: [...terakhir.slot],
+          hasilPapan: terakhir.hasilPapan,
+          totalBenarLatihan: terakhir.totalBenarLatihan,
+          totalKartuLatihan: terakhir.totalKartuLatihan,
+          pilihanAktif: null,
+          riwayatUndoLatihan: state.riwayatUndoLatihan.slice(0, -1),
+          pesanUndo: `Dibatalkan: ${terakhir.label}`,
+        };
+      }
       if (state.riwayatUndo.length === 0) {
         return state;
       }
