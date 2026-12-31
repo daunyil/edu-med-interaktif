@@ -8,6 +8,7 @@ import {
   hitungPembagianPapan,
   hitungPembagianSoal,
   perbaruiDaftarTimSesi,
+  perbaruiPeringkatTerendah,
 } from './teams';
 
 test('6 preset tim memakai warna dan simbol resmi SPEC.md + Keputusan tambahan', () => {
@@ -114,3 +115,25 @@ test('perbaruiDaftarTimSesi mempertahankan skor kumulatif & urutan acak tim yang
   assert.equal(t1.streak, 2);
   assert.equal(t2.skor, 180);
 });
+
+test('perbaruiPeringkatTerendah menjaga urutan giliran tim dan hanya mencatat bila ada skor > 0', () => {
+  const awal = buatDaftarTim(3);
+  const tetapKosong = perbaruiPeringkatTerendah(awal);
+  assert.equal(tetapKosong[0].peringkatTerendah, undefined);
+
+  const ronde1 = perbaruiPeringkatTerendah([
+    {...awal[0], skor: 0},
+    {...awal[1], skor: 120},
+    {...awal[2], skor: 120},
+  ]);
+  // Urutan giliran asli (tim-1, tim-2, tim-3) tidak berubah
+  assert.deepEqual(
+    ronde1.map((t) => t.id),
+    ['tim-1', 'tim-2', 'tim-3'],
+  );
+  // tim-2 dan tim-3 seri di peringkat 1, tim-1 di peringkat 3
+  assert.equal(ronde1[0].peringkatTerendah, 3);
+  assert.equal(ronde1[1].peringkatTerendah, 1);
+  assert.equal(ronde1[2].peringkatTerendah, 1);
+});
+

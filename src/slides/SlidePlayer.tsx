@@ -20,7 +20,11 @@ import {
 } from 'react';
 import {hentikanSemuaSuara, mainkanSuara} from '../audio/sfx';
 import type {Pertemuan} from '../data/types';
-import {klonDaftarTim, type TimState} from '../games/logic/teams';
+import {
+  klonDaftarTim,
+  perbaruiPeringkatTerendah,
+  type TimState,
+} from '../games/logic/teams';
 import type {KontrolGuruArena} from '../games/views/SiapMainView';
 import {Dialog} from '../ui/Dialog';
 import type {TemaPanggung} from '../ui/StageCanvas';
@@ -60,7 +64,7 @@ function adalahSlideGame(tipe?: string): boolean {
 }
 
 function temaUntukSlide(tipe?: string): TemaPanggung {
-  return adalahSlideGame(tipe) ? 'arena' : 'materi';
+  return adalahSlideGame(tipe) || tipe === 'podium' ? 'arena' : 'materi';
 }
 
 export function SlidePlayer({
@@ -245,8 +249,35 @@ export function SlidePlayer({
   }, []);
 
   const handleSimpanTimSesi = useCallback((timBaru: TimState[]) => {
-    setTimSesi(klonDaftarTim(timBaru));
+    setTimSesi((prev) => {
+      const terendahLama = new Map(
+        prev.map((t) => [t.id, t.peringkatTerendah]),
+      );
+      const digabung = klonDaftarTim(timBaru).map((t) => {
+        const lama = terendahLama.get(t.id);
+        if (lama === undefined) {
+          return t;
+        }
+        const baru = t.peringkatTerendah;
+        return {
+          ...t,
+          peringkatTerendah: baru === undefined ? lama : Math.max(lama, baru),
+        };
+      });
+      return perbaruiPeringkatTerendah(digabung);
+    });
   }, []);
+
+  const indeksGamePertama = pertemuan.slide.findIndex((s) =>
+    adalahSlideGame(s.tipe),
+  );
+
+  const handleKeGamePertama = useCallback(() => {
+    if (indeksGamePertama < 0) {
+      return;
+    }
+    handleLompat(indeksGamePertama);
+  }, [indeksGamePertama, handleLompat]);
 
   const kontrolArena: KontrolGuruArena = {
     bisu,
@@ -260,7 +291,10 @@ export function SlidePlayer({
     onSimpanTimSesi: handleSimpanTimSesi,
   };
 
-  const lanjutNetral = adalahSlideGame(slideAktif?.tipe);
+  const adaSkorPodium = timSesi.some((t) => t.skor > 0);
+  const lanjutNetral =
+    adalahSlideGame(slideAktif?.tipe) ||
+    (slideAktif?.tipe === 'podium' && !adaSkorPodium);
 
   return (
     <div className="player-shell">
@@ -280,6 +314,10 @@ export function SlidePlayer({
             {renderSlide(slideAktif, pertemuan, {
               kontrolArena,
               onStatusBermainBerubah: setSedangBermainArena,
+              timSesi,
+              kurangiGerak,
+              onKeGamePertama:
+                indeksGamePertama >= 0 ? handleKeGamePertama : undefined,
             })}
           </div>
         )}

@@ -17,6 +17,7 @@ export interface TimState {
   streakTerpanjang: number;
   totalWaktuJawabMs: number;
   rebutBerhasil: number;
+  peringkatTerendah?: number;
 }
 
 export interface InfoPembagianSoal {
@@ -253,3 +254,56 @@ export function hitungPembagianSoal(
     adaSisa: sisa > 0,
   };
 }
+
+/**
+ * Pembanding peringkat resmi SPEC.md:
+ * 1) skor tertinggi, 2) streakTerpanjang tertinggi, 3) totalWaktuJawabMs tercepat.
+ * Mengembalikan 0 jika seri persis (juara bersama).
+ */
+export function bandingkanPeringkatTim(a: TimState, b: TimState): number {
+  if (b.skor !== a.skor) {
+    return b.skor - a.skor;
+  }
+  if (b.streakTerpanjang !== a.streakTerpanjang) {
+    return b.streakTerpanjang - a.streakTerpanjang;
+  }
+  return a.totalWaktuJawabMs - b.totalWaktuJawabMs;
+}
+
+/**
+ * Memperbarui field peringkatTerendah pada tiap tim setelah skor berubah
+ * (hanya aktif saat minimal satu tim sudah memiliki skor > 0).
+ * Urutan asli array tim (urutan giliran) tetap dipertahankan.
+ */
+export function perbaruiPeringkatTerendah(
+  tim: readonly TimState[],
+): TimState[] {
+  if (tim.length === 0 || !tim.some((t) => t.skor > 0)) {
+    return klonDaftarTim(tim);
+  }
+
+  const terurut = [...tim].sort(bandingkanPeringkatTim);
+  const peringkatById = new Map<string, number>();
+
+  for (let i = 0; i < terurut.length; i++) {
+    const prev = i > 0 ? terurut[i - 1] : null;
+    const peringkat =
+      prev && bandingkanPeringkatTim(prev, terurut[i]) === 0
+        ? (peringkatById.get(prev.id) ?? i + 1)
+        : i + 1;
+    peringkatById.set(terurut[i].id, peringkat);
+  }
+
+  return tim.map((t) => {
+    const peringkatKini = peringkatById.get(t.id) ?? tim.length;
+    const terendahBaru =
+      t.peringkatTerendah === undefined
+        ? peringkatKini
+        : Math.max(t.peringkatTerendah, peringkatKini);
+    return {
+      ...t,
+      peringkatTerendah: terendahBaru,
+    };
+  });
+}
+

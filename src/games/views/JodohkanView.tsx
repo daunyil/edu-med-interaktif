@@ -18,11 +18,14 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type PointerEvent as ReactPointerEvent,
 } from 'react';
 import {hentikanSemuaSuara, mainkanSuara} from '../../audio/sfx';
 import type {SlideJodohkan} from '../../data/types';
-import {useStageScale} from '../../ui/StageCanvas';
+import {
+  cariTargetDalamPetaElemen,
+  gayaTransformSeret,
+  usePointerDrag,
+} from '../../ui/usePointerDrag';
 import {
   buatStateJodohkanAwal,
   hitungSisaWaktuJodohkanMs,
@@ -38,16 +41,9 @@ interface JodohkanViewProps {
   onStatusBermainBerubah?: (sedangBermain: boolean) => void;
 }
 
-interface SeretJodohState {
-  pointerId: number;
+interface ItemSeretJodoh {
   kolom: 'kiri' | 'kanan';
   idPasangan: number;
-  startX: number;
-  startY: number;
-  dx: number;
-  dy: number;
-  bergerak: boolean;
-  targetHoverId: number | null;
 }
 
 export function JodohkanView({
@@ -55,7 +51,6 @@ export function JodohkanView({
   kontrol,
   onStatusBermainBerubah,
 }: JodohkanViewProps) {
-  const {scale} = useStageScale();
   const [state, dispatch] = useReducer(
     jodohkanReducer,
     slide.papan,
@@ -63,8 +58,6 @@ export function JodohkanView({
   );
   const [sedangUbahTim, setSedangUbahTim] = useState(false);
   const [sisaMsTampil, setSisaMsTampil] = useState(state.timerSisaMs);
-  const [seret, setSeret] = useState<SeretJodohState | null>(null);
-  const seretRef = useRef<SeretJodohState | null>(null);
   const kartuElMapRef = useRef<Map<string, HTMLButtonElement>>(new Map());
   const detikTikTerakhirRef = useRef<number | null>(null);
   const faseSebelumnyaRef = useRef(state.fase);
@@ -190,137 +183,50 @@ export function JodohkanView({
     state.indeksPapan,
   ]);
 
-  const cariTargetLawan = useCallback(
-    (
-      kolomAsal: 'kiri' | 'kanan',
-      clientX: number,
-      clientY: number,
-    ): number | null => {
-      const kolomLawan = kolomAsal === 'kiri' ? 'kanan' : 'kiri';
-      const toleransi = 14;
-      for (const [kunci, el] of kartuElMapRef.current.entries()) {
-        if (!kunci.startsWith(`${kolomLawan}:`)) {
-          continue;
-        }
-        const idTarget = Number(kunci.split(':')[1]);
-        if (state.pasanganTerkunci.includes(idTarget)) {
-          continue;
-        }
-        const rect = el.getBoundingClientRect();
-        if (
-          clientX >= rect.left - toleransi &&
-          clientX <= rect.right + toleransi &&
-          clientY >= rect.top - toleransi &&
-          clientY <= rect.bottom + toleransi
-        ) {
-          return idTarget;
-        }
-      }
-      return null;
-    },
-    [state.pasanganTerkunci],
-  );
-
-  const handlePointerDownKartu = (
-    kolom: 'kiri' | 'kanan',
-    idPasangan: number,
-    event: ReactPointerEvent<HTMLButtonElement>,
-  ) => {
-    if (
-      state.fase !== 'menjawab' ||
-      state.jeda ||
-      state.pasanganTerkunci.includes(idPasangan)
-    ) {
-      return;
-    }
-    event.currentTarget.setPointerCapture(event.pointerId);
-    const baru: SeretJodohState = {
-      pointerId: event.pointerId,
-      kolom,
-      idPasangan,
-      startX: event.clientX,
-      startY: event.clientY,
-      dx: 0,
-      dy: 0,
-      bergerak: false,
-      targetHoverId: null,
-    };
-    seretRef.current = baru;
-    setSeret(baru);
-  };
-
-  const handlePointerMoveKartu = (
-    event: ReactPointerEvent<HTMLButtonElement>,
-  ) => {
-    const aktif = seretRef.current;
-    if (!aktif || aktif.pointerId !== event.pointerId) {
-      return;
-    }
-    const dx = (event.clientX - aktif.startX) / (scale || 1);
-    const dy = (event.clientY - aktif.startY) / (scale || 1);
-    const bergerak = aktif.bergerak || Math.hypot(dx, dy) >= 12;
-    const targetHoverId = bergerak
-      ? cariTargetLawan(aktif.kolom, event.clientX, event.clientY)
-      : null;
-
-    const lanjut: SeretJodohState = {
-      ...aktif,
-      dx,
-      dy,
-      bergerak,
-      targetHoverId,
-    };
-    seretRef.current = lanjut;
-    setSeret(lanjut);
-  };
-
-  const handlePointerUpKartu = (
-    event: ReactPointerEvent<HTMLButtonElement>,
-  ) => {
-    const aktif = seretRef.current;
-    if (!aktif || aktif.pointerId !== event.pointerId) {
-      return;
-    }
-    seretRef.current = null;
-    setSeret(null);
-
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-
-    if (aktif.bergerak) {
-      const targetId = cariTargetLawan(
-        aktif.kolom,
-        event.clientX,
-        event.clientY,
+  const seretJodoh = usePointerDrag<ItemSeretJodoh, number>({
+    ambangGerakPx: 14,
+    toleransiDropPx: 14,
+    cariTarget: (item, clientX, clientY, toleransi) => {
+      const kolomLawan = item.kolom === 'kiri' ? 'kanan' : 'kiri';
+      const kunci = cariTargetDalamPetaElemen(
+        kartuElMapRef.current,
+        clientX,
+        clientY,
+        toleransi,
+        (k) => {
+          if (!k.startsWith(`${kolomLawan}:`)) {
+            return false;
+          }
+          const idTarget = Number(k.split(':')[1]);
+          return !state.pasanganTerkunci.includes(idTarget);
+        },
       );
-      if (targetId !== null) {
-        const idKiri = aktif.kolom === 'kiri' ? aktif.idPasangan : targetId;
-        const idKanan = aktif.kolom === 'kanan' ? aktif.idPasangan : targetId;
-        dispatch({
-          type: 'COBA_PASANGKAN',
-          idKiri,
-          idKanan,
-          nowMs: Date.now(),
-        });
+      return kunci ? Number(kunci.split(':')[1]) : null;
+    },
+    onLepas: (item, targetId) => {
+      if (targetId === null) {
+        return;
       }
-      return;
-    }
-
-    // Ketukan singkat -> alur ketuk-lalu-ketuk
-    mainkanSuara('klik');
-    dispatch({
-      type: 'PILIH_KARTU',
-      kolom: aktif.kolom,
-      idPasangan: aktif.idPasangan,
-      nowMs: Date.now(),
-    });
-  };
-
-  const handlePointerCancelKartu = () => {
-    seretRef.current = null;
-    setSeret(null);
-  };
+      const idKiri = item.kolom === 'kiri' ? item.idPasangan : targetId;
+      const idKanan = item.kolom === 'kanan' ? item.idPasangan : targetId;
+      dispatch({
+        type: 'COBA_PASANGKAN',
+        idKiri,
+        idKanan,
+        nowMs: Date.now(),
+      });
+    },
+    onKetuk: (item) => {
+      mainkanSuara('klik');
+      dispatch({
+        type: 'PILIH_KARTU',
+        kolom: item.kolom,
+        idPasangan: item.idPasangan,
+        nowMs: Date.now(),
+      });
+    },
+  });
+  const seret = seretJodoh.seretAktif;
 
   const handleToggleJeda = useCallback(() => {
     hentikanSemuaSuara();
@@ -486,7 +392,7 @@ export function JodohkanView({
   const papanTerakhir = state.indeksPapan + 1 >= state.jumlahPapanDimainkan;
   const bisaJeda = state.fase === 'menjawab';
   const kolomAktifPilihan =
-    seret?.bergerak ? seret.kolom : state.pilihanAktif?.kolom ?? null;
+    seret?.bergerak ? seret.item.kolom : state.pilihanAktif?.kolom ?? null;
 
   const timerStyle = {'--timer-pct': `${persenTimer}%`} as CSSProperties;
   const jumlahBaris = Math.max(3, papanAktif.length);
@@ -624,9 +530,9 @@ export function JodohkanView({
                   const nomorKunci = state.pasanganTerkunci.indexOf(idx);
                   const terkunci = nomorKunci !== -1;
                   const sedangDiseret =
-                    seret?.bergerak &&
-                    seret.kolom === 'kiri' &&
-                    seret.idPasangan === idx;
+                    seret !== null &&
+                    seret.item.kolom === 'kiri' &&
+                    seret.item.idPasangan === idx;
                   const terpilih =
                     !terkunci &&
                     state.pilihanAktif?.kolom === 'kiri' &&
@@ -641,14 +547,11 @@ export function JodohkanView({
                   const targetHover =
                     !terkunci &&
                     seret?.bergerak &&
-                    seret.kolom === 'kanan' &&
-                    seret.targetHoverId === idx;
+                    seret.item.kolom === 'kanan' &&
+                    seret.targetHover === idx;
 
                   const gayaSeret: CSSProperties | undefined = sedangDiseret
-                    ? {
-                        transform: `translate3d(${seret.dx}px, ${seret.dy}px, 0) scale(1.03)`,
-                        zIndex: 30,
-                      }
+                    ? gayaTransformSeret(seret.dx, seret.dy)
                     : undefined;
 
                   return (
@@ -666,12 +569,13 @@ export function JodohkanView({
                       style={gayaSeret}
                       data-jodoh-col="kiri"
                       data-jodoh-id={idx}
+                      data-dragging={sedangDiseret ? 'true' : 'false'}
                       data-jodoh-state={
                         terkunci
                           ? 'benar'
                           : salah
                             ? 'salah'
-                            : terpilih || sedangDiseret
+                            : terpilih
                               ? 'terpilih'
                               : 'aktif'
                       }
@@ -680,12 +584,22 @@ export function JodohkanView({
                       disabled={
                         terkunci || state.jeda || state.fase !== 'menjawab'
                       }
-                      onPointerDown={(e) =>
-                        handlePointerDownKartu('kiri', idx, e)
-                      }
-                      onPointerMove={handlePointerMoveKartu}
-                      onPointerUp={handlePointerUpKartu}
-                      onPointerCancel={handlePointerCancelKartu}
+                      onPointerDown={(e) => {
+                        if (
+                          state.fase !== 'menjawab' ||
+                          state.jeda ||
+                          terkunci
+                        ) {
+                          return;
+                        }
+                        seretJodoh.mulaiSeret(
+                          {kolom: 'kiri', idPasangan: idx},
+                          e,
+                        );
+                      }}
+                      onPointerMove={seretJodoh.onPointerMove}
+                      onPointerUp={seretJodoh.onPointerUp}
+                      onPointerCancel={seretJodoh.onPointerCancel}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
@@ -718,9 +632,9 @@ export function JodohkanView({
                   const nomorKunci = state.pasanganTerkunci.indexOf(id);
                   const terkunci = nomorKunci !== -1;
                   const sedangDiseret =
-                    seret?.bergerak &&
-                    seret.kolom === 'kanan' &&
-                    seret.idPasangan === id;
+                    seret !== null &&
+                    seret.item.kolom === 'kanan' &&
+                    seret.item.idPasangan === id;
                   const terpilih =
                     !terkunci &&
                     state.pilihanAktif?.kolom === 'kanan' &&
@@ -735,14 +649,11 @@ export function JodohkanView({
                   const targetHover =
                     !terkunci &&
                     seret?.bergerak &&
-                    seret.kolom === 'kiri' &&
-                    seret.targetHoverId === id;
+                    seret.item.kolom === 'kiri' &&
+                    seret.targetHover === id;
 
                   const gayaSeret: CSSProperties | undefined = sedangDiseret
-                    ? {
-                        transform: `translate3d(${seret.dx}px, ${seret.dy}px, 0) scale(1.03)`,
-                        zIndex: 30,
-                      }
+                    ? gayaTransformSeret(seret.dx, seret.dy)
                     : undefined;
 
                   return (
@@ -760,12 +671,13 @@ export function JodohkanView({
                       style={gayaSeret}
                       data-jodoh-col="kanan"
                       data-jodoh-id={id}
+                      data-dragging={sedangDiseret ? 'true' : 'false'}
                       data-jodoh-state={
                         terkunci
                           ? 'benar'
                           : salah
                             ? 'salah'
-                            : terpilih || sedangDiseret
+                            : terpilih
                               ? 'terpilih'
                               : 'aktif'
                       }
@@ -774,12 +686,22 @@ export function JodohkanView({
                       disabled={
                         terkunci || state.jeda || state.fase !== 'menjawab'
                       }
-                      onPointerDown={(e) =>
-                        handlePointerDownKartu('kanan', id, e)
-                      }
-                      onPointerMove={handlePointerMoveKartu}
-                      onPointerUp={handlePointerUpKartu}
-                      onPointerCancel={handlePointerCancelKartu}
+                      onPointerDown={(e) => {
+                        if (
+                          state.fase !== 'menjawab' ||
+                          state.jeda ||
+                          terkunci
+                        ) {
+                          return;
+                        }
+                        seretJodoh.mulaiSeret(
+                          {kolom: 'kanan', idPasangan: id},
+                          e,
+                        );
+                      }}
+                      onPointerMove={seretJodoh.onPointerMove}
+                      onPointerUp={seretJodoh.onPointerUp}
+                      onPointerCancel={seretJodoh.onPointerCancel}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();

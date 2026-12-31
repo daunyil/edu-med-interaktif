@@ -241,7 +241,12 @@
       ]
     },
     {
-      "id": "s11-kesimpulan",
+      "id": "s11-podium",
+      "tipe": "podium",
+      "judul": "Podium Juara"
+    },
+    {
+      "id": "s12-kesimpulan",
       "tipe": "kesimpulan",
       "judul": "Kesimpulan",
       "poin": [

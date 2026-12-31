@@ -21,11 +21,15 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type PointerEvent as ReactPointerEvent,
 } from 'react';
 import {hentikanSemuaSuara, mainkanSuara} from '../../audio/sfx';
 import type {SlideSusunLinimasa} from '../../data/types';
-import {useStageScale} from '../../ui/StageCanvas';
+import {
+  cariTargetDalamPetaElemen,
+  gayaTransformSeret,
+  titikDiDalamElemen,
+  usePointerDrag,
+} from '../../ui/usePointerDrag';
 import {
   buatStateSusunLinimasaAwal,
   hitungSisaWaktuLinimasaMs,
@@ -40,26 +44,21 @@ interface SusunLinimasaViewProps {
   onStatusBermainBerubah?: (sedangBermain: boolean) => void;
 }
 
-interface SeretKartuLinimasa {
-  pointerId: number;
+interface ItemSeretLinimasa {
   sumber: 'bank' | 'slot';
   kartuId: number;
   asalSlot?: number;
-  startX: number;
-  startY: number;
-  dx: number;
-  dy: number;
-  bergerak: boolean;
-  hoverSlot: number | null;
-  hoverBank: boolean;
 }
+
+type TargetSeretLinimasa =
+  | {jenis: 'slot'; indeksSlot: number}
+  | {jenis: 'bank'};
 
 export function SusunLinimasaView({
   slide,
   kontrol,
   onStatusBermainBerubah,
 }: SusunLinimasaViewProps) {
-  const {scale} = useStageScale();
   const [state, dispatch] = useReducer(
     susunLinimasaReducer,
     slide.papan,
@@ -67,8 +66,6 @@ export function SusunLinimasaView({
   );
   const [sedangUbahTim, setSedangUbahTim] = useState(false);
   const [sisaMsTampil, setSisaMsTampil] = useState(state.timerSisaMs);
-  const [seret, setSeret] = useState<SeretKartuLinimasa | null>(null);
-  const seretRef = useRef<SeretKartuLinimasa | null>(null);
   const slotElMapRef = useRef<Map<number, HTMLButtonElement>>(new Map());
   const bankZoneRef = useRef<HTMLDivElement | null>(null);
   const detikTikTerakhirRef = useRef<number | null>(null);
@@ -168,148 +165,59 @@ export function SusunLinimasaView({
     state.indeksPapan,
   ]);
 
-  const cariSlotDiTitik = useCallback(
-    (clientX: number, clientY: number): number | null => {
-      const toleransi = 14;
-      for (const [idx, el] of slotElMapRef.current.entries()) {
-        const rect = el.getBoundingClientRect();
-        if (
-          clientX >= rect.left - toleransi &&
-          clientX <= rect.right + toleransi &&
-          clientY >= rect.top - toleransi &&
-          clientY <= rect.bottom + toleransi
-        ) {
-          return idx;
-        }
+  const seretLinimasa = usePointerDrag<ItemSeretLinimasa, TargetSeretLinimasa>({
+    ambangGerakPx: 14,
+    toleransiDropPx: 14,
+    cariTarget: (item, clientX, clientY, toleransi) => {
+      const slotIdx = cariTargetDalamPetaElemen(
+        slotElMapRef.current,
+        clientX,
+        clientY,
+        toleransi,
+      );
+      if (slotIdx !== null) {
+        return {jenis: 'slot', indeksSlot: slotIdx};
+      }
+      if (
+        item.sumber === 'slot' &&
+        titikDiDalamElemen(bankZoneRef.current, clientX, clientY, 0)
+      ) {
+        return {jenis: 'bank'};
       }
       return null;
     },
-    [],
-  );
-
-  const diDalamBank = useCallback(
-    (clientX: number, clientY: number): boolean => {
-      const el = bankZoneRef.current;
-      if (!el) {
-        return false;
+    onLepas: (item, target) => {
+      if (!target) {
+        return;
       }
-      const rect = el.getBoundingClientRect();
-      return (
-        clientX >= rect.left &&
-        clientX <= rect.right &&
-        clientY >= rect.top &&
-        clientY <= rect.bottom
-      );
-    },
-    [],
-  );
-
-  const handlePointerDownKartu = (
-    sumber: 'bank' | 'slot',
-    kartuId: number,
-    event: ReactPointerEvent<HTMLButtonElement>,
-    asalSlot?: number,
-  ) => {
-    if (state.fase !== 'menjawab' || state.jeda) {
-      return;
-    }
-    event.currentTarget.setPointerCapture(event.pointerId);
-    const baru: SeretKartuLinimasa = {
-      pointerId: event.pointerId,
-      sumber,
-      kartuId,
-      asalSlot,
-      startX: event.clientX,
-      startY: event.clientY,
-      dx: 0,
-      dy: 0,
-      bergerak: false,
-      hoverSlot: null,
-      hoverBank: false,
-    };
-    seretRef.current = baru;
-    setSeret(baru);
-  };
-
-  const handlePointerMoveKartu = (
-    event: ReactPointerEvent<HTMLButtonElement>,
-  ) => {
-    const aktif = seretRef.current;
-    if (!aktif || aktif.pointerId !== event.pointerId) {
-      return;
-    }
-    const dx = (event.clientX - aktif.startX) / (scale || 1);
-    const dy = (event.clientY - aktif.startY) / (scale || 1);
-    const bergerak = aktif.bergerak || Math.hypot(dx, dy) >= 12;
-    const hoverSlot = bergerak
-      ? cariSlotDiTitik(event.clientX, event.clientY)
-      : null;
-    const hoverBank =
-      bergerak && aktif.sumber === 'slot' && hoverSlot === null
-        ? diDalamBank(event.clientX, event.clientY)
-        : false;
-
-    const lanjut: SeretKartuLinimasa = {
-      ...aktif,
-      dx,
-      dy,
-      bergerak,
-      hoverSlot,
-      hoverBank,
-    };
-    seretRef.current = lanjut;
-    setSeret(lanjut);
-  };
-
-  const handlePointerUpKartu = (
-    event: ReactPointerEvent<HTMLButtonElement>,
-  ) => {
-    const aktif = seretRef.current;
-    if (!aktif || aktif.pointerId !== event.pointerId) {
-      return;
-    }
-    seretRef.current = null;
-    setSeret(null);
-
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-
-    if (aktif.bergerak) {
-      const targetSlot = cariSlotDiTitik(event.clientX, event.clientY);
-      if (targetSlot !== null) {
+      if (target.jenis === 'slot') {
         mainkanSuara('klik');
         dispatch({
           type: 'TEMPATKAN_KE_SLOT',
-          kartuId: aktif.kartuId,
-          indeksSlot: targetSlot,
+          kartuId: item.kartuId,
+          indeksSlot: target.indeksSlot,
         });
         return;
       }
       if (
-        aktif.sumber === 'slot' &&
-        aktif.asalSlot !== undefined &&
-        diDalamBank(event.clientX, event.clientY)
+        target.jenis === 'bank' &&
+        item.sumber === 'slot' &&
+        item.asalSlot !== undefined
       ) {
         mainkanSuara('klik');
-        dispatch({type: 'KEMBALIKAN_KE_BANK', indeksSlot: aktif.asalSlot});
+        dispatch({type: 'KEMBALIKAN_KE_BANK', indeksSlot: item.asalSlot});
       }
-      return;
-    }
-
-    // Ketukan singkat -> ketuk-lalu-ketuk
-    mainkanSuara('klik');
-    if (aktif.sumber === 'bank') {
-      dispatch({type: 'PILIH_KARTU_BANK', kartuId: aktif.kartuId});
-    } else if (aktif.asalSlot !== undefined) {
-      dispatch({type: 'PILIH_SLOT', indeksSlot: aktif.asalSlot});
-    }
-  };
-
-  const handlePointerCancelKartu = () => {
-    seretRef.current = null;
-    setSeret(null);
-  };
+    },
+    onKetuk: (item) => {
+      mainkanSuara('klik');
+      if (item.sumber === 'bank') {
+        dispatch({type: 'PILIH_KARTU_BANK', kartuId: item.kartuId});
+      } else if (item.asalSlot !== undefined) {
+        dispatch({type: 'PILIH_SLOT', indeksSlot: item.asalSlot});
+      }
+    },
+  });
+  const seret = seretLinimasa.seretAktif;
 
   const handleKetukSlotKosong = (indeksSlot: number) => {
     if (state.fase !== 'menjawab' || state.jeda) {
@@ -630,11 +538,13 @@ export function SusunLinimasaView({
                   state.pilihanAktif?.sumber === 'slot' &&
                   state.pilihanAktif.indeksSlot === idx;
                 const sedangDiseret =
-                  seret?.bergerak &&
-                  seret.sumber === 'slot' &&
-                  seret.asalSlot === idx;
+                  seret !== null &&
+                  seret.item.sumber === 'slot' &&
+                  seret.item.asalSlot === idx;
                 const targetHover =
-                  seret?.bergerak && seret.hoverSlot === idx;
+                  seret?.bergerak &&
+                  seret.targetHover?.jenis === 'slot' &&
+                  seret.targetHover.indeksSlot === idx;
 
                 const statusSlot:
                   | 'kosong'
@@ -646,17 +556,14 @@ export function SusunLinimasaView({
                     ? hasilSlot.benar
                       ? 'benar'
                       : 'salah'
-                    : terpilih || sedangDiseret
+                    : terpilih
                       ? 'terpilih'
                       : kartu !== null
                         ? 'terisi'
                         : 'kosong';
 
                 const gayaSeret: CSSProperties | undefined = sedangDiseret
-                  ? {
-                      transform: `translate3d(${seret.dx}px, ${seret.dy}px, 0) scale(1.03)`,
-                      zIndex: 30,
-                    }
+                  ? gayaTransformSeret(seret.dx, seret.dy)
                   : undefined;
 
                 return (
@@ -681,6 +588,7 @@ export function SusunLinimasaView({
                       className="linimasa-slot-card"
                       style={gayaSeret}
                       data-slot-idx={idx}
+                      data-dragging={sedangDiseret ? 'true' : 'false'}
                       data-slot-state={statusSlot}
                       data-target-ready={adaPilihan ? 'true' : 'false'}
                       data-drop-hover={targetHover ? 'true' : 'false'}
@@ -691,19 +599,27 @@ export function SusunLinimasaView({
                           : `Slot urutan ${idx + 1} kosong`
                       }
                       onPointerDown={(e) => {
-                        if (kartu !== null) {
-                          handlePointerDownKartu('slot', kartu.id, e, idx);
+                        if (
+                          state.fase !== 'menjawab' ||
+                          state.jeda ||
+                          kartu === null
+                        ) {
+                          return;
                         }
+                        seretLinimasa.mulaiSeret(
+                          {sumber: 'slot', kartuId: kartu.id, asalSlot: idx},
+                          e,
+                        );
                       }}
-                      onPointerMove={handlePointerMoveKartu}
+                      onPointerMove={seretLinimasa.onPointerMove}
                       onPointerUp={(e) => {
-                        if (seretRef.current) {
-                          handlePointerUpKartu(e);
+                        if (seretLinimasa.sesiSeretRef.current) {
+                          seretLinimasa.onPointerUp(e);
                         } else {
                           handleKetukSlotKosong(idx);
                         }
                       }}
-                      onPointerCancel={handlePointerCancelKartu}
+                      onPointerCancel={seretLinimasa.onPointerCancel}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
@@ -775,10 +691,14 @@ export function SusunLinimasaView({
 
             {/* ZONA BAWAH: Bank Kartu Peristiwa (fase menjawab) ATAU Ringkasan Hasil (fase buka) */}
             {state.fase === 'menjawab' ? (
-              <div
+                <div
                 ref={bankZoneRef}
                 className="linimasa-bank-zone"
-                data-drop-hover={seret?.hoverBank ? 'true' : 'false'}
+                data-drop-hover={
+                  seret?.bergerak && seret.targetHover?.jenis === 'bank'
+                    ? 'true'
+                    : 'false'
+                }
               >
                 <div
                   className="linimasa-bank-cards"
@@ -799,14 +719,11 @@ export function SusunLinimasaView({
                         state.pilihanAktif?.sumber === 'bank' &&
                         state.pilihanAktif.kartuId === kartuId;
                       const sedangDiseret =
-                        seret?.bergerak &&
-                        seret.sumber === 'bank' &&
-                        seret.kartuId === kartuId;
+                        seret !== null &&
+                        seret.item.sumber === 'bank' &&
+                        seret.item.kartuId === kartuId;
                       const gayaSeret: CSSProperties | undefined = sedangDiseret
-                        ? {
-                            transform: `translate3d(${seret.dx}px, ${seret.dy}px, 0) scale(1.03)`,
-                            zIndex: 30,
-                          }
+                        ? gayaTransformSeret(seret.dx, seret.dy)
                         : undefined;
 
                       return (
@@ -816,16 +733,21 @@ export function SusunLinimasaView({
                           className="pid-btn linimasa-bank-card"
                           style={gayaSeret}
                           data-bank-id={kartuId}
-                          data-selected={
-                            terpilih || sedangDiseret ? 'true' : 'false'
-                          }
+                          data-dragging={sedangDiseret ? 'true' : 'false'}
+                          data-selected={terpilih ? 'true' : 'false'}
                           disabled={state.jeda}
-                          onPointerDown={(e) =>
-                            handlePointerDownKartu('bank', kartuId, e)
-                          }
-                          onPointerMove={handlePointerMoveKartu}
-                          onPointerUp={handlePointerUpKartu}
-                          onPointerCancel={handlePointerCancelKartu}
+                          onPointerDown={(e) => {
+                            if (state.fase !== 'menjawab' || state.jeda) {
+                              return;
+                            }
+                            seretLinimasa.mulaiSeret(
+                              {sumber: 'bank', kartuId},
+                              e,
+                            );
+                          }}
+                          onPointerMove={seretLinimasa.onPointerMove}
+                          onPointerUp={seretLinimasa.onPointerUp}
+                          onPointerCancel={seretLinimasa.onPointerCancel}
                           onKeyDown={(e) => {
                             if (e.key === 'Enter' || e.key === ' ') {
                               e.preventDefault();

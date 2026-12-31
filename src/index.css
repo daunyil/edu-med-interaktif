@@ -396,8 +396,10 @@ body,
 }
 
 .drag-card[data-dragging='true'] {
-  z-index: 20;
+  z-index: 30;
   opacity: 0.94;
+  transition: none;
+  cursor: grabbing;
 }
 
 .drop-target {
@@ -663,6 +665,12 @@ body,
   border-color: var(--arena-accent);
   color: var(--arena-accent);
   background-color: rgba(242, 183, 5, 0.14);
+}
+
+.stage-surface[data-theme='arena'] .dock-next-btn[data-tone='primary'] {
+  background-color: var(--arena-accent);
+  border-color: var(--arena-accent);
+  color: var(--materi-text);
 }
 
 .stage-surface[data-theme='arena'] .dock-next-btn[data-tone='flat'] {
@@ -2607,6 +2615,7 @@ body,
 }
 
 .linimasa-bank-card {
+  position: relative;
   width: 100%;
   min-height: 128px;
   padding: var(--space-24);
@@ -2627,6 +2636,23 @@ body,
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+}
+
+/* Efek gerak seret seragam dengan Uji PID (mulus 1:1 tanpa lag transisi, solid, di lapisan atas) */
+.jodohkan-card[data-dragging='true'],
+.linimasa-bank-card[data-dragging='true'],
+.linimasa-slot-card[data-dragging='true'] {
+  position: relative;
+  z-index: 30;
+  opacity: 0.94;
+  transition: none;
+  cursor: grabbing;
+  background-color: var(--arena-surface);
+  background-image: var(--arena-surface-sheen);
+  border-style: solid;
+  border-color: var(--arena-accent);
+  outline: var(--border-4) solid var(--arena-accent);
+  outline-offset: var(--border-2);
 }
 
 .linimasa-bank-card[data-selected='true'] {
@@ -2663,5 +2689,511 @@ body,
   padding: var(--space-24) var(--space-48);
   font-size: var(--text-body);
 }
+
+
+/* =========================================================
+   Tahap 2C — SlidePodium Mode Arena, Animasi 3→2→1, & Konfeti
+   ========================================================= */
+
+.podium-empty-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.podium-empty-card {
+  width: 100%;
+  max-width: 1120px;
+  padding: var(--space-64);
+  border-radius: var(--radius-card);
+  background-color: var(--arena-surface);
+  background-image: var(--arena-surface-sheen);
+  border: var(--border-4) solid var(--arena-border-glass);
+  box-shadow: var(--shadow-card-arena);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-32);
+}
+
+.podium-empty-icon {
+  width: 128px;
+  height: 128px;
+  border-radius: var(--radius-full);
+  background-color: rgba(242, 183, 5, 0.16);
+  border: var(--border-4) solid var(--arena-accent);
+  color: var(--arena-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.podium-empty-title {
+  color: var(--arena-text);
+}
+
+.podium-empty-desc {
+  max-width: 860px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.podium-start-btn {
+  min-height: 112px;
+  padding: var(--space-32) var(--space-64);
+  font-size: var(--text-h2);
+}
+
+/* Panggung Podium Terisi */
+.podium-arena {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-24);
+}
+
+/* Konfeti ringan (hanya transform & opacity, selesai ~3 detik) */
+.podium-confetti-layer {
+  position: absolute;
+  inset: -48px -64px 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 5;
+}
+
+@keyframes podium-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -32px, 0) rotate(0deg);
+  }
+  12% {
+    opacity: 0.95;
+  }
+  82% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--cf-drift, 40px), 860px, 0)
+      rotate(var(--cf-rot, 360deg));
+  }
+}
+
+.podium-confetti-piece {
+  position: absolute;
+  top: 0;
+  left: var(--cf-x, 50%);
+  width: 18px;
+  height: 28px;
+  border-radius: 4px;
+  background-color: var(--cf-bg, var(--podium-gold));
+  opacity: 0;
+  animation: podium-confetti-fall var(--cf-dur, 2700ms)
+    cubic-bezier(0.2, 0.6, 0.35, 1) var(--cf-delay, 0ms) 1 forwards;
+}
+
+/* Judul Juara Hari Ini */
+.podium-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-24);
+  flex-shrink: 0;
+}
+
+.podium-title-icon {
+  color: var(--arena-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.podium-title {
+  color: var(--arena-text);
+  text-align: center;
+}
+
+/* Panggung 3 Tangga Podium */
+.podium-stage {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--space-32);
+  padding: 0 var(--space-32);
+}
+
+@keyframes podium-rise {
+  from {
+    opacity: 0;
+    transform: translateY(72px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.podium-step {
+  position: relative;
+  flex: 1;
+  max-width: 480px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-16);
+}
+
+.podium-stage[data-steps='2'] .podium-step {
+  max-width: 560px;
+}
+
+.podium-stage[data-steps='1'] .podium-step {
+  max-width: 680px;
+}
+
+/* Urutan naik 3 → 2 → 1 */
+.podium-step[data-rank='3'] {
+  animation: podium-rise 500ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+}
+
+.podium-step[data-rank='2'] {
+  animation: podium-rise 500ms cubic-bezier(0.22, 1, 0.36, 1) 460ms both;
+}
+
+.podium-step[data-rank='1'] {
+  animation: podium-rise 560ms cubic-bezier(0.22, 1, 0.36, 1) 840ms both;
+}
+
+.podium-stage[data-steps='2'] .podium-step[data-rank='2'] {
+  animation-delay: 120ms;
+}
+
+.podium-stage[data-steps='2'] .podium-step[data-rank='1'] {
+  animation-delay: 520ms;
+}
+
+.podium-stage[data-steps='1'] .podium-step[data-rank='1'] {
+  animation-delay: 120ms;
+}
+
+/* Sorotan lembut untuk Juara 1 (luas agar tanpa garis tepi) */
+.podium-spotlight {
+  position: absolute;
+  inset: -112px -80px 0;
+  background: radial-gradient(
+    ellipse 55% 50% at 50% 42%,
+    rgba(242, 183, 5, 0.3) 0%,
+    rgba(242, 183, 5, 0.1) 42%,
+    rgba(242, 183, 5, 0) 72%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.podium-step-teams {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.podium-crown {
+  color: var(--podium-gold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.podium-team-entry {
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-16);
+  padding: var(--space-8) var(--space-24);
+  border-radius: var(--radius-btn);
+  background-color: var(--arena-surface);
+  border: var(--border-2) solid var(--arena-border-glass);
+  box-shadow: var(--shadow-btn-arena);
+}
+
+.podium-step[data-rank='1'] .podium-team-entry {
+  border-color: var(--podium-gold);
+}
+
+.podium-team-dot {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  color: var(--arena-text);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-caption);
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: var(--border-2) solid rgba(255, 255, 255, 0.35);
+}
+
+.podium-team-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-body);
+  line-height: 1.15;
+  color: var(--arena-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.podium-step[data-shared='true'] .podium-team-name,
+.podium-arena[data-dense='true'] .podium-team-name {
+  font-size: var(--text-caption);
+}
+
+.podium-shared-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px var(--space-16);
+  border-radius: var(--radius-btn);
+  background-color: rgba(242, 183, 5, 0.2);
+  border: var(--border-2) solid var(--podium-gold);
+  color: var(--podium-gold);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-caption);
+  line-height: 1.1;
+}
+
+/* Blok Tangga Emas / Perak / Perunggu */
+.podium-pedestal {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  border-radius: var(--radius-card) var(--radius-card) var(--radius-btn)
+    var(--radius-btn);
+  background-image: var(--btn-sheen);
+  border: var(--border-4) solid rgba(255, 255, 255, 0.36);
+  border-bottom: var(--border-8) solid var(--btn-lip-arena);
+  box-shadow: var(--shadow-card-arena);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  padding: var(--space-16) var(--space-24);
+  color: var(--materi-text);
+}
+
+.podium-step[data-rank='1'] .podium-pedestal {
+  height: 368px;
+  background-color: var(--podium-gold);
+  border-bottom-color: var(--podium-gold-edge);
+}
+
+.podium-step[data-rank='2'] .podium-pedestal {
+  height: 280px;
+  background-color: var(--podium-silver);
+  border-bottom-color: var(--podium-silver-edge);
+}
+
+.podium-step[data-rank='3'] .podium-pedestal {
+  height: 216px;
+  background-color: var(--podium-bronze);
+  border-bottom-color: var(--podium-bronze-edge);
+}
+
+/* Mode padat saat ada baris peringkat 4–6 atau kartu penghargaan */
+.podium-arena[data-dense='true'] .podium-step[data-rank='1'] .podium-pedestal {
+  height: 216px;
+}
+
+.podium-arena[data-dense='true'] .podium-step[data-rank='2'] .podium-pedestal {
+  height: 168px;
+}
+
+.podium-arena[data-dense='true'] .podium-step[data-rank='3'] .podium-pedestal {
+  height: 132px;
+}
+
+.podium-rank-num {
+  font-size: var(--text-display);
+  line-height: 0.95;
+  color: var(--materi-text);
+}
+
+.podium-arena[data-dense='true'] .podium-rank-num {
+  font-size: var(--text-h1);
+  line-height: 1;
+}
+
+.podium-rank-score {
+  font-size: var(--text-body);
+  line-height: 1.1;
+  color: var(--materi-text);
+}
+
+.podium-arena[data-dense='true'] .podium-rank-score {
+  font-size: var(--text-caption);
+}
+
+/* Baris Peringkat 4–6 (rapi & terbaca >= 32px) */
+.podium-others-row {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: var(--space-24);
+  flex-shrink: 0;
+}
+
+.podium-other-pill {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  min-height: 76px;
+  padding: var(--space-16) var(--space-24);
+  border-radius: var(--radius-btn);
+  background-color: var(--arena-surface-glass);
+  border: var(--border-2) solid var(--arena-border-glass);
+}
+
+.podium-other-rank {
+  font-size: var(--text-caption);
+  color: var(--arena-accent);
+  flex: none;
+}
+
+.podium-other-dot {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--arena-text);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-caption);
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.podium-other-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-caption);
+  line-height: 1.15;
+  color: var(--arena-text);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.podium-other-score {
+  font-size: var(--text-caption);
+  color: var(--arena-accent);
+  flex: none;
+}
+
+/* Baris Penghargaan Khusus (maks 3 kartu) */
+.podium-awards-row {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: var(--space-24);
+  flex-shrink: 0;
+}
+
+.podium-award-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-8);
+  padding: var(--space-16) var(--space-24);
+  border-radius: var(--radius-card);
+  background-color: var(--arena-surface);
+  background-image: var(--arena-surface-sheen);
+  border: var(--border-4) solid var(--arena-accent);
+  box-shadow: var(--shadow-card-arena);
+  min-width: 0;
+}
+
+.podium-award-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  color: var(--arena-accent);
+}
+
+.podium-award-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.podium-award-label {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-caption);
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.podium-award-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  min-width: 0;
+}
+
+.podium-award-winners {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--text-caption);
+  line-height: 1.2;
+  color: var(--arena-text);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.podium-award-metric {
+  flex: none;
+  padding: 4px var(--space-16);
+  border-radius: var(--radius-btn);
+  background-color: var(--arena-accent);
+  color: var(--materi-text);
+  font-size: var(--text-caption);
+  line-height: 1.15;
+}
+
 
 

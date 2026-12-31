@@ -1,8 +1,10 @@
 import type {ReactElement} from 'react';
 import type {Pertemuan, Slide} from '../data/types';
+import type {TimState} from '../games/logic/teams';
 import {JodohkanView} from '../games/views/JodohkanView';
 import {KuisPgView} from '../games/views/KuisPgView';
 import type {KontrolGuruArena} from '../games/views/SiapMainView';
+import {SlidePodium} from '../games/views/SlidePodium';
 import {SusunLinimasaView} from '../games/views/SusunLinimasaView';
 import {SlideJudul} from './SlideJudul';
 import {SlideKesimpulan} from './SlideKesimpulan';
@@ -13,6 +15,9 @@ import {SlideMedia} from './SlideMedia';
 export interface OpsiRenderSlide {
   kontrolArena?: KontrolGuruArena;
   onStatusBermainBerubah?: (sedangBermain: boolean) => void;
+  timSesi?: readonly TimState[];
+  kurangiGerak?: boolean;
+  onKeGamePertama?: () => void;
 }
 
 export function renderSlide(
@@ -77,16 +82,28 @@ export function renderSlide(
           onStatusBermainBerubah={opsi.onStatusBermainBerubah}
         />
       );
+    case 'podium':
+      return (
+        <SlidePodium
+          slide={slide}
+          timSesi={opsi?.timSesi ?? []}
+          kurangiGerak={opsi?.kurangiGerak ?? false}
+          onKeGamePertama={opsi?.onKeGamePertama}
+        />
+      );
     case 'kesimpulan':
       return <SlideKesimpulan slide={slide} />;
-    default:
+    default: {
+      const judulFallback =
+        (slide as {judul?: string}).judul ?? 'Slide Tidak Dikenal';
       return (
-        <article className="slide-materi" aria-label={slide.judul}>
-          <h1 className="t-h1 t-h1-accent">{slide.judul}</h1>
+        <article className="slide-materi" aria-label={judulFallback}>
+          <h1 className="t-h1 t-h1-accent">{judulFallback}</h1>
           <p className="materi-body">
-            Tipe slide ini akan diaktifkan pada tahap berikutnya.
+            Tipe slide ini belum dikenali oleh aplikasi.
           </p>
         </article>
       );
+    }
   }
 }

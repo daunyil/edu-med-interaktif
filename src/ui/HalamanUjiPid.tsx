@@ -24,7 +24,6 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
-  type PointerEvent,
 } from 'react';
 import {
   hentikanSemuaSuara,
@@ -39,13 +38,13 @@ import {
   type CatatanUjiPid,
 } from '../data/storage';
 import {Dialog} from './Dialog';
-import {
-  INITIAL_DRAG_STATE,
-  dragTestReducer,
-  isPointInsideRect,
-} from './dragState';
+import {INITIAL_DRAG_STATE, dragTestReducer} from './dragState';
 import {useStageScale, type TemaPanggung} from './StageCanvas';
-import {clientDeltaToStageDelta} from './stageScale';
+import {
+  gayaTransformSeret,
+  titikDiDalamElemen,
+  usePointerDrag,
+} from './usePointerDrag';
 
 interface PesanDialog {
   judul: string;
@@ -99,17 +98,12 @@ export function HalamanUjiPid({
   const [tekanGandaDiabaikan, setTekanGandaDiabaikan] = useState(0);
   const timerKunciRef = useRef<number | null>(null);
 
-  // 2. Uji Seret & Ketuk-lalu-Ketuk
+  // 2. Uji Seret & Ketuk-lalu-Ketuk (memakai hook bersama usePointerDrag)
   const [dragState, dispatchDrag] = useReducer(
     dragTestReducer,
     INITIAL_DRAG_STATE,
   );
   const targetRef = useRef<HTMLButtonElement | null>(null);
-  const dragOriginRef = useRef<{
-    pointerId: number;
-    startX: number;
-    startY: number;
-  } | null>(null);
 
   // 3. Uji Suara Web Audio & Bisu
   const [umpanSuara, setUmpanSuara] = useState<UmpanSuara>({
@@ -247,73 +241,45 @@ export function HalamanUjiPid({
     }, 1200);
   };
 
-  const handlePointerDownKartu = (event: PointerEvent<HTMLButtonElement>) => {
-    if (dragState.status === 'terpasang') {
-      return;
-    }
-    event.currentTarget.setPointerCapture(event.pointerId);
-    dragOriginRef.current = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-    };
-    dispatchDrag({type: 'MULAI_SERET'});
-  };
-
-  const handlePointerMoveKartu = (event: PointerEvent<HTMLButtonElement>) => {
-    const origin = dragOriginRef.current;
-    if (!origin || origin.pointerId !== event.pointerId) {
-      return;
-    }
-    const delta = clientDeltaToStageDelta(
-      event.clientX - origin.startX,
-      event.clientY - origin.startY,
-      scale,
-    );
-    dispatchDrag({type: 'GESER_SERET', offsetX: delta.x, offsetY: delta.y});
-  };
-
-  const selesaiSeretKartu = (
-    event: PointerEvent<HTMLButtonElement>,
-    dibatalkan: boolean,
-  ) => {
-    const origin = dragOriginRef.current;
-    if (!origin || origin.pointerId !== event.pointerId) {
-      return;
-    }
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-    dragOriginRef.current = null;
-
-    if (dibatalkan) {
+  const seretUji = usePointerDrag<'kartu', 'target'>({
+    ambangGerakPx: 14,
+    toleransiDropPx: 12,
+    cariTarget: (_item, clientX, clientY, toleransi) =>
+      titikDiDalamElemen(targetRef.current, clientX, clientY, toleransi)
+        ? 'target'
+        : null,
+    onMulai: () => {
+      dispatchDrag({type: 'MULAI_SERET'});
+    },
+    onGeser: (dx, dy) => {
+      dispatchDrag({type: 'GESER_SERET', offsetX: dx, offsetY: dy});
+    },
+    onKetuk: (_item, target) => {
+      const kenaTarget = target !== null;
+      const sebelumnyaDipilih = dragState.sebelumSeret === 'dipilih';
+      dispatchDrag({type: 'LEPAS_SERET', kenaTarget, jarakPiksel: 0});
+      if (kenaTarget) {
+        putarDanTandai('benar', 'Seret terpasang ✓');
+      } else {
+        putarDanTandai(
+          'klik',
+          sebelumnyaDipilih ? 'Batal pilih kartu' : 'Kartu dipilih',
+        );
+      }
+    },
+    onLepas: (_item, target, jarakPiksel) => {
+      const kenaTarget = target !== null;
+      dispatchDrag({type: 'LEPAS_SERET', kenaTarget, jarakPiksel});
+      if (kenaTarget) {
+        putarDanTandai('benar', 'Seret terpasang ✓');
+      } else {
+        putarDanTandai('salah', 'Di luar kotak target');
+      }
+    },
+    onBatal: () => {
       dispatchDrag({type: 'LEPAS_SERET', kenaTarget: false, jarakPiksel: 100});
-      return;
-    }
-
-    const jarakPiksel = Math.hypot(
-      event.clientX - origin.startX,
-      event.clientY - origin.startY,
-    );
-    const targetRect = targetRef.current?.getBoundingClientRect();
-    const kenaTarget = targetRect
-      ? isPointInsideRect(event.clientX, event.clientY, targetRect)
-      : false;
-
-    const sebelumnyaDipilih = dragState.sebelumSeret === 'dipilih';
-    dispatchDrag({type: 'LEPAS_SERET', kenaTarget, jarakPiksel});
-
-    if (kenaTarget) {
-      putarDanTandai('benar', 'Seret terpasang ✓');
-    } else if (jarakPiksel <= 14) {
-      putarDanTandai(
-        'klik',
-        sebelumnyaDipilih ? 'Batal pilih kartu' : 'Kartu dipilih',
-      );
-    } else {
-      putarDanTandai('salah', 'Di luar kotak target');
-    }
-  };
+    },
+  });
 
   const handleKeyDownKartu = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -614,15 +580,22 @@ export function HalamanUjiPid({
                 aria-pressed={dragState.status === 'dipilih'}
                 style={
                   dragState.status === 'diseret'
-                    ? {
-                        transform: `translate3d(${dragState.offsetX}px, ${dragState.offsetY}px, 0)`,
-                      }
+                    ? gayaTransformSeret(
+                        dragState.offsetX,
+                        dragState.offsetY,
+                        false,
+                      )
                     : undefined
                 }
-                onPointerDown={handlePointerDownKartu}
-                onPointerMove={handlePointerMoveKartu}
-                onPointerUp={(e) => selesaiSeretKartu(e, false)}
-                onPointerCancel={(e) => selesaiSeretKartu(e, true)}
+                onPointerDown={(e) => {
+                  if (dragState.status === 'terpasang') {
+                    return;
+                  }
+                  seretUji.mulaiSeret('kartu', e);
+                }}
+                onPointerMove={seretUji.onPointerMove}
+                onPointerUp={seretUji.onPointerUp}
+                onPointerCancel={seretUji.onPointerCancel}
                 onKeyDown={handleKeyDownKartu}
               >
                 <Move size={32} strokeWidth={3} aria-hidden="true" />

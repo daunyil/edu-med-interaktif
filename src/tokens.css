@@ -106,6 +106,14 @@
   --refleksi-bg: #fff8e1;
   --refleksi-label: #9a4700;
 
+  /* Token turunan podium juara (emas, perak, perunggu — kontras tinggi >= 6.5:1 dengan teks gelap) */
+  --podium-gold: #f2b705;
+  --podium-gold-edge: #b98200;
+  --podium-silver: #cfd9e8;
+  --podium-silver-edge: #8395b2;
+  --podium-bronze: #df9451;
+  --podium-bronze-edge: #9c5920;
+
   /* Durasi gerak */
   --dur-press: 120ms;
   --dur-slide: 300ms;

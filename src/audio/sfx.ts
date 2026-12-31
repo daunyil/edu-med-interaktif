@@ -4,7 +4,8 @@ export type JenisSuara =
   | 'tik'
   | 'benar'
   | 'salah'
-  | 'streak';
+  | 'streak'
+  | 'juara';
 
 export interface HasilSuara {
   dimainkan: boolean;
@@ -44,6 +45,16 @@ const POLA_SUARA: Record<JenisSuara, Nada[]> = {
     {freq: 880, durasi: 0.09, jeda: 0.07, gelombang: 'triangle', volume: 0.15},
     {freq: 1174.66, durasi: 0.11, jeda: 0.14, gelombang: 'sine', volume: 0.16},
     {freq: 1567.98, durasi: 0.22, jeda: 0.21, gelombang: 'sine', volume: 0.15},
+  ],
+  juara: [
+    {freq: 523.25, durasi: 0.12, jeda: 0, gelombang: 'triangle', volume: 0.16},
+    {freq: 659.25, durasi: 0.12, jeda: 0.1, gelombang: 'triangle', volume: 0.16},
+    {freq: 783.99, durasi: 0.14, jeda: 0.2, gelombang: 'triangle', volume: 0.17},
+    {freq: 1046.5, durasi: 0.22, jeda: 0.32, gelombang: 'triangle', volume: 0.18},
+    {freq: 783.99, durasi: 0.12, jeda: 0.56, gelombang: 'triangle', volume: 0.15},
+    {freq: 1046.5, durasi: 0.48, jeda: 0.68, gelombang: 'sine', volume: 0.18},
+    {freq: 1318.51, durasi: 0.48, jeda: 0.68, gelombang: 'sine', volume: 0.13},
+    {freq: 1567.98, durasi: 0.48, jeda: 0.68, gelombang: 'sine', volume: 0.1},
   ],
 };
 
