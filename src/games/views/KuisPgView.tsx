@@ -2,9 +2,7 @@ import {
   Check,
   ChevronRight,
   HelpCircle,
-  List,
-  Maximize2,
-  Minimize2,
+  Menu,
   Pause,
   Play,
   RotateCcw,
@@ -38,9 +36,7 @@ export interface KontrolGuruArena {
   bisu: boolean;
   onToggleBisu: () => void;
   kurangiGerak: boolean;
-  layarPenuh: boolean;
-  onToggleLayarPenuh: () => void;
-  onBukaDaftarSlide: () => void;
+  onBukaMenuGuru: () => void;
   onBukaPanduan: () => void;
   onLanjutSlideBerikutnya: () => void;
   bisaLanjutSlide: boolean;
@@ -414,11 +410,11 @@ export function KuisPgView({
 
           <button
             type="button"
-            className="pid-btn arena-icon-btn"
+            className="pid-btn corner-icon-btn"
             data-variant={kontrol.bisu ? 'aksen' : 'ghost'}
             aria-label={kontrol.bisu ? 'Aktifkan suara' : 'Bisu'}
             aria-pressed={kontrol.bisu}
-            title={kontrol.bisu ? 'Suara bisu' : 'Bisu'}
+            title={kontrol.bisu ? 'Suara bisu — ketuk untuk menyalakan' : 'Bisu'}
             onClick={kontrol.onToggleBisu}
           >
             {kontrol.bisu ? (
@@ -430,21 +426,10 @@ export function KuisPgView({
 
           <button
             type="button"
-            className="pid-btn arena-icon-btn"
+            className="pid-btn corner-icon-btn"
             data-variant="ghost"
-            aria-label="Daftar Slide"
-            title="Daftar Slide"
-            onClick={kontrol.onBukaDaftarSlide}
-          >
-            <List size={36} strokeWidth={2.75} aria-hidden="true" />
-          </button>
-
-          <button
-            type="button"
-            className="pid-btn arena-icon-btn"
-            data-variant="ghost"
-            aria-label="Panduan"
-            title="Panduan"
+            aria-label="Panduan Penggunaan"
+            title="Panduan Penggunaan"
             onClick={kontrol.onBukaPanduan}
           >
             <HelpCircle size={36} strokeWidth={2.75} aria-hidden="true" />
@@ -452,18 +437,13 @@ export function KuisPgView({
 
           <button
             type="button"
-            className="pid-btn arena-icon-btn"
-            data-variant={kontrol.layarPenuh ? 'aksen' : 'ghost'}
-            aria-label={kontrol.layarPenuh ? 'Keluar layar penuh' : 'Layar Penuh'}
-            aria-pressed={kontrol.layarPenuh}
-            title="Layar Penuh"
-            onClick={kontrol.onToggleLayarPenuh}
+            className="pid-btn corner-icon-btn"
+            data-variant="ghost"
+            aria-label="Menu Guru"
+            title="Menu Guru (Daftar Slide & Pengaturan)"
+            onClick={kontrol.onBukaMenuGuru}
           >
-            {kontrol.layarPenuh ? (
-              <Minimize2 size={36} strokeWidth={2.75} aria-hidden="true" />
-            ) : (
-              <Maximize2 size={36} strokeWidth={2.75} aria-hidden="true" />
-            )}
+            <Menu size={36} strokeWidth={2.75} aria-hidden="true" />
           </button>
         </div>
       </header>

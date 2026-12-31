@@ -499,7 +499,7 @@ body,
 }
 
 .dialog-box[data-size='lebar'] {
-  max-width: 1472px;
+  max-width: 1600px;
   padding: var(--space-32) var(--space-48);
   gap: var(--space-24);
 }
@@ -530,18 +530,64 @@ body,
    Tahap 1A — Pemutar Slide Mode Materi
    ========================================================= */
 
-.player-topbar {
+.player-shell {
+  flex: 1;
+  min-height: 0;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   justify-content: space-between;
   gap: var(--space-24);
-  flex-shrink: 0;
 }
 
-.player-topbar-group {
+/* 3 ikon pojok kanan atas mengambang (top: 72px, right: 96px, 96x96px tenang) */
+.player-corner-tools {
+  position: absolute;
+  top: var(--margin-y);
+  right: var(--margin-x);
+  z-index: 30;
   display: flex;
   align-items: center;
-  gap: var(--space-24);
+  gap: var(--space-16);
+}
+
+.corner-icon-btn {
+  width: var(--touch-min);
+  height: var(--touch-min);
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  padding: 0;
+}
+
+.corner-icon-btn[data-variant='ghost'] {
+  background-color: var(--materi-surface);
+  color: var(--materi-muted);
+  border: var(--border-2) solid var(--materi-border);
+  border-bottom: var(--border-8) solid var(--materi-border);
+  box-shadow: none;
+}
+
+.stage-surface[data-theme='arena'] .corner-icon-btn[data-variant='ghost'] {
+  background-color: var(--arena-surface-glass);
+  background-image: none;
+  color: var(--arena-text);
+  border: var(--border-2) solid var(--arena-border-glass);
+  border-bottom: var(--border-8) solid var(--btn-lip-arena);
+  box-shadow: none;
+}
+
+/* Tombol navigasi & kontrol sekunder ramping: padding 16x32px, tinggi pas 96px */
+.nav-btn {
+  height: var(--touch-min);
+  min-height: var(--touch-min);
+  padding: var(--space-16) var(--space-32);
+}
+
+/* Ruang aman kanan 352px untuk judul slide rata kiri agar tidak menabrak 3 ikon pojok kanan atas */
+.slide-materi > h1,
+.slide-media > h1,
+.slide-linimasa > h1,
+.slide-kesimpulan > h1 {
+  padding-right: 352px;
 }
 
 .slide-body-wrap {
@@ -686,7 +732,6 @@ body,
   display: flex;
   flex-direction: column;
   gap: var(--space-32);
-  padding-top: var(--space-16);
 }
 
 .materi-grid {
@@ -724,7 +769,7 @@ body,
   grid-column: span 7;
   width: 100%;
   aspect-ratio: 2 / 1;
-  max-height: 480px;
+  max-height: 576px;
   min-height: 0;
   border-radius: var(--radius-card);
   overflow: hidden;
@@ -865,15 +910,14 @@ body,
   display: flex;
   flex-direction: column;
   gap: var(--space-32);
-  padding-top: var(--space-16);
 }
 
 .media-stage-frame {
   flex: 1;
   min-height: 0;
   width: 100%;
-  max-width: 1120px;
-  max-height: 480px;
+  max-width: 1344px;
+  max-height: 576px;
   margin: auto;
   aspect-ratio: 7 / 3;
   border-radius: var(--radius-card);
@@ -898,7 +942,6 @@ body,
   flex-direction: column;
   justify-content: space-between;
   gap: var(--space-32);
-  padding-top: var(--space-16);
   padding-bottom: var(--space-16);
 }
 
@@ -1018,7 +1061,7 @@ body,
   color: var(--materi-muted);
 }
 
-/* Slide 8: Kesimpulan + Refleksi */
+/* Slide 9: Kesimpulan + Refleksi */
 .slide-kesimpulan {
   flex: 1;
   min-height: 0;
@@ -1026,7 +1069,6 @@ body,
   flex-direction: column;
   justify-content: space-between;
   gap: var(--space-32);
-  padding-top: var(--space-16);
   padding-bottom: var(--space-8);
 }
 
@@ -1098,11 +1140,30 @@ body,
   max-width: 55ch;
 }
 
-/* Dialog Daftar Slide (grid 2x4 tanpa gulir) */
+/* Panel Menu Guru: kontrol layar + grid Daftar Slide 3 kolom tanpa gulir */
+.menu-guru-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-24);
+  flex-wrap: nowrap;
+}
+
+.menu-guru-section-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-caption);
+  line-height: 1.25;
+  color: var(--materi-muted);
+}
+
+.stage-surface[data-theme='arena'] .menu-guru-section-label {
+  color: var(--arena-accent);
+}
+
 .slide-list-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-16) var(--space-24);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-16);
 }
 
 .slide-list-item {
@@ -1236,6 +1297,7 @@ body,
 .atur-tim-wrap {
   flex: 1;
   min-height: 0;
+  padding-top: var(--space-128);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1876,6 +1938,7 @@ body,
 .arena-finish-wrap {
   flex: 1;
   min-height: 0;
+  padding-top: var(--space-128);
   display: flex;
   align-items: center;
   justify-content: center;

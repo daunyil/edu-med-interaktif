@@ -441,3 +441,9 @@ Bagian ini mengalahkan aturan lama apabila terdapat pertentangan.
 8. **Cakupan Tahap 0:** Tahap 0 langsung memakai kanvas `1920×1080`, `src/tokens.css`, font `@fontsource`, tombol **Bisu**, dan tombol **Kurangi gerak**.
 9. **Gaya CSS:** Jangan pakai Tailwind; gunakan CSS biasa dengan token (`src/tokens.css`).
 10. **Pembersihan paket & kode server:** Hapus `express`, `dotenv`, `@google/genai`, dan kode server yang tidak dipakai. Jika pratinjau jadi rusak, laporkan.
+11. **Penyederhanaan bar atas & perampingan bar navigasi bawah:**
+    - Bar atas terpisah dihapus dan diganti **3 tombol ikon persegi `96×96 px`** bergaya visual lebih tenang yang mengambang di pojok kanan atas (`top: 72 px`, `right: 96 px`) dengan `aria-label` & `title` lengkap: **(a) Bisu** (selalu terlihat), **(b) `?` Panduan** (membuka dialog Panduan Penggunaan), dan **(c) `☰` Menu Guru** (membuka panel berisi Daftar Slide untuk lompat cepat, toggle Layar Penuh, toggle Kurangi Gerak, dan akses Uji PID).
+    - Judul slide rata kiri wajib diberi ruang aman kanan (`padding-right: 352 px`) agar tidak menabrak 3 ikon pojok kanan atas.
+    - Bar navigasi bawah (`< Mundur`, `Slide X dari Y`, `Lanjut >`) tetap 1 baris konsisten, namun padding tombol navigasi sekunder dirampingkan menjadi `16×32 px` (tinggi pas `96 px`, tetap `≥ 96×96 px` sasaran sentuh; aturan padding `32×48 px` dikhususkan untuk tombol aksi utama) dengan jarak vertikal lebih ringkas agar tinggi bersih konten slide lega (`~800 px+`) tanpa melanggar margin aman `top ≥ 72 px`, `bottom ≤ 1008 px`, dan `0` gulir.
+    - Di Mode Arena saat ronde game aktif, HUD atas mempertahankan tim, timer, skor, `Jeda`, `Batal`, dan menyelaraskan 3 ikon pojok kanan atas (`Bisu`, `?`, `☰`) secara rapi tanpa tumpang tindih.
+
