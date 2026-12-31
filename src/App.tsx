@@ -1,6 +1,7 @@
 import {useCallback, useEffect, useState} from 'react';
 import {aturBisu, hentikanSemuaSuara, mainkanSuara} from './audio/sfx';
 import {
+  buatDekBaruKerangka,
   buatDekBawaanTunggal,
   duplikatDek,
   hapusDek,
@@ -10,12 +11,16 @@ import {
   type PatchMetadataDek,
 } from './data/deckStore';
 import type {Pertemuan} from './data/types';
+import {
+  EditorPertemuanView,
+  type FokusPanelEditor,
+} from './manager/EditorPertemuanView';
 import {SlidePlayer} from './slides/SlidePlayer';
 import {HalamanGaleri, type ModeTayangDek} from './ui/HalamanGaleri';
 import {HalamanUjiPid} from './ui/HalamanUjiPid';
 import {StageCanvas, type TemaPanggung} from './ui/StageCanvas';
 
-type HalamanAktif = 'galeri' | 'slide' | 'uji_pid';
+type HalamanAktif = 'galeri' | 'editor' | 'slide' | 'uji_pid';
 
 export default function App() {
   const [halaman, setHalaman] = useState<HalamanAktif>('galeri');
@@ -31,6 +36,14 @@ export default function App() {
     buatDekBawaanTunggal(),
   );
   const [modeTayang, setModeTayang] = useState<ModeTayangDek>('pembelajaran');
+  const [modePratinjau, setModePratinjau] = useState(false);
+  const [indeksAwalSlide, setIndeksAwalSlide] = useState(0);
+
+  // State Editor Dek (dipertahankan saat bolak-balik Pratinjau <-> Editor)
+  const [draftEditor, setDraftEditor] = useState<Pertemuan | null>(null);
+  const [fokusEditor, setFokusEditor] = useState<FokusPanelEditor>(0);
+  const [editorAdaPerubahan, setEditorAdaPerubahan] = useState(false);
+  const [editorSesiId, setEditorSesiId] = useState(0);
 
   const [temaSlide, setTemaSlide] = useState<TemaPanggung>('materi');
   const [temaUjiPid, setTemaUjiPid] = useState<TemaPanggung>('materi');
@@ -87,11 +100,74 @@ export default function App() {
       hentikanSemuaSuara();
       setDekAktif(dek);
       setModeTayang(mode);
+      setModePratinjau(false);
+      setIndeksAwalSlide(0);
       setTemaSlide('materi');
       setHalaman('slide');
     },
     [],
   );
+
+  const handleBuatDekBaru = useCallback(() => {
+    hentikanSemuaSuara();
+    const kerangka = buatDekBaruKerangka();
+    setDraftEditor(kerangka);
+    setFokusEditor(0);
+    setEditorAdaPerubahan(true);
+    setEditorSesiId((n) => n + 1);
+    setHalaman('editor');
+  }, []);
+
+  const handleEditDek = useCallback((dek: Pertemuan) => {
+    hentikanSemuaSuara();
+    setDraftEditor(JSON.parse(JSON.stringify(dek)) as Pertemuan);
+    setFokusEditor(0);
+    setEditorAdaPerubahan(false);
+    setEditorSesiId((n) => n + 1);
+    setHalaman('editor');
+  }, []);
+
+  const handleSimpanDariEditor = useCallback(
+    async (dekSimpan: Pertemuan) => {
+      upsertDekDiState(dekSimpan);
+      setDraftEditor(dekSimpan);
+      setEditorAdaPerubahan(false);
+      const hasil = await simpanDek(dekSimpan);
+      if (!hasil.ok) {
+        setPeringatanStorage(`${hasil.pesan} ${hasil.saran}`);
+      } else {
+        setPeringatanStorage(null);
+      }
+    },
+    [upsertDekDiState],
+  );
+
+  const handlePratinjauDariEditor = useCallback(
+    (
+      draftSaatIni: Pertemuan,
+      fokusAktif: FokusPanelEditor,
+      adaPerubahan: boolean,
+    ) => {
+      hentikanSemuaSuara();
+      setDraftEditor(draftSaatIni);
+      setFokusEditor(fokusAktif);
+      setEditorAdaPerubahan(adaPerubahan);
+      setDekAktif(draftSaatIni);
+      setModeTayang('pembelajaran');
+      setModePratinjau(true);
+      setIndeksAwalSlide(typeof fokusAktif === 'number' ? fokusAktif : 0);
+      setTemaSlide('materi');
+      setHalaman('slide');
+    },
+    [],
+  );
+
+  const handleKembaliKeEditor = useCallback(() => {
+    hentikanSemuaSuara();
+    setModePratinjau(false);
+    setEditorSesiId((n) => n + 1);
+    setHalaman('editor');
+  }, []);
 
   const handleDuplikatDek = useCallback(
     async (id: string) => {
@@ -193,6 +269,8 @@ export default function App() {
           daftarDek={daftarDek}
           peringatanStorage={peringatanStorage}
           onMulaiDek={handleMulaiDek}
+          onBuatDekBaru={handleBuatDekBaru}
+          onEditDek={handleEditDek}
           onDuplikatDek={handleDuplikatDek}
           onHapusDek={handleHapusDek}
           onUbahMetadataDek={handleUbahMetadataDek}
@@ -202,11 +280,30 @@ export default function App() {
         />
       )}
 
+      {halaman === 'editor' && draftEditor && (
+        <EditorPertemuanView
+          key={`${draftEditor.id}-${editorSesiId}`}
+          pertemuanAwal={draftEditor}
+          fokusAwal={fokusEditor}
+          adaPerubahanAwal={editorAdaPerubahan}
+          onSimpan={handleSimpanDariEditor}
+          onPratinjau={handlePratinjauDariEditor}
+          onKembali={() => {
+            hentikanSemuaSuara();
+            setModePratinjau(false);
+            setHalaman('galeri');
+          }}
+        />
+      )}
+
       {halaman === 'slide' && (
         <SlidePlayer
-          key={`${dekAktif.id}-${modeTayang}`}
+          key={`${dekAktif.id}-${modeTayang}-${modePratinjau ? 'preview' : 'live'}-${indeksAwalSlide}`}
           pertemuan={dekAktif}
           modeTayangAwal={modeTayang}
+          indeksAwal={indeksAwalSlide}
+          modePratinjau={modePratinjau}
+          onKembaliKeEditor={modePratinjau ? handleKembaliKeEditor : undefined}
           bisu={bisu}
           onToggleBisu={handleToggleBisu}
           kurangiGerak={kurangiGerak}
@@ -214,6 +311,7 @@ export default function App() {
           onBukaUjiPid={() => handleBukaUjiPid('slide')}
           onKembaliKeGaleri={() => {
             hentikanSemuaSuara();
+            setModePratinjau(false);
             setHalaman('galeri');
           }}
           onTemaBerubah={setTemaSlide}
@@ -236,3 +334,4 @@ export default function App() {
     </StageCanvas>
   );
 }
+

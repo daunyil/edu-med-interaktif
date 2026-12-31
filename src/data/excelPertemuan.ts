@@ -823,3 +823,108 @@ export function eksporPertemuanKeExcel(pertemuan: Pertemuan): Uint8Array {
 
   return XLSX.write(wb, {type: 'array', bookType: 'xlsx'}) as Uint8Array;
 }
+
+/**
+ * Menghasilkan berkas template Excel (.xlsx) resmi siap isi dan langsung lolos impor.
+ * Memuat contoh Info, Slide, Kuis PG, Jodohkan, dan Linimasa.
+ */
+export function buatTemplateExcel(): Uint8Array {
+  const contoh: Pertemuan = {
+    versi: 1,
+    id: 'template-norma-kelas7',
+    mapel: 'Pendidikan Pancasila',
+    kelas: 7,
+    semester: 1,
+    bab: 2,
+    pertemuan: 1,
+    judul: 'Norma dalam Kehidupan Bermasyarakat',
+    tp: 'Peserta didik mampu membedakan macam-macam norma dan contoh penerapannya di lingkungan sekolah dan masyarakat.',
+    slide: [
+      {
+        id: 's1',
+        tipe: 'judul',
+        judul: 'Norma dalam Kehidupan Bermasyarakat',
+        subjudul: 'Pendidikan Pancasila · Kelas 7 · Bab 2 · Pertemuan 1',
+      },
+      {
+        id: 's2',
+        tipe: 'materi',
+        judul: 'Apa Itu Norma?',
+        isi: 'Norma adalah aturan atau kaidah yang disepakati bersama untuk mengatur tingkah laku manusia agar tercipta ketertiban dan keadilan.',
+      },
+      {
+        id: 's3',
+        tipe: 'linimasa',
+        judul: 'Tahap Terbentuknya Aturan',
+        titik: [
+          {urutan: 1, label: 'Kebiasaan', keterangan: 'Perilaku baik yang dilakukan berulang.'},
+          {urutan: 2, label: 'Kesepakatan', keterangan: 'Disetujui bersama oleh warga masyarakat.'},
+          {urutan: 3, label: 'Aturan Tertulis', keterangan: 'Disahkan menjadi peraturan resmi.'},
+        ],
+      },
+      {
+        id: 's4',
+        tipe: 'kuis_pg',
+        judul: 'Kuis Pemahaman Norma',
+        soal: [
+          {
+            teks: 'Norma yang bersumber dari hati nurani manusia disebut norma ...',
+            opsi: ['Agama', 'Kesusilaan', 'Kesopanan', 'Hukum'],
+            kunci: 1,
+            pembahasan: 'Norma kesusilaan berasal dari suara hati nurani yang membedakan perbuatan baik dan buruk.',
+            detik: 30,
+          },
+          {
+            teks: 'Sanksi tegas dan memaksa berupa denda atau pidana merupakan ciri norma ...',
+            opsi: ['Kesopanan', 'Kesusilaan', 'Hukum', 'Adat'],
+            kunci: 2,
+            pembahasan: 'Norma hukum dibuat oleh lembaga negara berwenang dan memiliki sanksi tegas serta memaksa.',
+            detik: 30,
+          },
+        ],
+      },
+      {
+        id: 's5',
+        tipe: 'jodohkan',
+        judul: 'Pasangkan Norma dan Sumbernya',
+        papan: [
+          [
+            {kiri: 'Norma Agama', kanan: 'Wahyu Tuhan YME'},
+            {kiri: 'Norma Kesusilaan', kanan: 'Hati nurani manusia'},
+            {kiri: 'Norma Hukum', kanan: 'Lembaga negara'},
+          ],
+        ],
+      },
+      {
+        id: 's6',
+        tipe: 'susun_linimasa',
+        judul: 'Urutkan Proses Musyawarah Kelas',
+        papan: [
+          [
+            {urutan: 1, label: 'Tahap 1', keterangan: 'Menyampaikan usul masalah kelas'},
+            {urutan: 2, label: 'Tahap 2', keterangan: 'Berdiskusi dengan tertib dan adil'},
+            {urutan: 3, label: 'Tahap 3', keterangan: 'Menyepakati keputusan bersama'},
+          ],
+        ],
+      },
+      {
+        id: 's7',
+        tipe: 'podium',
+        judul: 'Podium Juara',
+      },
+      {
+        id: 's8',
+        tipe: 'kesimpulan',
+        judul: 'Kesimpulan',
+        poin: [
+          'Norma menjaga ketertiban, keamanan, dan keadilan bersama.',
+          'Ada empat norma utama: agama, kesusilaan, kesopanan, dan hukum.',
+        ],
+        refleksi: 'Norma mana yang paling sering kamu terapkan hari ini di sekolah?',
+      },
+    ],
+  };
+
+  return eksporPertemuanKeExcel(contoh);
+}
+

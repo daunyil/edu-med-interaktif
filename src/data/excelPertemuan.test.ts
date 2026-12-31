@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as XLSX from 'xlsx';
 import {buatSeedPertemuan} from './contoh/seedPertemuan';
-import {eksporPertemuanKeExcel, parseExcelPertemuan} from './excelPertemuan';
+import {
+  buatTemplateExcel,
+  eksporPertemuanKeExcel,
+  parseExcelPertemuan,
+} from './excelPertemuan';
 
 test('eksporPertemuanKeExcel -> parseExcelPertemuan berjalan bolak-balik (round-trip) dengan akurat', () => {
   const [lengkap] = buatSeedPertemuan();
@@ -99,3 +103,19 @@ test('parseExcelPertemuan melaporkan nama sheet dan nomor baris tepat saat ada k
     );
   }
 });
+
+test('buatTemplateExcel menghasilkan berkas .xlsx resmi yang langsung lolos parseExcelPertemuan', () => {
+  const bytes = buatTemplateExcel();
+  assert.ok(bytes.byteLength > 1000);
+
+  const hasil = parseExcelPertemuan(bytes);
+  assert.equal(hasil.ok, true);
+  if (hasil.ok) {
+    assert.equal(hasil.pertemuan.judul, 'Norma dalam Kehidupan Bermasyarakat');
+    assert.equal(hasil.pertemuan.slide.length, 8);
+    assert.ok(hasil.pertemuan.slide.some((s) => s.tipe === 'kuis_pg'));
+    assert.ok(hasil.pertemuan.slide.some((s) => s.tipe === 'jodohkan'));
+    assert.ok(hasil.pertemuan.slide.some((s) => s.tipe === 'susun_linimasa'));
+  }
+});
+

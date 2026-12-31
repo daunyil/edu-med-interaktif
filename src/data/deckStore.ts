@@ -1,6 +1,7 @@
 import bpupkiJson from './contoh/bpupki.json';
 import {
   buatIdUnik,
+  buatSlideDefault,
   validasiPertemuan,
   type GalatValidasiPertemuan,
   type HasilValidasiPertemuan,
@@ -62,6 +63,33 @@ function klonDek(dek: Pertemuan): Pertemuan {
  */
 export function buatDekBawaanTunggal(): Pertemuan {
   return klonDek(bpupkiJson as Pertemuan);
+}
+
+/**
+ * Membuat kerangka dek baru yang langsung sah dan siap disunting guru
+ * (Slide Judul + Slide Materi + Slide Kuis PG).
+ */
+export function buatDekBaruKerangka(): Pertemuan {
+  const slideMateri = buatSlideDefault('materi');
+  const slideKuis = buatSlideDefault('kuis_pg');
+  const slideJudul: Slide = {
+    id: buatIdUnik('s-judul'),
+    tipe: 'judul',
+    judul: 'Pertemuan Baru',
+    subjudul: 'Pendidikan Pancasila · Kelas 7 · Bab 1',
+  };
+  return {
+    versi: 1,
+    id: buatIdUnik('dek'),
+    mapel: 'Pendidikan Pancasila',
+    kelas: 7,
+    semester: 1,
+    bab: 1,
+    pertemuan: 1,
+    judul: 'Pertemuan Baru',
+    tp: 'Peserta didik mampu memahami konsep utama yang dibahas pada pertemuan ini.',
+    slide: [slideJudul, slideMateri, slideKuis],
+  };
 }
 
 export function dekPunyaAktivitasGame(dek: Pertemuan): boolean {

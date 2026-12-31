@@ -54,6 +54,7 @@ import {renderSlide} from './registry';
 interface SlidePlayerProps {
   pertemuan: Pertemuan;
   modeTayangAwal?: 'pembelajaran' | 'arena';
+  indeksAwal?: number;
   bisu: boolean;
   onToggleBisu: () => void;
   kurangiGerak: boolean;
@@ -117,6 +118,7 @@ function metaTipeSlide(tipe: Pertemuan['slide'][number]['tipe']) {
 export function SlidePlayer({
   pertemuan,
   modeTayangAwal = 'pembelajaran',
+  indeksAwal = 0,
   bisu,
   onToggleBisu,
   kurangiGerak,
@@ -129,8 +131,12 @@ export function SlidePlayer({
 }: SlidePlayerProps) {
   const [nav, dispatchNav] = useReducer(
     slideNavReducer,
-    pertemuan.slide.length,
-    (total) => buatStateNavigasi(total, 0),
+    {total: pertemuan.slide.length, awal: indeksAwal},
+    ({total, awal}) =>
+      buatStateNavigasi(
+        total,
+        Math.max(0, Math.min(awal, Math.max(0, total - 1))),
+      ),
   );
   const [layarPenuh, setLayarPenuh] = useState(
     typeof document !== 'undefined' && Boolean(document.fullscreenElement),

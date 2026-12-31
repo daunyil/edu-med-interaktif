@@ -2,10 +2,13 @@ import {
   AlertTriangle,
   Copy,
   Download,
+  FileSpreadsheet,
   FileUp,
   Info,
   MoreHorizontal,
+  Pencil,
   Play,
+  Plus,
   RotateCcw,
   Search,
   Trash2,
@@ -34,6 +37,10 @@ import {
   type PatchMetadataDek,
 } from '../data/deckStore';
 import {
+  buatTemplateExcel,
+  parseExcelPertemuan,
+} from '../data/excelPertemuan';
+import {
   SARAN_MAPEL,
   type GalatValidasiPertemuan,
 } from '../data/pertemuanValidation';
@@ -46,6 +53,8 @@ interface HalamanGaleriProps {
   daftarDek: Pertemuan[];
   peringatanStorage: string | null;
   onMulaiDek: (dek: Pertemuan, mode: ModeTayangDek) => void;
+  onBuatDekBaru: () => void;
+  onEditDek: (dek: Pertemuan) => void;
   onDuplikatDek: (id: string) => Promise<void>;
   onHapusDek: (id: string) => Promise<void>;
   onUbahMetadataDek: (
@@ -88,10 +97,28 @@ function unduhBerkasJson(namaFile: string, isi: string): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function unduhBerkasExcel(namaFile: string, bytes: Uint8Array): void {
+  const salinan = new Uint8Array(bytes.byteLength);
+  salinan.set(bytes);
+  const blob = new Blob([salinan.buffer], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = namaFile;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export function HalamanGaleri({
   daftarDek,
   peringatanStorage,
   onMulaiDek,
+  onBuatDekBaru,
+  onEditDek,
   onDuplikatDek,
   onHapusDek,
   onUbahMetadataDek,
@@ -114,13 +141,15 @@ export function HalamanGaleri({
   const [dekKonfirmasiHapus, setDekKonfirmasiHapus] =
     useState<Pertemuan | null>(null);
 
-  // Modal Impor JSON
+  // Modal Impor Terpadu (JSON v1 & Excel .xlsx)
   const [dialogImporBuka, setDialogImporBuka] = useState(false);
+  const [tabImpor, setTabImpor] = useState<'json' | 'excel'>('json');
   const [galatImpor, setGalatImpor] = useState<GalatValidasiPertemuan[]>([]);
   const [kandidatBentrok, setKandidatBentrok] = useState<Pertemuan | null>(
     null,
   );
   const inputFileRef = useRef<HTMLInputElement | null>(null);
+  const inputExcelRef = useRef<HTMLInputElement | null>(null);
 
   const tampilkanFilter = useMemo(
     () => harusTampilkanFilterAdaptif(daftarDek),
@@ -255,11 +284,63 @@ export function HalamanGaleri({
     setPesanStatus(`Dek "${judul}" dihapus dari Galeri.`);
   };
 
-  const bukaDialogImpor = () => {
+  const bukaDialogImpor = (tab: 'json' | 'excel' = 'json') => {
     mainkanSuara('klik');
+    setTabImpor(tab);
     setGalatImpor([]);
     setKandidatBentrok(null);
     setDialogImporBuka(true);
+  };
+
+  const handlePilihBerkasExcel = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) {
+      return;
+    }
+
+    setGalatImpor([]);
+    setKandidatBentrok(null);
+
+    try {
+      const buffer = await file.arrayBuffer();
+      const hasil = parseExcelPertemuan(buffer);
+      if (!hasil.ok) {
+        mainkanSuara('salah');
+        setGalatImpor(
+          hasil.galat.map((g) => ({
+            lokasi: `Sheet ${g.sheet} · Baris ${g.baris}`,
+            pesan: g.pesan,
+            saran: g.saran,
+          })),
+        );
+        return;
+      }
+
+      await onSimpanDekImpor(hasil.pertemuan);
+      mainkanSuara('benar');
+      setDialogImporBuka(false);
+      setPesanStatus(
+        `Dek Excel "${hasil.pertemuan.judul}" (${hasil.pertemuan.slide.length} slide) berhasil diimpor ke Galeri.`,
+      );
+    } catch (err) {
+      mainkanSuara('salah');
+      const detail = err instanceof Error ? err.message : String(err);
+      setGalatImpor([
+        {
+          lokasi: 'Membaca Berkas Excel',
+          pesan: `Berkas tidak dapat dibaca (${detail}).`,
+          saran: 'Pilih berkas .xlsx yang sesuai Template Excel Galeri Media PID.',
+        },
+      ]);
+    }
+  };
+
+  const handleUnduhTemplateExcel = () => {
+    mainkanSuara('klik');
+    const bytes = buatTemplateExcel();
+    unduhBerkasExcel('template-dek-galeri-pid.xlsx', bytes);
+    setPesanStatus('Template Excel (.xlsx) berhasil diunduh ke perangkat Anda.');
   };
 
   const handlePilihBerkasJson = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -369,11 +450,24 @@ export function HalamanGaleri({
           <button
             type="button"
             className="galeri-neutral-btn"
+            data-testid="btn-buat-dek"
+            onClick={() => {
+              mainkanSuara('klik');
+              onBuatDekBaru();
+            }}
+          >
+            <Plus size={24} strokeWidth={2.75} aria-hidden="true" />
+            Buat Dek
+          </button>
+
+          <button
+            type="button"
+            className="galeri-neutral-btn"
             data-testid="btn-impor-json"
-            onClick={bukaDialogImpor}
+            onClick={() => bukaDialogImpor('json')}
           >
             <FileUp size={24} strokeWidth={2.5} aria-hidden="true" />
-            Impor JSON
+            Impor
           </button>
 
           <button
@@ -509,19 +603,30 @@ export function HalamanGaleri({
                     className="galeri-primary-btn"
                     onClick={() => {
                       mainkanSuara('klik');
-                      void onPulihkanDekBawaan();
+                      onBuatDekBaru();
                     }}
                   >
-                    <RotateCcw size={24} strokeWidth={2.75} aria-hidden="true" />
-                    Pulihkan Dek Bawaan
+                    <Plus size={24} strokeWidth={2.75} aria-hidden="true" />
+                    Buat Dek Baru
                   </button>
                   <button
                     type="button"
                     className="galeri-neutral-btn"
-                    onClick={bukaDialogImpor}
+                    onClick={() => {
+                      mainkanSuara('klik');
+                      void onPulihkanDekBawaan();
+                    }}
+                  >
+                    <RotateCcw size={24} strokeWidth={2.5} aria-hidden="true" />
+                    Pulihkan Bawaan
+                  </button>
+                  <button
+                    type="button"
+                    className="galeri-neutral-btn"
+                    onClick={() => bukaDialogImpor('json')}
                   >
                     <FileUp size={24} strokeWidth={2.5} aria-hidden="true" />
-                    Impor JSON
+                    Impor
                   </button>
                 </>
               ) : (
@@ -587,6 +692,21 @@ export function HalamanGaleri({
                           aria-label={`Menu manajemen ${dek.judul}`}
                           data-testid={`popover-dek-${dek.id}`}
                         >
+                          <button
+                            type="button"
+                            role="menuitem"
+                            className="galeri-popover-item"
+                            data-testid="menu-item-edit-isi"
+                            onClick={() => {
+                              mainkanSuara('klik');
+                              setMenuTerbukaId(null);
+                              onEditDek(dek);
+                            }}
+                          >
+                            <Pencil size={22} strokeWidth={2.5} aria-hidden="true" />
+                            Edit Isi
+                          </button>
+
                           <button
                             type="button"
                             role="menuitem"
@@ -876,10 +996,10 @@ export function HalamanGaleri({
         )}
       </Dialog>
 
-      {/* MODAL IMPOR JSON VERSI 1 + RESOLUSI BENTROK ID */}
+      {/* MODAL IMPOR TERPADU (JSON VERSI 1 & EXCEL .XLSX) */}
       <Dialog
         terbuka={dialogImporBuka}
-        judul="Impor Dek JSON"
+        judul="Impor Dek Pembelajaran"
         lebar="lebar"
         onTutup={() => {
           setDialogImporBuka(false);
@@ -888,31 +1008,116 @@ export function HalamanGaleri({
         }}
       >
         <div className="galeri-impor-body" data-testid="dialog-impor-json">
-          <p className="galeri-impor-intro">
-            Pilih berkas <strong>.json</strong> hasil Ekspor JSON (amplop{' '}
-            <code>versi: 1</code>) dari perangkat Anda. Data yang sudah ada di
-            Galeri tidak akan ditimpa tanpa persetujuan Anda.
-          </p>
-
-          <input
-            ref={inputFileRef}
-            type="file"
-            accept=".json,application/json"
-            className="sr-only"
-            data-testid="input-file-impor-json"
-            onChange={(e) => void handlePilihBerkasJson(e)}
-          />
-
-          <div className="galeri-impor-picker">
+          <div
+            className="galeri-impor-tabs"
+            role="tablist"
+            aria-label="Format berkas impor"
+          >
             <button
               type="button"
-              className="galeri-primary-btn"
-              onClick={() => inputFileRef.current?.click()}
+              role="tab"
+              aria-selected={tabImpor === 'json'}
+              className="galeri-impor-tab"
+              data-active={tabImpor === 'json' ? 'true' : 'false'}
+              data-testid="tab-impor-json"
+              onClick={() => {
+                mainkanSuara('klik');
+                setTabImpor('json');
+                setGalatImpor([]);
+                setKandidatBentrok(null);
+              }}
             >
-              <FileUp size={24} strokeWidth={2.75} aria-hidden="true" />
-              Pilih Berkas JSON
+              <FileUp size={22} strokeWidth={2.5} aria-hidden="true" />
+              Berkas JSON (v1)
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tabImpor === 'excel'}
+              className="galeri-impor-tab"
+              data-active={tabImpor === 'excel' ? 'true' : 'false'}
+              data-testid="tab-impor-excel"
+              onClick={() => {
+                mainkanSuara('klik');
+                setTabImpor('excel');
+                setGalatImpor([]);
+                setKandidatBentrok(null);
+              }}
+            >
+              <FileSpreadsheet size={22} strokeWidth={2.5} aria-hidden="true" />
+              Berkas Excel (.xlsx)
             </button>
           </div>
+
+          {tabImpor === 'json' ? (
+            <>
+              <p className="galeri-impor-intro">
+                Pilih berkas <strong>.json</strong> hasil Ekspor JSON (amplop{' '}
+                <code>versi: 1</code>) dari perangkat Anda. Data yang sudah ada di
+                Galeri tidak akan ditimpa tanpa persetujuan Anda.
+              </p>
+
+              <input
+                ref={inputFileRef}
+                type="file"
+                accept=".json,application/json"
+                className="sr-only"
+                data-testid="input-file-impor-json"
+                onChange={(e) => void handlePilihBerkasJson(e)}
+              />
+
+              <div className="galeri-impor-picker">
+                <button
+                  type="button"
+                  className="galeri-primary-btn"
+                  onClick={() => inputFileRef.current?.click()}
+                >
+                  <FileUp size={24} strokeWidth={2.75} aria-hidden="true" />
+                  Pilih Berkas JSON
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="galeri-impor-intro">
+                Susun materi dan soal di Microsoft Excel atau LibreOffice memakai
+                template resmi (sheet <strong>Info</strong>, <strong>Slide</strong>,
+                serta opsional <strong>PG</strong>, <strong>Jodoh</strong>, dan{' '}
+                <strong>Linimasa</strong>), lalu unggah berkas <strong>.xlsx</strong>{' '}
+                di sini.
+              </p>
+
+              <input
+                ref={inputExcelRef}
+                type="file"
+                accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                className="sr-only"
+                data-testid="input-file-impor-excel"
+                onChange={(e) => void handlePilihBerkasExcel(e)}
+              />
+
+              <div className="galeri-impor-picker">
+                <button
+                  type="button"
+                  className="galeri-primary-btn"
+                  data-testid="btn-pilih-excel"
+                  onClick={() => inputExcelRef.current?.click()}
+                >
+                  <FileSpreadsheet size={24} strokeWidth={2.75} aria-hidden="true" />
+                  Pilih Berkas Excel (.xlsx)
+                </button>
+                <button
+                  type="button"
+                  className="galeri-neutral-btn"
+                  data-testid="btn-unduh-template-excel"
+                  onClick={handleUnduhTemplateExcel}
+                >
+                  <Download size={22} strokeWidth={2.5} aria-hidden="true" />
+                  Unduh Template Excel
+                </button>
+              </div>
+            </>
+          )}
 
           {galatImpor.length > 0 && (
             <div

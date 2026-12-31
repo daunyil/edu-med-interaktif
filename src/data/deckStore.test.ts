@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  buatDekBaruKerangka,
   buatDekBawaanTunggal,
   buatSalinanDek,
   dekPunyaAktivitasGame,
@@ -11,6 +12,7 @@ import {
   ringkasDekUntukGaleri,
   validasiImporDekJsonV1,
 } from './deckStore';
+import {validasiPertemuan} from './pertemuanValidation';
 
 test('eksporDekKeJsonV1 membungkus dek dalam amplop versi: 1 dan lolos validasiImporDekJsonV1', () => {
   const dek = buatDekBawaanTunggal();
@@ -162,3 +164,16 @@ test('ringkasDekUntukGaleri & filterDekGaleri merangkum informasi 3 lapisan tanp
   assert.equal(hasilCari.length, 1);
   assert.equal(hasilCari[0].id, 'dek-materi-saja');
 });
+
+test('buatDekBaruKerangka menghasilkan dek 3 slide (Judul, Materi, Kuis PG) yang langsung lulus validasi', () => {
+  const dekBaru = buatDekBaruKerangka();
+  const valid = validasiPertemuan(dekBaru);
+  assert.equal(valid.ok, true);
+  assert.equal(dekBaru.slide.length, 3);
+  assert.deepEqual(
+    dekBaru.slide.map((s) => s.tipe),
+    ['judul', 'materi', 'kuis_pg'],
+  );
+  assert.equal(dekPunyaAktivitasGame(dekBaru), true);
+});
+

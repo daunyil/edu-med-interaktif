@@ -25,12 +25,22 @@ export interface SlideJudul {
   subjudul?: string;
 }
 
+export type TataLetakMateri =
+  | 'otomatis'
+  | 'fokus'
+  | 'poin'
+  | 'sorotan'
+  | 'gambar_kanan'
+  | 'gambar_kiri';
+
 export interface SlideMateri {
   id: string;
   judul: string;
   tipe: 'materi';
   isi: string;
   gambar?: Media;
+  tataLetak?: TataLetakMateri;
+  catatanSorotan?: string;
 }
 
 export interface SlideMedia {

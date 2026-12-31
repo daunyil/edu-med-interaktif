@@ -1,7 +1,42 @@
-import {ImagePlus, Plus, Trash2} from 'lucide-react';
-import type {ChangeEvent} from 'react';
+import {
+  AlignLeft,
+  AlertTriangle,
+  CheckCircle2,
+  ImagePlus,
+  ListOrdered,
+  PanelLeft,
+  PanelRight,
+  Plus,
+  Quote,
+  Sparkles,
+  Trash2,
+} from 'lucide-react';
+import {useState, type ChangeEvent} from 'react';
+import {
+  BATAS_UKURAN_VIDEO_BYTE,
+  estimasiUkuranDataUrl,
+  formatUkuranBerkas,
+  kompresiGambarLokal,
+  ringkasHasilKompresi,
+} from '../data/imageCompression';
 import {buatIdUnik} from '../data/pertemuanValidation';
-import type {Slide} from '../data/types';
+import type {Slide, TataLetakMateri} from '../data/types';
+import {
+  buatMediaDariIlustrasi,
+  ILUSTRASI_BAWAAN_OFFLINE,
+} from './editorTemplates';
+
+const PILIHAN_TATA_LETAK_MATERI: ReadonlyArray<{
+  nilai: TataLetakMateri;
+  label: string;
+  Ikon: typeof AlignLeft;
+}> = [
+  {nilai: 'otomatis', label: 'Fokus', Ikon: AlignLeft},
+  {nilai: 'poin', label: 'Poin', Ikon: ListOrdered},
+  {nilai: 'sorotan', label: 'Sorotan', Ikon: Quote},
+  {nilai: 'gambar_kiri', label: 'Img Kiri', Ikon: PanelLeft},
+  {nilai: 'gambar_kanan', label: 'Img Kanan', Ikon: PanelRight},
+];
 
 interface SlideFormInspectorProps {
   slide: Slide;
@@ -12,21 +47,68 @@ function hitungKata(teks: string): number {
   return teks.trim().split(/\s+/).filter(Boolean).length;
 }
 
-function bacaFileKeDataUrl(
-  file: File,
-  onDone: (dataUrl: string) => void,
-): void {
-  const reader = new FileReader();
-  reader.onload = () => {
-    if (typeof reader.result === 'string') {
-      onDone(reader.result);
-    }
-  };
-  reader.readAsDataURL(file);
+function bacaFileKeDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        resolve(reader.result);
+      } else {
+        reject(new Error('Gagal membaca berkas media.'));
+      }
+    };
+    reader.onerror = () =>
+      reject(reader.error ?? new Error('Gagal membaca berkas media.'));
+    reader.readAsDataURL(file);
+  });
 }
 
 export function SlideFormInspector({slide, onChange}: SlideFormInspectorProps) {
-  const handleUploadGambar = (
+  const [sedangKompres, setSedangKompres] = useState(false);
+  const [bukaGaleriIlustrasi, setBukaGaleriIlustrasi] = useState(false);
+  const [galatMedia, setGalatMedia] = useState<{
+    pesan: string;
+    saran: string;
+  } | null>(null);
+  const [ringkasMediaBySlide, setRingkasMediaBySlide] = useState<
+    Record<string, string>
+  >({});
+
+  const infoMediaAktif = ringkasMediaBySlide[slide.id] ?? null;
+
+  const handlePilihIlustrasiOffline = (
+    idIlustrasi: string,
+    target: 'materi' | 'media',
+  ) => {
+    const media = buatMediaDariIlustrasi(idIlustrasi);
+    if (!media) {
+      return;
+    }
+    setGalatMedia(null);
+    if (target === 'materi' && slide.tipe === 'materi') {
+      const tataLetakSekarang = slide.tataLetak ?? 'otomatis';
+      onChange({
+        ...slide,
+        gambar: media,
+        tataLetak:
+          tataLetakSekarang === 'fokus' || tataLetakSekarang === 'sorotan'
+            ? 'gambar_kanan'
+            : tataLetakSekarang,
+      });
+    } else if (target === 'media' && slide.tipe === 'media') {
+      onChange({
+        ...slide,
+        media,
+      });
+    }
+    setRingkasMediaBySlide((prev) => ({
+      ...prev,
+      [slide.id]: 'Ilustrasi vektor bawaan · 100% offline',
+    }));
+    setBukaGaleriIlustrasi(false);
+  };
+
+  const handleUploadGambar = async (
     e: ChangeEvent<HTMLInputElement>,
     target: 'materi' | 'media',
   ) => {
@@ -35,16 +117,66 @@ export function SlideFormInspector({slide, onChange}: SlideFormInspectorProps) {
     if (!file) {
       return;
     }
-    const jenis: 'gambar' | 'video' = file.type.startsWith('video/')
-      ? 'video'
-      : 'gambar';
-    bacaFileKeDataUrl(file, (dataUrl) => {
+
+    setGalatMedia(null);
+    const adalahVideo = file.type.startsWith('video/');
+
+    if (adalahVideo) {
+      if (target !== 'media' || slide.tipe !== 'media') {
+        setGalatMedia({
+          pesan: 'Slide Materi hanya mendukung berkas gambar.',
+          saran: 'Pilih gambar JPG, PNG, WebP, atau SVG, atau gunakan tipe slide Media Besar untuk video.',
+        });
+        return;
+      }
+      if (file.size > BATAS_UKURAN_VIDEO_BYTE) {
+        setGalatMedia({
+          pesan: `Ukuran video melebihi batas 15 MB (${formatUkuranBerkas(file.size)}).`,
+          saran: 'Kompres video terlebih dahulu agar penyimpanan offline tetap ringan.',
+        });
+        return;
+      }
+      setSedangKompres(true);
+      try {
+        const dataUrl = await bacaFileKeDataUrl(file);
+        onChange({
+          ...slide,
+          media: {
+            jenis: 'video',
+            data: dataUrl,
+            alt: slide.media.alt || slide.judul,
+          },
+        });
+        setRingkasMediaBySlide((prev) => ({
+          ...prev,
+          [slide.id]: `Video offline · ${formatUkuranBerkas(file.size)}`,
+        }));
+      } catch (err) {
+        const detail = err instanceof Error ? err.message : String(err);
+        setGalatMedia({
+          pesan: `Video gagal dimuat (${detail}).`,
+          saran: 'Pilih berkas video MP4/WebM lain yang tersedia di perangkat.',
+        });
+      } finally {
+        setSedangKompres(false);
+      }
+      return;
+    }
+
+    setSedangKompres(true);
+    try {
+      const hasil = await kompresiGambarLokal(file);
+      if (!hasil.ok) {
+        setGalatMedia({pesan: hasil.pesan, saran: hasil.saran});
+        return;
+      }
+
       if (target === 'materi' && slide.tipe === 'materi') {
         onChange({
           ...slide,
           gambar: {
             jenis: 'gambar',
-            data: dataUrl,
+            data: hasil.dataUrl,
             alt: slide.gambar?.alt || slide.judul,
           },
         });
@@ -52,13 +184,20 @@ export function SlideFormInspector({slide, onChange}: SlideFormInspectorProps) {
         onChange({
           ...slide,
           media: {
-            jenis,
-            data: dataUrl,
+            jenis: 'gambar',
+            data: hasil.dataUrl,
             alt: slide.media.alt || slide.judul,
           },
         });
       }
-    });
+
+      setRingkasMediaBySlide((prev) => ({
+        ...prev,
+        [slide.id]: ringkasHasilKompresi(hasil.info),
+      }));
+    } finally {
+      setSedangKompres(false);
+    }
   };
 
   return (
@@ -68,6 +207,7 @@ export function SlideFormInspector({slide, onChange}: SlideFormInspectorProps) {
         <input
           type="text"
           className="ed-input"
+          data-testid="input-judul-slide"
           value={slide.judul}
           onChange={(e) => onChange({...slide, judul: e.target.value})}
         />
@@ -90,9 +230,46 @@ export function SlideFormInspector({slide, onChange}: SlideFormInspectorProps) {
       {/* 2. MATERI */}
       {slide.tipe === 'materi' && (
         <>
+          <div className="ed-field">
+            <span className="ed-label">Tata Letak Slide</span>
+            <div
+              className="ed-layout-picker"
+              role="group"
+              aria-label="Pilih tata letak slide materi"
+              data-testid="materi-layout-picker"
+            >
+              {PILIHAN_TATA_LETAK_MATERI.map(({nilai, label, Ikon}) => {
+                const aktif = (slide.tataLetak ?? 'otomatis') === nilai;
+                return (
+                  <button
+                    key={nilai}
+                    type="button"
+                    className="ed-layout-btn"
+                    data-active={aktif ? 'true' : 'false'}
+                    data-testid={`btn-layout-${nilai}`}
+                    aria-pressed={aktif}
+                    onClick={() =>
+                      onChange({
+                        ...slide,
+                        tataLetak: nilai,
+                      })
+                    }
+                  >
+                    <Ikon size={18} strokeWidth={2.5} aria-hidden="true" />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <label className="ed-field">
             <span className="ed-label-row">
-              <span className="ed-label">Isi Materi Singkat</span>
+              <span className="ed-label">
+                {slide.tataLetak === 'poin'
+                  ? 'Daftar Poin (satu baris = satu poin)'
+                  : 'Isi Materi Singkat'}
+              </span>
               <span
                 className="ed-word-count t-num"
                 data-over={hitungKata(slide.isi) > 45 ? 'true' : 'false'}
@@ -103,65 +280,159 @@ export function SlideFormInspector({slide, onChange}: SlideFormInspectorProps) {
             <textarea
               className="ed-textarea"
               rows={4}
+              data-testid="textarea-isi-materi"
               value={slide.isi}
               onChange={(e) => onChange({...slide, isi: e.target.value})}
             />
           </label>
 
+          <label className="ed-field">
+            <span className="ed-label">Catatan Sorotan / Pemantik (opsional)</span>
+            <input
+              type="text"
+              className="ed-input"
+              placeholder="Mis. Ajak siswa memberi contoh nyata di sekitar sekolah"
+              data-testid="input-catatan-sorotan"
+              value={slide.catatanSorotan ?? ''}
+              onChange={(e) =>
+                onChange({
+                  ...slide,
+                  catatanSorotan: e.target.value || undefined,
+                })
+              }
+            />
+          </label>
+
           <div className="ed-subbox">
             <div className="ed-subbox-head">
-              <span className="ed-label">Ilustrasi Pendamping (opsional)</span>
+              <div>
+                <span className="ed-label">Ilustrasi Pendamping (opsional)</span>
+                <p className="ed-sub-caption">
+                  Unggah foto lokal (kompresi otomatis) atau pilih ilustrasi vektor bawaan.
+                </p>
+              </div>
               <div className="ed-inline-btns">
-                <label className="ed-mini-btn">
-                  <ImagePlus size={20} strokeWidth={2.5} aria-hidden="true" />
-                  Pilih Gambar
+                <label
+                  className="ed-mini-btn"
+                  aria-disabled={sedangKompres}
+                >
+                  <ImagePlus size={18} strokeWidth={2.5} aria-hidden="true" />
+                  {sedangKompres
+                    ? 'Mengompresi...'
+                    : slide.gambar
+                      ? 'Ganti Foto'
+                      : 'Unggah Foto'}
                   <input
                     type="file"
                     accept="image/*"
                     className="sr-only"
-                    onChange={(e) => handleUploadGambar(e, 'materi')}
+                    disabled={sedangKompres}
+                    data-testid="input-upload-gambar-materi"
+                    onChange={(e) => void handleUploadGambar(e, 'materi')}
                   />
                 </label>
+                <button
+                  type="button"
+                  className="ed-mini-btn"
+                  data-active={bukaGaleriIlustrasi ? 'true' : 'false'}
+                  data-testid="btn-toggle-ilustrasi-bawaan"
+                  onClick={() => setBukaGaleriIlustrasi((v) => !v)}
+                >
+                  <Sparkles size={18} strokeWidth={2.5} aria-hidden="true" />
+                  Ilustrasi
+                </button>
                 {slide.gambar && (
                   <button
                     type="button"
                     className="ed-mini-btn is-danger"
                     onClick={() => {
                       const {gambar: _g, ...tanpaGambar} = slide;
+                      setGalatMedia(null);
                       onChange(tanpaGambar);
                     }}
                   >
                     <Trash2 size={18} aria-hidden="true" />
-                    Hapus Gambar
+                    Hapus
                   </button>
                 )}
               </div>
             </div>
+
+            {bukaGaleriIlustrasi && (
+              <div
+                className="ed-ilustrasi-grid"
+                role="group"
+                aria-label="Galeri ilustrasi vektor bawaan offline"
+                data-testid="galeri-ilustrasi-bawaan"
+              >
+                {ILUSTRASI_BAWAAN_OFFLINE.map((il) => (
+                  <button
+                    key={il.id}
+                    type="button"
+                    className="ed-ilustrasi-item"
+                    data-testid={`pick-ilustrasi-${il.id}`}
+                    onClick={() => handlePilihIlustrasiOffline(il.id, 'materi')}
+                  >
+                    <img
+                      src={il.dataUrl}
+                      alt={il.alt}
+                      className="ed-ilustrasi-thumb"
+                    />
+                    <span className="ed-ilustrasi-label">{il.label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {galatMedia && (
+              <div
+                className="ed-media-error"
+                role="alert"
+                data-testid="media-upload-error"
+              >
+                <AlertTriangle size={20} strokeWidth={2.5} aria-hidden="true" />
+                <span>
+                  <strong>{galatMedia.pesan}</strong> {galatMedia.saran}
+                </span>
+              </div>
+            )}
+
             {slide.gambar ? (
               <div className="ed-media-preview-row">
                 <img
                   src={slide.gambar.data}
                   alt={slide.gambar.alt}
                   className="ed-media-thumb"
+                  data-testid="preview-gambar-materi"
                 />
-                <label className="ed-field ed-field-grow">
-                  <span className="ed-label-sm">Keterangan gambar (alt)</span>
-                  <input
-                    type="text"
-                    className="ed-input"
-                    value={slide.gambar.alt}
-                    onChange={(e) =>
-                      onChange({
-                        ...slide,
-                        gambar: {...slide.gambar!, alt: e.target.value},
-                      })
-                    }
-                  />
-                </label>
+                <div className="ed-media-meta-col">
+                  <p
+                    className="ed-media-summary"
+                    data-testid="media-compression-summary"
+                  >
+                    <CheckCircle2 size={18} strokeWidth={2.5} aria-hidden="true" />
+                    {infoMediaAktif ??
+                      `Gambar offline · ${formatUkuranBerkas(estimasiUkuranDataUrl(slide.gambar.data))}`}
+                  </p>
+                  <label className="ed-field ed-field-grow">
+                    <span className="ed-label-sm">Keterangan gambar (alt)</span>
+                    <input
+                      type="text"
+                      className="ed-input"
+                      value={slide.gambar.alt}
+                      onChange={(e) =>
+                        onChange({
+                          ...slide,
+                          gambar: {...slide.gambar!, alt: e.target.value},
+                        })
+                      }
+                    />
+                  </label>
+                </div>
               </div>
             ) : (
               <p className="ed-hint">
-                Tanpa gambar: teks tampil fokus 56 px selebar layar. Dengan gambar: tata letak 2 kolom (5:7).
+                Tanpa gambar: teks tampil fokus selebar layar. Tambahkan foto atau ilustrasi bawaan untuk tata letak 2 kolom.
               </p>
             )}
           </div>
@@ -172,18 +443,81 @@ export function SlideFormInspector({slide, onChange}: SlideFormInspectorProps) {
       {slide.tipe === 'media' && (
         <div className="ed-subbox">
           <div className="ed-subbox-head">
-            <span className="ed-label">Berkas Gambar / Video Offline</span>
-            <label className="ed-mini-btn">
-              <ImagePlus size={20} strokeWidth={2.5} aria-hidden="true" />
-              Unggah Gambar / Video
-              <input
-                type="file"
-                accept="image/*,video/*"
-                className="sr-only"
-                onChange={(e) => handleUploadGambar(e, 'media')}
-              />
-            </label>
+            <div>
+              <span className="ed-label">Berkas Gambar / Video Offline</span>
+              <p className="ed-sub-caption">
+                Gambar otomatis disesuaikan hingga maks 1600×1200 px; video maks 15 MB.
+              </p>
+            </div>
+            <div className="ed-inline-btns">
+              <label className="ed-mini-btn" aria-disabled={sedangKompres}>
+                <ImagePlus size={18} strokeWidth={2.5} aria-hidden="true" />
+                {sedangKompres
+                  ? 'Memproses...'
+                  : slide.media.data
+                    ? 'Ganti Media'
+                    : 'Unggah Media'}
+                <input
+                  type="file"
+                  accept="image/*,video/*"
+                  className="sr-only"
+                  disabled={sedangKompres}
+                  data-testid="input-upload-gambar-media"
+                  onChange={(e) => void handleUploadGambar(e, 'media')}
+                />
+              </label>
+              <button
+                type="button"
+                className="ed-mini-btn"
+                data-active={bukaGaleriIlustrasi ? 'true' : 'false'}
+                data-testid="btn-toggle-ilustrasi-media"
+                onClick={() => setBukaGaleriIlustrasi((v) => !v)}
+              >
+                <Sparkles size={18} strokeWidth={2.5} aria-hidden="true" />
+                Ilustrasi
+              </button>
+            </div>
           </div>
+
+          {bukaGaleriIlustrasi && (
+            <div
+              className="ed-ilustrasi-grid"
+              role="group"
+              aria-label="Galeri ilustrasi vektor bawaan offline"
+              data-testid="galeri-ilustrasi-media"
+            >
+              {ILUSTRASI_BAWAAN_OFFLINE.map((il) => (
+                <button
+                  key={il.id}
+                  type="button"
+                  className="ed-ilustrasi-item"
+                  data-testid={`pick-ilustrasi-media-${il.id}`}
+                  onClick={() => handlePilihIlustrasiOffline(il.id, 'media')}
+                >
+                  <img
+                    src={il.dataUrl}
+                    alt={il.alt}
+                    className="ed-ilustrasi-thumb"
+                  />
+                  <span className="ed-ilustrasi-label">{il.label}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {galatMedia && (
+            <div
+              className="ed-media-error"
+              role="alert"
+              data-testid="media-upload-error"
+            >
+              <AlertTriangle size={20} strokeWidth={2.5} aria-hidden="true" />
+              <span>
+                <strong>{galatMedia.pesan}</strong> {galatMedia.saran}
+              </span>
+            </div>
+          )}
+
           {slide.media.data ? (
             <div className="ed-media-preview-row">
               {slide.media.jenis === 'gambar' ? (
@@ -191,28 +525,55 @@ export function SlideFormInspector({slide, onChange}: SlideFormInspectorProps) {
                   src={slide.media.data}
                   alt={slide.media.alt}
                   className="ed-media-thumb"
+                  data-testid="preview-gambar-media"
                 />
               ) : (
                 <span className="ed-hint">Video offline siap ditayangkan</span>
               )}
+              <div className="ed-media-meta-col">
+                <p
+                  className="ed-media-summary"
+                  data-testid="media-compression-summary"
+                >
+                  <CheckCircle2 size={18} strokeWidth={2.5} aria-hidden="true" />
+                  {infoMediaAktif ??
+                    `${slide.media.jenis === 'video' ? 'Video' : 'Gambar'} offline · ${formatUkuranBerkas(estimasiUkuranDataUrl(slide.media.data))}`}
+                </p>
+                <label className="ed-field">
+                  <span className="ed-label-sm">Keterangan / Sumber Media</span>
+                  <input
+                    type="text"
+                    className="ed-input"
+                    value={slide.media.alt}
+                    onChange={(e) =>
+                      onChange({
+                        ...slide,
+                        media: {...slide.media, alt: e.target.value},
+                      })
+                    }
+                  />
+                </label>
+              </div>
             </div>
           ) : (
-            <p className="ed-hint">Belum ada gambar/video dipilih.</p>
+            <>
+              <p className="ed-hint">Belum ada gambar/video dipilih.</p>
+              <label className="ed-field">
+                <span className="ed-label-sm">Keterangan / Sumber Media</span>
+                <input
+                  type="text"
+                  className="ed-input"
+                  value={slide.media.alt}
+                  onChange={(e) =>
+                    onChange({
+                      ...slide,
+                      media: {...slide.media, alt: e.target.value},
+                    })
+                  }
+                />
+              </label>
+            </>
           )}
-          <label className="ed-field">
-            <span className="ed-label-sm">Keterangan / Sumber Media</span>
-            <input
-              type="text"
-              className="ed-input"
-              value={slide.media.alt}
-              onChange={(e) =>
-                onChange({
-                  ...slide,
-                  media: {...slide.media, alt: e.target.value},
-                })
-              }
-            />
-          </label>
         </div>
       )}
 
