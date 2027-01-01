@@ -5,8 +5,10 @@ import {JodohkanView} from '../games/views/JodohkanView';
 import {KuisPgView} from '../games/views/KuisPgView';
 import type {KontrolGuruArena} from '../games/views/SiapMainView';
 import {SlidePodium} from '../games/views/SlidePodium';
+import {SortirKategoriView} from '../games/views/SortirKategoriView';
 import {SusunLinimasaView} from '../games/views/SusunLinimasaView';
 import {SlideEksplorasi} from './SlideEksplorasi';
+import {SlideHotspot} from './SlideHotspot';
 import {SlideJudul} from './SlideJudul';
 import {SlideKartuKilat} from './SlideKartuKilat';
 import {SlideKesimpulan} from './SlideKesimpulan';
@@ -48,6 +50,13 @@ export function renderSlide(
           slide={slide}
           kurangiGerak={opsi?.kurangiGerak ?? false}
           adaDialogTerbuka={opsi?.adaDialogTerbuka ?? false}
+        />
+      );
+    case 'hotspot':
+      return (
+        <SlideHotspot
+          slide={slide}
+          kurangiGerak={opsi?.kurangiGerak ?? false}
         />
       );
     case 'kuis_pg':
@@ -93,6 +102,22 @@ export function renderSlide(
       }
       return (
         <SusunLinimasaView
+          slide={slide}
+          kontrol={opsi.kontrolArena}
+          onStatusBermainBerubah={opsi.onStatusBermainBerubah}
+        />
+      );
+    case 'sortir_kategori':
+      if (!opsi?.kontrolArena) {
+        return (
+          <article className="slide-materi" aria-label={slide.judul}>
+            <h1 className="t-h1 t-h1-accent">{slide.judul}</h1>
+            <p className="materi-body">Kontrol Mode Arena belum tersedia.</p>
+          </article>
+        );
+      }
+      return (
+        <SortirKategoriView
           slide={slide}
           kontrol={opsi.kontrolArena}
           onStatusBermainBerubah={opsi.onStatusBermainBerubah}

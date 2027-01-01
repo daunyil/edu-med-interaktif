@@ -14,10 +14,11 @@ export type HasilStorage<T> =
   | {ok: false; pesan: string; saran: string; bisaEkspor: boolean};
 
 export const DB_NAME = 'galeri-pid-db';
-export const DB_VERSION = 3;
+export const DB_VERSION = 4;
 const STORE_NAME = 'uji_pid';
 export const STORE_PERTEMUAN = 'pertemuan';
 export const STORE_DEK = 'dek';
+export const STORE_META = 'meta';
 const RECORD_KEY = 'catatan_terakhir';
 
 /**
@@ -127,6 +128,9 @@ export function bukaDatabasePid(): Promise<IDBDatabase> {
       }
       if (!db.objectStoreNames.contains(STORE_DEK)) {
         db.createObjectStore(STORE_DEK, {keyPath: 'id'});
+      }
+      if (!db.objectStoreNames.contains(STORE_META)) {
+        db.createObjectStore(STORE_META);
       }
     };
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {buatSeedPertemuan} from './contoh/seedPertemuan';
+import {buatDekBawaanTunggal} from './deckStore';
 import {
   buatPertemuanKosong,
   buatSlideDefault,
@@ -12,8 +12,10 @@ import {
   validasiPertemuan,
 } from './pertemuanValidation';
 
-test('3 paket seed BPUPKI terklasifikasi tepat menjadi campuran, materi murni, dan arena game', () => {
-  const [lengkap, materiMurni, arenaGame] = buatSeedPertemuan();
+test('dek bawaan dan pola kosong terklasifikasi tepat menjadi campuran, materi murni, dan arena game', () => {
+  const lengkap = buatDekBawaanTunggal();
+  const materiMurni = buatPertemuanKosong('materi');
+  const arenaGame = buatPertemuanKosong('game');
 
   assert.equal(klasifikasiPertemuan(lengkap).kategori, 'campuran');
   assert.equal(klasifikasiPertemuan(materiMurni).kategori, 'materi');
@@ -27,7 +29,9 @@ test('3 paket seed BPUPKI terklasifikasi tepat menjadi campuran, materi murni, d
 });
 
 test('filterDaftarPertemuan menyaring kategori materi/game/campuran, kelas, bab, mapel, dan pencarian', () => {
-  const seed = buatSeedPertemuan();
+  const lengkap = buatDekBawaanTunggal();
+  const materiMurni = buatPertemuanKosong('materi');
+  const arenaGame = {...buatPertemuanKosong('game'), id: 'ppkn-7-b1-p2-game'};
   const ekstra = {
     ...buatPertemuanKosong('materi'),
     mapel: 'IPA',
@@ -35,7 +39,7 @@ test('filterDaftarPertemuan menyaring kategori materi/game/campuran, kelas, bab,
     bab: 3,
     judul: 'Sistem Pencernaan Manusia',
   };
-  const daftar = [...seed, ekstra];
+  const daftar = [lengkap, materiMurni, arenaGame, ekstra];
 
   const hanyaMateri = filterDaftarPertemuan(daftar, {
     mapel: '',
@@ -136,3 +140,68 @@ test('validasiPertemuan menolak data rusak dengan lokasi galat jelas dan duplika
     assert.ok(cek.galat.some((g) => g.pesan.includes('Pembahasan')));
   }
 });
+
+test('slide default hotspot & sortir_kategori lolos validasi, dan dek bpupki memiliki hotspot perjalanan + kesimpulan sebelum podium', () => {
+  const hotspot = buatSlideDefault('hotspot');
+  const sortir = buatSlideDefault('sortir_kategori');
+
+  const dekBaru = {
+    ...buatPertemuanKosong('materi'),
+    slide: [buatSlideDefault('judul'), hotspot, sortir, buatSlideDefault('kesimpulan')],
+  };
+  assert.equal(validasiPertemuan(dekBaru).ok, true);
+  assert.equal(klasifikasiPertemuan(dekBaru).kategori, 'campuran');
+  assert.equal(klasifikasiPertemuan(dekBaru).jumlahGame, 1);
+
+  // Cek validasi gagal untuk hotspot/sortir rusak
+  const dekRusak = {
+    ...buatPertemuanKosong('materi'),
+    slide: [
+      {
+        id: 'h-rusak',
+        tipe: 'hotspot',
+        judul: 'Hotspot Rusak',
+        mode: 'perjalanan',
+        ikonPengelana: 'kereta_tidak_ada',
+        gambar: {data: '', alt: ''},
+        titik: [{id: 't1', label: 'Hanya 1', keterangan: 'Kurang titik', x: 150, y: -5}],
+      },
+      {
+        id: 's-rusak',
+        tipe: 'sortir_kategori',
+        judul: 'Sortir Rusak',
+        papan: [
+          {
+            kategori: ['Hanya 1 Kategori'],
+            kartu: [{teks: 'Kartu A', kategoriIndeks: 5}],
+          },
+        ],
+      },
+    ],
+  };
+  const hasilRusak = validasiPertemuan(dekRusak);
+  assert.equal(hasilRusak.ok, false);
+  if (!hasilRusak.ok) {
+    assert.ok(hasilRusak.galat.some((g) => g.pesan.includes('Ikon penjelajah')));
+    assert.ok(hasilRusak.galat.some((g) => g.pesan.includes('titik pin')));
+    assert.ok(hasilRusak.galat.some((g) => g.pesan.includes('nama kategori')));
+    assert.ok(hasilRusak.galat.some((g) => g.pesan.includes('3 sampai 9 kartu')));
+  }
+
+  // Cek dek bawaan bpupki.json: mengandung hotspot perjalanan & kesimpulan sebelum podium
+  const bpupki = buatDekBawaanTunggal();
+  assert.equal(validasiPertemuan(bpupki).ok, true);
+  const indeksHotspot = bpupki.slide.findIndex(
+    (s) => s.tipe === 'hotspot' && s.mode === 'perjalanan',
+  );
+  const indeksKesimpulan = bpupki.slide.findIndex((s) => s.tipe === 'kesimpulan');
+  const indeksPodium = bpupki.slide.findIndex((s) => s.tipe === 'podium');
+  const indeksLinimasaGame = bpupki.slide.findIndex(
+    (s) => s.tipe === 'susun_linimasa',
+  );
+
+  assert.ok(indeksHotspot > 0);
+  assert.ok(indeksKesimpulan > indeksLinimasaGame);
+  assert.equal(indeksKesimpulan, indeksPodium - 1);
+});
+

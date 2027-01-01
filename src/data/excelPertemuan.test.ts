@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as XLSX from 'xlsx';
-import {buatSeedPertemuan} from './contoh/seedPertemuan';
+import {buatDekBawaanTunggal} from './deckStore';
 import {
   buatTemplateExcel,
   eksporPertemuanKeExcel,
@@ -9,7 +9,7 @@ import {
 } from './excelPertemuan';
 
 test('eksporPertemuanKeExcel -> parseExcelPertemuan berjalan bolak-balik (round-trip) dengan akurat', () => {
-  const [lengkap] = buatSeedPertemuan();
+  const lengkap = buatDekBawaanTunggal();
   // Hapus slide media (karena gambar Data URL besar tidak ditaruh di kolom Excel mentah)
   const tanpaMedia = {
     ...lengkap,

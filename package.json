@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
-    "test": "tsx --test src/ui/stageScale.test.ts src/ui/dragState.test.ts src/data/storage.test.ts src/data/deckStore.test.ts src/data/imageCompression.test.ts src/data/pertemuanValidation.test.ts src/data/excelPertemuan.test.ts src/manager/editorHistory.test.ts src/manager/editorTemplates.test.ts src/slides/navigation.test.ts src/slides/linimasa.test.ts src/slides/mediaInteraktif.test.ts src/games/logic/teams.test.ts src/games/logic/pgEngine.test.ts src/games/logic/jodohkanEngine.test.ts src/games/logic/susunLinimasaEngine.test.ts src/games/logic/podium.test.ts"
+    "test": "tsx --test src/ui/stageScale.test.ts src/ui/dragState.test.ts src/data/storage.test.ts src/data/deckStore.test.ts src/data/katalogDekBawaan.test.ts src/data/imageCompression.test.ts src/data/pertemuanValidation.test.ts src/data/excelPertemuan.test.ts src/manager/editorHistory.test.ts src/manager/editorTemplates.test.ts src/slides/navigation.test.ts src/slides/linimasa.test.ts src/slides/mediaInteraktif.test.ts src/slides/hotspotLogic.test.ts src/games/logic/teams.test.ts src/games/logic/pgEngine.test.ts src/games/logic/jodohkanEngine.test.ts src/games/logic/susunLinimasaEngine.test.ts src/games/logic/sortirEngine.test.ts src/games/logic/podium.test.ts"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "^6.0.0",

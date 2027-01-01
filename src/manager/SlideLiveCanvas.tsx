@@ -3,6 +3,7 @@ import {
   Award,
   CheckCircle2,
   Clock,
+  FolderKanban,
   GitBranch,
   Link2,
   ListChecks,
@@ -16,6 +17,7 @@ import type {
   SlideJodohkan,
   SlideKuisPg,
   SlidePodium,
+  SlideSortirKategori,
   SlideSusunLinimasa,
 } from '../data/types';
 import {renderSlide} from '../slides/registry';
@@ -200,6 +202,52 @@ function PratinjauPodium({slide}: {slide: SlidePodium}) {
   );
 }
 
+function PratinjauSortirKategori({slide}: {slide: SlideSortirKategori}) {
+  const papanPertama = slide.papan[0];
+  return (
+    <div className="live-arena-preview">
+      <header className="live-arena-head">
+        <div>
+          <span className="live-arena-kicker">
+            <FolderKanban size={28} strokeWidth={2.5} aria-hidden="true" />
+            Pilah Kategori · {slide.papan.length} Papan · Latihan &amp; Tim
+          </span>
+          <h1 className="t-h1 live-arena-title">
+            {slide.judul || '(Judul Pilah Kategori)'}
+          </h1>
+        </div>
+      </header>
+
+      {papanPertama ? (
+        <div className="live-sortir-grid" data-cols={papanPertama.kategori.length}>
+          {papanPertama.kategori.map((kat, ki) => {
+            const kartuMilik = papanPertama.kartu.filter(
+              (k) => k.kategoriIndeks === ki,
+            );
+            return (
+              <div key={ki} className="live-sortir-col">
+                <div className="live-sortir-col-head">
+                  <span>{kat || `Kategori ${ki + 1}`}</span>
+                  <span className="t-num">{kartuMilik.length}</span>
+                </div>
+                <div className="live-sortir-cards">
+                  {kartuMilik.map((k, idx) => (
+                    <div key={idx} className="live-sortir-chip">
+                      {k.teks || '(Kartu kosong)'}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <p className="live-arena-empty">Tambahkan papan kategori di panel kanan.</p>
+      )}
+    </div>
+  );
+}
+
 function renderPratinjauSlide(slide: Slide, pertemuan: Pertemuan) {
   switch (slide.tipe) {
     case 'kuis_pg':
@@ -208,6 +256,8 @@ function renderPratinjauSlide(slide: Slide, pertemuan: Pertemuan) {
       return <PratinjauJodohkan slide={slide} />;
     case 'susun_linimasa':
       return <PratinjauSusunLinimasa slide={slide} />;
+    case 'sortir_kategori':
+      return <PratinjauSortirKategori slide={slide} />;
     case 'podium':
       return <PratinjauPodium slide={slide} />;
     default:

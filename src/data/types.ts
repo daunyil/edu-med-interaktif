@@ -108,6 +108,37 @@ export interface SlideKartuKilat {
   kartu: KartuKilat[];
 }
 
+export type ModeHotspot = 'label' | 'perjalanan';
+
+export type IkonPengelana =
+  | 'pesawat'
+  | 'kapal'
+  | 'roket'
+  | 'tetes_air'
+  | 'penjelajah';
+
+export interface TitikHotspot {
+  id: string;
+  label: string;
+  sublabel?: string;
+  keterangan: string;
+  /** Koordinat horizontal dalam persen (0–100) dari kiri gambar */
+  x: number;
+  /** Koordinat vertikal dalam persen (0–100) dari atas gambar */
+  y: number;
+}
+
+export interface SlideHotspot {
+  id: string;
+  judul: string;
+  tipe: 'hotspot';
+  subjudul?: string;
+  mode: ModeHotspot;
+  ikonPengelana?: IkonPengelana;
+  gambar: Media;
+  titik: TitikHotspot[];
+}
+
 export interface SlideKuisPg {
   id: string;
   judul: string;
@@ -127,6 +158,25 @@ export interface SlideSusunLinimasa {
   judul: string;
   tipe: 'susun_linimasa';
   papan: Peristiwa[][];
+}
+
+export interface KartuSortir {
+  teks: string;
+  /** Indeks kategori tujuan yang benar (0..kategori.length - 1) */
+  kategoriIndeks: number;
+}
+
+export interface PapanSortir {
+  kategori: string[];
+  kartu: KartuSortir[];
+}
+
+export interface SlideSortirKategori {
+  id: string;
+  judul: string;
+  tipe: 'sortir_kategori';
+  subjudul?: string;
+  papan: PapanSortir[];
 }
 
 export interface SlidePodium {
@@ -151,9 +201,11 @@ export type Slide =
   | SlideEksplorasi
   | SlideUngkap
   | SlideKartuKilat
+  | SlideHotspot
   | SlideKuisPg
   | SlideJodohkan
   | SlideSusunLinimasa
+  | SlideSortirKategori
   | SlidePodium
   | SlideKesimpulan;
 

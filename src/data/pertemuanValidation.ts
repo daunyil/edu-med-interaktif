@@ -41,6 +41,7 @@ export const TIPE_SLIDE_ARENA: readonly Slide['tipe'][] = [
   'kuis_pg',
   'jodohkan',
   'susun_linimasa',
+  'sortir_kategori',
   'podium',
 ];
 
@@ -52,8 +53,35 @@ export const TIPE_SLIDE_MATERI: readonly Slide['tipe'][] = [
   'eksplorasi',
   'ungkap',
   'kartu_kilat',
+  'hotspot',
   'kesimpulan',
 ];
+
+export const DAFTAR_IKON_PENGELANA = [
+  'pesawat',
+  'kapal',
+  'roket',
+  'tetes_air',
+  'penjelajah',
+] as const;
+
+const SVG_PETA_DEFAULT_HOTSPOT =
+  'data:image/svg+xml;charset=utf-8,' +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+      <rect width="800" height="500" fill="#eef5f7"/>
+      <path d="M0 375 Q200 335 400 375 T800 375 V500 H0 Z" fill="#d7eaf0"/>
+      <path d="M100 220 Q145 188 198 242 L222 288 Q175 306 135 266 Z" fill="#1b7f5a"/>
+      <path d="M238 308 Q322 296 402 314 L390 338 Q308 338 238 324 Z" fill="#c94434"/>
+      <path d="M318 192 Q378 162 426 212 L410 268 Q352 280 322 244 Z" fill="#1b7f5a"/>
+      <path d="M466 198 Q502 192 518 228 L502 276 Q470 272 474 240 Z" fill="#e09f24"/>
+      <path d="M560 232 Q642 212 702 268 L682 304 Q612 296 560 266 Z" fill="#1b7f5a"/>
+      <circle cx="678" cy="108" r="48" fill="#ffffff" stroke="#181c38" stroke-width="5"/>
+      <polygon points="678,70 688,108 678,98 668,108" fill="#c94434"/>
+      <polygon points="678,146 688,108 678,118 668,108" fill="#181c38"/>
+      <circle cx="678" cy="108" r="7" fill="#e09f24"/>
+    </svg>`,
+  );
 
 export function adalahTipeArena(tipe: Slide['tipe']): boolean {
   return (TIPE_SLIDE_ARENA as readonly string[]).includes(tipe);
@@ -247,6 +275,46 @@ export function buatSlideDefault(tipe: Slide['tipe']): Slide {
           },
         ],
       };
+    case 'hotspot':
+      return {
+        id,
+        tipe: 'hotspot',
+        judul: 'Peta Eksplorasi Interaktif',
+        subjudul: 'Ketuk tiap titik atau gunakan Destinasi Berikutnya untuk menjelajah',
+        mode: 'perjalanan',
+        ikonPengelana: 'pesawat',
+        gambar: {
+          jenis: 'gambar',
+          data: SVG_PETA_DEFAULT_HOTSPOT,
+          alt: 'Ilustrasi peta Nusantara untuk eksplorasi titik hotspot',
+        },
+        titik: [
+          {
+            id: buatIdUnik('ht'),
+            label: 'Titik 1 · Awal',
+            sublabel: 'Tahap 1',
+            keterangan: 'Jelaskan konsep atau peristiwa penting pada titik pertama ini.',
+            x: 22,
+            y: 52,
+          },
+          {
+            id: buatIdUnik('ht'),
+            label: 'Titik 2 · Inti',
+            sublabel: 'Tahap 2',
+            keterangan: 'Jelaskan peristiwa lanjutan atau bagian diagram pada titik kedua.',
+            x: 50,
+            y: 44,
+          },
+          {
+            id: buatIdUnik('ht'),
+            label: 'Titik 3 · Akhir',
+            sublabel: 'Tahap 3',
+            keterangan: 'Jelaskan hasil akhir atau kesimpulan pada titik ketiga.',
+            x: 78,
+            y: 54,
+          },
+        ],
+      };
     case 'kuis_pg':
       return {
         id,
@@ -303,6 +371,33 @@ export function buatSlideDefault(tipe: Slide['tipe']): Slide {
             {urutan: 2, label: 'Langkah 2', keterangan: 'Peristiwa kedua papan 2'},
             {urutan: 3, label: 'Langkah 3', keterangan: 'Peristiwa ketiga papan 2'},
           ],
+        ],
+      };
+    case 'sortir_kategori':
+      return {
+        id,
+        tipe: 'sortir_kategori',
+        judul: 'Pilah Kategori Konsep',
+        subjudul: 'Seret atau ketuk setiap kartu untuk menempatkannya ke kotak kategori yang tepat',
+        papan: [
+          {
+            kategori: ['Kategori A', 'Kategori B'],
+            kartu: [
+              {teks: 'Contoh A1', kategoriIndeks: 0},
+              {teks: 'Contoh B1', kategoriIndeks: 1},
+              {teks: 'Contoh A2', kategoriIndeks: 0},
+              {teks: 'Contoh B2', kategoriIndeks: 1},
+            ],
+          },
+          {
+            kategori: ['Kelompok 1', 'Kelompok 2'],
+            kartu: [
+              {teks: 'Butir 1A', kategoriIndeks: 0},
+              {teks: 'Butir 2A', kategoriIndeks: 1},
+              {teks: 'Butir 1B', kategoriIndeks: 0},
+              {teks: 'Butir 2B', kategoriIndeks: 1},
+            ],
+          },
         ],
       };
     case 'podium':
@@ -788,6 +883,130 @@ export function validasiPertemuan(raw: unknown): HasilValidasiPertemuan {
                     lokasi: `${lokasiSlide} (Susun Linimasa · Papan ${pi + 1} Peristiwa ${ei + 1})`,
                     pesan: 'Tanggal/label atau nama peristiwa masih kosong.',
                     saran: 'Isi label tanggal dan keterangan peristiwa.',
+                  });
+                }
+              });
+            }
+          });
+        }
+        break;
+      }
+      case 'hotspot': {
+        if (s.mode !== 'label' && s.mode !== 'perjalanan') {
+          galat.push({
+            lokasi: `${lokasiSlide} (Hotspot)`,
+            pesan: 'Mode Hotspot harus bernilai "label" atau "perjalanan".',
+            saran: 'Pilih Mode Label Diagram atau Mode Peta Perjalanan.',
+          });
+        }
+        if (
+          s.ikonPengelana !== undefined &&
+          !(DAFTAR_IKON_PENGELANA as readonly string[]).includes(
+            String(s.ikonPengelana),
+          )
+        ) {
+          galat.push({
+            lokasi: `${lokasiSlide} (Hotspot)`,
+            pesan: `Ikon penjelajah "${String(s.ikonPengelana)}" tidak dikenali.`,
+            saran: 'Pilih salah satu: pesawat, kapal, roket, tetes_air, atau penjelajah.',
+          });
+        }
+        const gambar = s.gambar as Record<string, unknown> | undefined;
+        if (!gambar || !teksTerisi(gambar.data)) {
+          galat.push({
+            lokasi: `${lokasiSlide} (Hotspot)`,
+            pesan: 'Gambar latar Hotspot belum dipilih.',
+            saran: 'Unggah gambar lokal atau pilih ilustrasi bawaan offline.',
+          });
+        }
+        if (!Array.isArray(s.titik) || s.titik.length < 2 || s.titik.length > 7) {
+          galat.push({
+            lokasi: `${lokasiSlide} (Hotspot)`,
+            pesan: 'Slide Hotspot harus memiliki 2 sampai 7 titik pin.',
+            saran: 'Tambahkan atau kurangi titik hotspot antara 2 hingga 7 titik.',
+          });
+        } else {
+          s.titik.forEach((pt, pi) => {
+            const pr = pt as Record<string, unknown>;
+            if (!teksTerisi(pr?.label) || !teksTerisi(pr?.keterangan)) {
+              galat.push({
+                lokasi: `${lokasiSlide} (Hotspot · Titik ${pi + 1})`,
+                pesan: 'Label atau keterangan titik hotspot masih kosong.',
+                saran: 'Lengkapi nama titik dan penjelasan singkatnya.',
+              });
+            }
+            const x = pr?.x;
+            const y = pr?.y;
+            if (
+              typeof x !== 'number' ||
+              !Number.isFinite(x) ||
+              x < 0 ||
+              x > 100 ||
+              typeof y !== 'number' ||
+              !Number.isFinite(y) ||
+              y < 0 ||
+              y > 100
+            ) {
+              galat.push({
+                lokasi: `${lokasiSlide} (Hotspot · Titik ${pi + 1})`,
+                pesan: 'Koordinat x/y titik hotspot harus berupa angka antara 0 sampai 100.',
+                saran: 'Ketuk langsung pada pratinjau gambar di Editor untuk meletakkan titik.',
+              });
+            }
+          });
+        }
+        break;
+      }
+      case 'sortir_kategori': {
+        if (!Array.isArray(s.papan) || s.papan.length < 1) {
+          galat.push({
+            lokasi: `${lokasiSlide} (Pilah Kategori)`,
+            pesan: 'Game Pilah Kategori memerlukan minimal 1 papan.',
+            saran: 'Tambahkan minimal 1 papan berisi 2–3 kategori dan 3–9 kartu.',
+          });
+        } else {
+          s.papan.forEach((papanRaw, pi) => {
+            const pr = papanRaw as Record<string, unknown>;
+            const kategori = Array.isArray(pr?.kategori) ? pr.kategori : [];
+            const kartu = Array.isArray(pr?.kartu) ? pr.kartu : [];
+            if (
+              kategori.length < 2 ||
+              kategori.length > 3 ||
+              kategori.some((k) => !teksTerisi(k))
+            ) {
+              galat.push({
+                lokasi: `${lokasiSlide} (Pilah Kategori · Papan ${pi + 1})`,
+                pesan: 'Setiap papan harus memiliki 2 sampai 3 nama kategori yang terisi.',
+                saran: 'Lengkapi nama kategori (minimal 2, maksimal 3).',
+              });
+            }
+            if (kartu.length < 3 || kartu.length > 9) {
+              galat.push({
+                lokasi: `${lokasiSlide} (Pilah Kategori · Papan ${pi + 1})`,
+                pesan: 'Setiap papan harus berisi 3 sampai 9 kartu untuk dipilah.',
+                saran: 'Sesuaikan jumlah kartu antara 3 hingga 9 kartu.',
+              });
+            } else {
+              kartu.forEach((kRaw, ki) => {
+                const kr = kRaw as Record<string, unknown>;
+                if (!teksTerisi(kr?.teks)) {
+                  galat.push({
+                    lokasi: `${lokasiSlide} (Pilah Kategori · Papan ${pi + 1} Kartu ${ki + 1})`,
+                    pesan: 'Teks kartu masih kosong.',
+                    saran: 'Tuliskan teks singkat pada kartu.',
+                  });
+                }
+                const katIdx = kr?.kategoriIndeks;
+                if (
+                  typeof katIdx !== 'number' ||
+                  !Number.isInteger(katIdx) ||
+                  katIdx < 0 ||
+                  katIdx >= kategori.length
+                ) {
+                  galat.push({
+                    lokasi: `${lokasiSlide} (Pilah Kategori · Papan ${pi + 1} Kartu ${ki + 1})`,
+                    pesan: 'Kategori tujuan kartu tidak valid.',
+                    saran: 'Pilih salah satu kategori yang tersedia untuk kartu ini.',
                   });
                 }
               });

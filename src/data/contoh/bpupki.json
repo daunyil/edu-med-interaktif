@@ -76,6 +76,53 @@
       ]
     },
     {
+      "id": "s6b-hotspot-jejak",
+      "tipe": "hotspot",
+      "judul": "Jejak Perumusan Pancasila",
+      "subjudul": "Telusuri 4 tonggak sejarah lahirnya Pancasila dari sidang BPUPKI hingga pengesahan PPKI",
+      "mode": "perjalanan",
+      "ikonPengelana": "penjelajah",
+      "gambar": {
+        "jenis": "gambar",
+        "data": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20960%20600%22%3E%3Crect%20width%3D%22960%22%20height%3D%22600%22%20fill%3D%22%23f5efe2%22%2F%3E%3Cpath%20d%3D%22M0%20435%20Q240%20385%20480%20435%20T960%20435%20V600%20H0%20Z%22%20fill%3D%22%23dcebf0%22%2F%3E%3Cpath%20d%3D%22M70%20415%20Q180%20265%20310%20390%20Q445%20225%20590%20385%20Q745%20230%20900%20415%20Z%22%20fill%3D%22%23e6decb%22%2F%3E%3Crect%20x%3D%2290%22%20y%3D%22325%22%20width%3D%22130%22%20height%3D%2290%22%20rx%3D%2214%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23181c38%22%20stroke-width%3D%225%22%2F%3E%3Cpolygon%20points%3D%2278%2C325%20155%2C278%20232%2C325%22%20fill%3D%22%23c94434%22%2F%3E%3Crect%20x%3D%22315%22%20y%3D%22215%22%20width%3D%22136%22%20height%3D%2296%22%20rx%3D%2214%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23181c38%22%20stroke-width%3D%225%22%2F%3E%3Crect%20x%3D%22340%22%20y%3D%22245%22%20width%3D%2286%22%20height%3D%2212%22%20rx%3D%226%22%20fill%3D%22%23c94434%22%2F%3E%3Crect%20x%3D%22340%22%20y%3D%22270%22%20width%3D%2268%22%20height%3D%2210%22%20rx%3D%225%22%20fill%3D%22%23181c38%22%20opacity%3D%220.45%22%2F%3E%3Crect%20x%3D%22555%22%20y%3D%22318%22%20width%3D%22130%22%20height%3D%2296%22%20rx%3D%2214%22%20fill%3D%22%23181c38%22%2F%3E%3Crect%20x%3D%22582%22%20y%3D%22346%22%20width%3D%2276%22%20height%3D%2212%22%20rx%3D%226%22%20fill%3D%22%23f2b705%22%2F%3E%3Crect%20x%3D%22582%22%20y%3D%22370%22%20width%3D%2260%22%20height%3D%2210%22%20rx%3D%225%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.75%22%2F%3E%3Ccircle%20cx%3D%22808%22%20cy%3D%22228%22%20r%3D%2256%22%20fill%3D%22%23f2b705%22%20stroke%3D%22%23181c38%22%20stroke-width%3D%226%22%2F%3E%3Cpolygon%20points%3D%22808%2C190%20820%2C216%20848%2C218%20826%2C236%20833%2C264%20808%2C249%20783%2C264%20790%2C236%20768%2C218%20796%2C216%22%20fill%3D%22%23c94434%22%2F%3E%3Ccircle%20cx%3D%22112%22%20cy%3D%22108%22%20r%3D%2242%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23181c38%22%20stroke-width%3D%225%22%2F%3E%3Cpolygon%20points%3D%22112%2C76%20121%2C108%20112%2C100%20103%2C108%22%20fill%3D%22%23c94434%22%2F%3E%3Cpolygon%20points%3D%22112%2C140%20121%2C108%20112%2C116%20103%2C108%22%20fill%3D%22%23181c38%22%2F%3E%3C%2Fsvg%3E",
+        "alt": "Ilustrasi peta perjalanan 4 tonggak sejarah perumusan Pancasila dari BPUPKI hingga pengesahan PPKI"
+      },
+      "titik": [
+        {
+          "id": "ht-bpupki",
+          "label": "Pembentukan BPUPKI",
+          "sublabel": "29 April 1945",
+          "keterangan": "BPUPKI dibentuk di Gedung Chuo Sangi In (Gedung Pancasila) dengan ketua dr. Radjiman Wedyodiningrat untuk menyelidiki persiapan kemerdekaan.",
+          "x": 16,
+          "y": 60
+        },
+        {
+          "id": "ht-sidang1",
+          "label": "Sidang I & Pidato 1 Juni",
+          "sublabel": "29 Mei – 1 Juni 1945",
+          "keterangan": "Moh. Yamin, Soepomo, dan Ir. Soekarno menyampaikan gagasan dasar negara; pada 1 Juni 1945 Soekarno mengusulkan nama Pancasila.",
+          "x": 40,
+          "y": 44
+        },
+        {
+          "id": "ht-piagam",
+          "label": "Piagam Jakarta",
+          "sublabel": "22 Juni 1945",
+          "keterangan": "Panitia Sembilan yang diketuai Ir. Soekarno mencapai kompromi kebangsaan dan menyepakati naskah rancangan Pembukaan UUD.",
+          "x": 64,
+          "y": 61
+        },
+        {
+          "id": "ht-pengesahan",
+          "label": "Pengesahan PPKI",
+          "sublabel": "18 Agustus 1945",
+          "keterangan": "PPKI mengesahkan UUD 1945 beserta rumusan final Pancasila dengan sila pertama 'Ketuhanan Yang Maha Esa' demi persatuan Indonesia.",
+          "x": 84,
+          "y": 38
+        }
+      ]
+    },
+    {
       "id": "s7-materi",
       "tipe": "materi",
       "judul": "Sidang kedua (10–17 Juli)",
@@ -359,11 +406,6 @@
       ]
     },
     {
-      "id": "s11-podium",
-      "tipe": "podium",
-      "judul": "Podium Juara"
-    },
-    {
       "id": "s12-kesimpulan",
       "tipe": "kesimpulan",
       "judul": "Kesimpulan",
@@ -372,6 +414,11 @@
         "Rumusan sila pertama diubah pada 18 Agustus 1945 demi persatuan."
       ],
       "refleksi": "Kapan terakhir kamu mengalah demi kesepakatan bersama?"
+    },
+    {
+      "id": "s11-podium",
+      "tipe": "podium",
+      "judul": "Podium Juara"
     }
   ]
 }

@@ -630,12 +630,90 @@ export function parseExcelPertemuan(
         }
         break;
       }
+      case 'hotspot': {
+        try {
+          const parsed = JSON.parse(isi) as Record<string, unknown>;
+          const gambarData =
+            fileGambar.startsWith('data:')
+              ? fileGambar
+              : typeof parsed.gambarData === 'string'
+                ? parsed.gambarData
+                : '';
+          if (
+            (parsed.mode === 'label' || parsed.mode === 'perjalanan') &&
+            Array.isArray(parsed.titik) &&
+            gambarData.startsWith('data:')
+          ) {
+            slides.push({
+              id,
+              tipe: 'hotspot',
+              judul,
+              ...(typeof parsed.subjudul === 'string' && parsed.subjudul
+                ? {subjudul: parsed.subjudul}
+                : {}),
+              mode: parsed.mode,
+              ...(typeof parsed.ikonPengelana === 'string'
+                ? {
+                    ikonPengelana: parsed.ikonPengelana as
+                      | 'pesawat'
+                      | 'kapal'
+                      | 'roket'
+                      | 'tetes_air'
+                      | 'penjelajah',
+                  }
+                : {}),
+              gambar: {
+                jenis: 'gambar',
+                data: gambarData,
+                alt:
+                  typeof parsed.alt === 'string' && parsed.alt
+                    ? parsed.alt
+                    : judul,
+              },
+              titik: parsed.titik,
+            });
+          } else {
+            throw new Error('Struktur hotspot tidak lengkap.');
+          }
+        } catch {
+          galat.push({
+            sheet: 'Slide',
+            baris: entry.baris,
+            pesan: 'Slide bertipe "hotspot" memerlukan format JSON valid pada kolom "isi" dan gambar offline.',
+            saran: 'Gunakan Ekspor Excel dari aplikasi sebagai patokan atau sunting lewat Studio Editor.',
+          });
+        }
+        break;
+      }
+      case 'sortir_kategori': {
+        try {
+          const parsed = JSON.parse(isi);
+          if (Array.isArray(parsed)) {
+            slides.push({
+              id,
+              tipe: 'sortir_kategori',
+              judul,
+              papan: parsed,
+            });
+          } else {
+            throw new Error('Format papan sortir tidak valid.');
+          }
+        } catch {
+          galat.push({
+            sheet: 'Slide',
+            baris: entry.baris,
+            pesan: 'Slide bertipe "sortir_kategori" pada kolom "isi" belum memuat format papan JSON yang sah.',
+            saran: 'Gunakan Ekspor Excel dari aplikasi atau sunting lewat Studio Editor.',
+          });
+        }
+        break;
+      }
       default:
         galat.push({
           sheet: 'Slide',
           baris: entry.baris,
           pesan: `Tipe slide "${tipe || '(kosong)'}" tidak dikenali.`,
-          saran: 'Gunakan tipe: judul, materi, linimasa, kuis_pg, jodohkan, susun_linimasa, podium, kesimpulan, eksplorasi, ungkap, atau kartu_kilat.',
+          saran: 'Gunakan tipe: judul, materi, linimasa, hotspot, kuis_pg, jodohkan, susun_linimasa, sortir_kategori, podium, kesimpulan, eksplorasi, ungkap, atau kartu_kilat.',
         });
     }
   }
@@ -702,7 +780,7 @@ export function eksporPertemuanKeExcel(pertemuan: Pertemuan): Uint8Array {
 
   pertemuan.slide.forEach((s, idx) => {
     let isi = '';
-    const fileGambar = '';
+    let fileGambar = '';
 
     if (s.tipe === 'judul') {
       isi = s.subjudul ?? '';
@@ -716,6 +794,19 @@ export function eksporPertemuanKeExcel(pertemuan: Pertemuan): Uint8Array {
       isi = JSON.stringify(s.item);
     } else if (s.tipe === 'kartu_kilat') {
       isi = JSON.stringify(s.kartu);
+    } else if (s.tipe === 'hotspot') {
+      isi = JSON.stringify({
+        mode: s.mode,
+        ikonPengelana: s.ikonPengelana,
+        subjudul: s.subjudul,
+        alt: s.gambar.alt,
+        titik: s.titik,
+      });
+      if (s.gambar.data.length <= 32000) {
+        fileGambar = s.gambar.data;
+      }
+    } else if (s.tipe === 'sortir_kategori') {
+      isi = JSON.stringify(s.papan);
     } else if (s.tipe === 'media') {
       isi = s.media.alt;
     }

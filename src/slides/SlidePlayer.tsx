@@ -8,6 +8,7 @@ import {
   Clock,
   Eye,
   FileText,
+  FolderKanban,
   GitBranch,
   HelpCircle,
   Image,
@@ -15,6 +16,7 @@ import {
   LayoutGrid,
   Link2,
   ListChecks,
+  MapPin,
   Maximize2,
   Menu,
   Minimize2,
@@ -78,7 +80,8 @@ function adalahSlideGame(tipe?: string): boolean {
   return (
     tipe === 'kuis_pg' ||
     tipe === 'jodohkan' ||
-    tipe === 'susun_linimasa'
+    tipe === 'susun_linimasa' ||
+    tipe === 'sortir_kategori'
   );
 }
 
@@ -102,12 +105,16 @@ function metaTipeSlide(tipe: Pertemuan['slide'][number]['tipe']) {
       return {label: 'Ungkap Kasus', Ikon: Eye};
     case 'kartu_kilat':
       return {label: 'Kartu Kilat', Ikon: RotateCw};
+    case 'hotspot':
+      return {label: 'Hotspot', Ikon: MapPin};
     case 'kuis_pg':
       return {label: 'Kuis PG', Ikon: ListChecks};
     case 'jodohkan':
       return {label: 'Jodohkan', Ikon: Link2};
     case 'susun_linimasa':
       return {label: 'Susun Linimasa', Ikon: GitBranch};
+    case 'sortir_kategori':
+      return {label: 'Pilah Kategori', Ikon: FolderKanban};
     case 'podium':
       return {label: 'Podium', Ikon: Award};
     case 'kesimpulan':
@@ -648,14 +655,15 @@ export function SlidePlayer({
           </li>
           <li className="panduan-item">
             <strong className="panduan-key">Materi interaktif:</strong> Slide
-            Eksplorasi (tab berprogres), Ungkap Kasus (buka-tutup jawaban), dan
-            Kartu Kilat (ketuk kartu atau tekan Spasi untuk membalik).
+            Eksplorasi (tab berprogres), Ungkap Kasus (buka-tutup jawaban),
+            Kartu Kilat (ketuk kartu atau tekan Spasi), dan Hotspot (Label
+            Diagram &amp; Peta Perjalanan).
           </li>
           <li className="panduan-item">
             <strong className="panduan-key">Mode Belajar &amp; Arena:</strong>{' '}
-            Kuis PG, Jodohkan, dan Susun Linimasa mendukung Mode Latihan Bersama
-            (tanpa tim/timer) maupun Mode Tim (kompetisi) yang bisa dipilih
-            kapan saja lewat sakelar mode di layar persiapan.
+            Kuis PG, Jodohkan, Susun Linimasa, dan Pilah Kategori mendukung Mode
+            Latihan Bersama (tanpa tim/timer) maupun Mode Tim (kompetisi) yang
+            bisa dipilih kapan saja lewat sakelar mode di layar persiapan.
           </li>
           <li className="panduan-item">
             <strong className="panduan-key">Menu Guru &amp; suara:</strong> Ikon

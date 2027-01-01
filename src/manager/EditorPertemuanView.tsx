@@ -17,6 +17,7 @@ import {
   FileJson,
   FileSpreadsheet,
   FileText,
+  FolderKanban,
   Gamepad2,
   GitBranch,
   GripVertical,
@@ -25,6 +26,7 @@ import {
   LayoutTemplate,
   Link2,
   ListChecks,
+  MapPin,
   Maximize2,
   PanelRight,
   Play,
@@ -99,6 +101,7 @@ const KATALOG_BLOK_MATERI: Array<{
   {tipe: 'eksplorasi', label: 'Eksplorasi Tab', desc: 'Tab berprogres X/N ✓ untuk bahas konsep', Ikon: Layers},
   {tipe: 'ungkap', label: 'Ungkap Kasus', desc: 'Kartu pertanyaan diskusi buka-tutup', Ikon: Eye},
   {tipe: 'kartu_kilat', label: 'Kartu Kilat 3D', desc: 'Flashcard bolak-balik istilah kunci', Ikon: RotateCw},
+  {tipe: 'hotspot', label: 'Hotspot & Peta', desc: 'Label diagram atau peta perjalanan beranimasi', Ikon: MapPin},
   {tipe: 'kesimpulan', label: 'Kesimpulan', desc: 'Ringkasan poin + pertanyaan refleksi', Ikon: CheckCircle2},
 ];
 
@@ -111,6 +114,7 @@ const KATALOG_BLOK_ARENA: Array<{
   {tipe: 'kuis_pg', label: 'Kuis PG', desc: 'Pilihan ganda (Mode Latihan & Mode Tim)', Ikon: ListChecks},
   {tipe: 'jodohkan', label: 'Jodohkan', desc: 'Pasangkan kartu (Mode Latihan & Tim)', Ikon: Link2},
   {tipe: 'susun_linimasa', label: 'Susun Linimasa', desc: 'Urutkan peristiwa (Mode Latihan & Tim)', Ikon: GitBranch},
+  {tipe: 'sortir_kategori', label: 'Pilah Kategori', desc: 'Seret/ketuk kartu ke kategori (Latihan & Tim)', Ikon: FolderKanban},
   {tipe: 'podium', label: 'Podium Juara', desc: 'Peringkat juara, konfeti, & 3 penghargaan', Ikon: Award},
 ];
 

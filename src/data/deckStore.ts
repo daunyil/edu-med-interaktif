@@ -1,4 +1,8 @@
-import bpupkiJson from './contoh/bpupki.json';
+import {
+  ambilKatalogDekBawaan,
+  catatPenghapusanDekBawaan,
+  sinkronkanKatalogBawaan,
+} from './katalogDekBawaan';
 import {
   buatIdUnik,
   buatSlideDefault,
@@ -9,9 +13,12 @@ import {
 import {
   bukaDatabasePid,
   STORE_DEK,
+  STORE_META,
   type HasilStorage,
 } from './storage';
 import type {Pertemuan, Slide} from './types';
+
+const KEY_DEK_BAWAAN_DIHAPUS = 'dek_bawaan_dihapus';
 
 export interface AmplopDekJsonV1 {
   versi: 1;
@@ -52,6 +59,7 @@ const TIPE_GAME_INTERAKTIF: readonly Slide['tipe'][] = [
   'kuis_pg',
   'jodohkan',
   'susun_linimasa',
+  'sortir_kategori',
 ];
 
 function klonDek(dek: Pertemuan): Pertemuan {
@@ -62,7 +70,8 @@ function klonDek(dek: Pertemuan): Pertemuan {
  * Satu dek bawaan lengkap (BPUPKI) sebagai satu alur pertemuan utuh.
  */
 export function buatDekBawaanTunggal(): Pertemuan {
-  return klonDek(bpupkiJson as Pertemuan);
+  const katalog = ambilKatalogDekBawaan();
+  return klonDek(katalog[0]);
 }
 
 /**
@@ -315,11 +324,16 @@ export function perbaruiMetadataDek(
 // ---------- Penyimpanan IndexedDB + Fallback Memori Aman ----------
 
 let fallbackMemoriDek: Pertemuan[] | null = null;
+let fallbackDekBawaanDihapus: string[] = [];
 
 function pastikanFallbackMemori(): Pertemuan[] {
-  if (!fallbackMemoriDek || fallbackMemoriDek.length === 0) {
-    fallbackMemoriDek = [buatDekBawaanTunggal()];
-  }
+  const dasar = fallbackMemoriDek ?? [];
+  const {daftarGabungan} = sinkronkanKatalogBawaan(
+    dasar,
+    ambilKatalogDekBawaan(),
+    fallbackDekBawaanDihapus,
+  );
+  fallbackMemoriDek = urutkanDaftarDek(daftarGabungan);
   return fallbackMemoriDek;
 }
 
@@ -348,19 +362,57 @@ function formatGalatDb(err: unknown): {
   };
 }
 
+async function bacaDaftarDihapus(db: IDBDatabase): Promise<string[]> {
+  if (!db.objectStoreNames.contains(STORE_META)) {
+    return [...fallbackDekBawaanDihapus];
+  }
+  const raw = await new Promise<unknown>((resolve, reject) => {
+    const tx = db.transaction(STORE_META, 'readonly');
+    const req = tx.objectStore(STORE_META).get(KEY_DEK_BAWAAN_DIHAPUS);
+    req.onsuccess = () => resolve(req.result ?? []);
+    req.onerror = () =>
+      reject(req.error ?? new Error('Gagal membaca daftar dek bawaan terhapus.'));
+  });
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  return raw.filter((x): x is string => typeof x === 'string' && x.length > 0);
+}
+
+async function simpanDaftarDihapus(
+  db: IDBDatabase,
+  daftar: readonly string[],
+): Promise<void> {
+  if (!db.objectStoreNames.contains(STORE_META)) {
+    return;
+  }
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(STORE_META, 'readwrite');
+    tx.objectStore(STORE_META).put([...daftar], KEY_DEK_BAWAAN_DIHAPUS);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () =>
+      reject(tx.error ?? new Error('Gagal menyimpan daftar dek bawaan terhapus.'));
+  });
+}
+
 export async function muatSemuaDek(): Promise<HasilStorage<Pertemuan[]>> {
   let db: IDBDatabase | null = null;
   try {
     db = await bukaDatabasePid();
-    const rawList = await new Promise<unknown[]>((resolve, reject) => {
-      const tx = db!.transaction(STORE_DEK, 'readonly');
-      const store = tx.objectStore(STORE_DEK);
-      const req = store.getAll();
-      req.onsuccess = () =>
-        resolve(Array.isArray(req.result) ? req.result : []);
-      req.onerror = () =>
-        reject(req.error ?? new Error('Gagal membaca daftar dek.'));
-    });
+    const [rawList, idDihapus] = await Promise.all([
+      new Promise<unknown[]>((resolve, reject) => {
+        const tx = db!.transaction(STORE_DEK, 'readonly');
+        const store = tx.objectStore(STORE_DEK);
+        const req = store.getAll();
+        req.onsuccess = () =>
+          resolve(Array.isArray(req.result) ? req.result : []);
+        req.onerror = () =>
+          reject(req.error ?? new Error('Gagal membaca daftar dek.'));
+      }),
+      bacaDaftarDihapus(db),
+    ]);
+
+    fallbackDekBawaanDihapus = idDihapus;
 
     const validList: Pertemuan[] = [];
     for (const item of rawList) {
@@ -370,20 +422,26 @@ export async function muatSemuaDek(): Promise<HasilStorage<Pertemuan[]>> {
       }
     }
 
-    if (validList.length === 0) {
-      const bawaan = buatDekBawaanTunggal();
+    const {daftarGabungan, dekBaruDitambahkan} = sinkronkanKatalogBawaan(
+      validList,
+      ambilKatalogDekBawaan(),
+      idDihapus,
+    );
+
+    if (dekBaruDitambahkan.length > 0) {
       await new Promise<void>((resolve, reject) => {
         const tx = db!.transaction(STORE_DEK, 'readwrite');
-        tx.objectStore(STORE_DEK).put(bawaan);
+        const store = tx.objectStore(STORE_DEK);
+        for (const dekBaru of dekBaruDitambahkan) {
+          store.put(dekBaru);
+        }
         tx.oncomplete = () => resolve();
         tx.onerror = () =>
-          reject(tx.error ?? new Error('Gagal menyimpan dek bawaan.'));
+          reject(tx.error ?? new Error('Gagal menyinkronkan katalog dek bawaan.'));
       });
-      fallbackMemoriDek = [bawaan];
-      return {ok: true, data: [bawaan]};
     }
 
-    const terurut = urutkanDaftarDek(validList);
+    const terurut = urutkanDaftarDek(daftarGabungan);
     fallbackMemoriDek = terurut;
     return {ok: true, data: terurut};
   } catch (err) {
@@ -453,12 +511,22 @@ export async function duplikatDek(id: string): Promise<HasilStorage<Pertemuan>> 
 }
 
 export async function hapusDek(id: string): Promise<HasilStorage<string>> {
-  const cache = pastikanFallbackMemori();
+  const katalog = ambilKatalogDekBawaan();
+  fallbackDekBawaanDihapus = catatPenghapusanDekBawaan(
+    fallbackDekBawaanDihapus,
+    id,
+    katalog,
+  );
+  const cache = fallbackMemoriDek ?? pastikanFallbackMemori();
   fallbackMemoriDek = cache.filter((item) => item.id !== id);
 
   let db: IDBDatabase | null = null;
   try {
     db = await bukaDatabasePid();
+    const idDihapusLama = await bacaDaftarDihapus(db);
+    const idDihapusBaru = catatPenghapusanDekBawaan(idDihapusLama, id, katalog);
+    fallbackDekBawaanDihapus = idDihapusBaru;
+
     await new Promise<void>((resolve, reject) => {
       const tx = db!.transaction(STORE_DEK, 'readwrite');
       tx.objectStore(STORE_DEK).delete(id);
@@ -466,6 +534,11 @@ export async function hapusDek(id: string): Promise<HasilStorage<string>> {
       tx.onerror = () =>
         reject(tx.error ?? new Error('Gagal menghapus dek dari IndexedDB.'));
     });
+
+    if (idDihapusBaru.length !== idDihapusLama.length) {
+      await simpanDaftarDihapus(db, idDihapusBaru);
+    }
+
     return {ok: true, data: id};
   } catch (err) {
     return {ok: false, ...formatGalatDb(err)};
